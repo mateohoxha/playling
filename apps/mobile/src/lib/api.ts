@@ -43,7 +43,18 @@ export type Equipped = Partial<Record<Slot, string>>;
 export type StageId = 'egg' | 'hatchling' | 'juvenile' | 'adult';
 export type MoodId = 'excited' | 'curious' | 'cozy' | 'content' | 'sleepy';
 export interface Trait { trait: string; name: string; genre: string; points: number; tier: number; nextTierAt: number | null }
-export interface Item { id: string; name: string; slot: Slot; genre: string | null; theme: string | null; earnedBy: string | null; earnedByName: string | null }
+export interface Item {
+  id: string;
+  name: string;
+  slot: Slot;
+  genre: string | null;
+  theme: string | null;
+  earnedBy: string | null;
+  earnedByName: string | null;
+  /** Gold variant from a verified finish through a rare credits achievement. */
+  gilded: boolean;
+  gildedBy: string | null;
+}
 export interface Landmark { theme: string; name: string; landmark: string; credits: number; level: number; nextLevelAt: number | null; corner: boolean }
 export interface Growth {
   stage: StageId;
@@ -79,6 +90,7 @@ export interface LibraryGame {
   endless: boolean;
   status: 'finished' | 'pending' | 'can_claim' | 'playing' | 'not_started';
   finishSource: string | null;
+  credits: { name: string; percent: number; gilded: boolean } | null;
   pending: { reason: 'playtime' | 'manual_limit'; minutesNeeded?: number } | null;
   milestones: { id: string; hours: number; reached: boolean }[];
 }

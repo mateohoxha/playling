@@ -4,7 +4,10 @@ import { boolean, index, integer, jsonb, pgTable, primaryKey, real, text, timest
 export const users = pgTable('users', {
   id: uuid().primaryKey().defaultRandom(),
   email: text().notNull().unique(),
-  passwordHash: text('password_hash').notNull(),
+  /** Null for accounts that only sign in with Google. */
+  passwordHash: text('password_hash'),
+  /** Google account id (the ID token's `sub`), once the player has signed in with Google. */
+  googleSub: text('google_sub').unique(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -41,6 +44,8 @@ export const libraryEntries = pgTable(
     playtimeMinutes: integer('playtime_minutes').notNull(),
     achievementsUnlocked: integer('achievements_unlocked'),
     achievementsTotal: integer('achievements_total'),
+    /** The curated credits achievement (data/credits.json) the player has unlocked, if any. */
+    creditsAchievement: text('credits_achievement'),
     lastPlayedAt: timestamp('last_played_at', { withTimezone: true }),
     started: boolean().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

@@ -145,7 +145,7 @@ function ItemsPanel({ growth, onChanged, call }: { growth: Growth; onChanged(): 
   const worn = Object.values(growth.equipped).filter(Boolean).length;
   async function toggle(item: Item) {
     setError(null);
-    const wearing = growth.equipped[item.slot] === item.id;
+    const wearing = growth.equipped[item.slot]?.replace(/_gilded$/, '') === item.id;
     try {
       await call('/creature/equip', { method: 'POST', body: { slot: item.slot, itemId: wearing ? null : item.id } });
       onChanged();
@@ -163,10 +163,11 @@ function ItemsPanel({ growth, onChanged, call }: { growth: Growth; onChanged(): 
       {growth.items.length ? (
         <View style={styles.itemGrid}>
           {growth.items.map((i) => {
-            const wearing = growth.equipped[i.slot] === i.id;
+            const wearing = growth.equipped[i.slot]?.replace(/_gilded$/, '') === i.id;
+            const art = ItemArt.art[i.gilded ? `${i.id}_gilded` : i.id] ?? ItemArt.art[i.id];
             return (
-              <Pressable key={i.id} onPress={() => setPicked(i)} style={[styles.itemCell, wearing && styles.itemWorn]} accessibilityLabel={i.name}>
-                {ItemArt.art[i.id] ? <Image source={ItemArt.art[i.id].src} style={{ width: 48, height: 48 }} /> : null}
+              <Pressable key={i.id} onPress={() => setPicked(i)} style={[styles.itemCell, i.gilded && styles.itemGilded, wearing && styles.itemWorn]} accessibilityLabel={i.gilded ? `Gilded ${i.name}` : i.name}>
+                {art ? <Image source={art.src} style={{ width: 48, height: 48 }} /> : null}
               </Pressable>
             );
           })}
@@ -176,9 +177,10 @@ function ItemsPanel({ growth, onChanged, call }: { growth: Growth; onChanged(): 
       )}
       {picked ? (
         <View style={styles.itemInfo}>
-          <PixelText bold style={{ color: colors.parchment }}>{picked.name} <PixelText style={styles.small}>({SLOT_NAME[picked.slot]})</PixelText></PixelText>
+          <PixelText bold style={{ color: picked.gilded ? colors.goldLight : colors.parchment }}>{picked.gilded ? 'Gilded ' : ''}{picked.name} <PixelText style={styles.small}>({SLOT_NAME[picked.slot]})</PixelText></PixelText>
           {picked.earnedByName ? <PixelText style={styles.small}>Earned by finishing {picked.earnedByName}</PixelText> : null}
-          <GoldButton kind="plain" label={growth.equipped[picked.slot] === picked.id ? 'Take off' : 'Wear'} onPress={() => toggle(picked)} />
+          {picked.gilded ? <PixelText style={styles.small}>Gilded by a rare verified finish: fewer than 1 in 10 Steam players reach that ending.</PixelText> : null}
+          <GoldButton kind="plain" label={growth.equipped[picked.slot]?.replace(/_gilded$/, '') === picked.id ? 'Take off' : 'Wear'} onPress={() => toggle(picked)} />
         </View>
       ) : null}
       {error ? <PixelText style={{ color: colors.goldLight }}>{error}</PixelText> : null}
@@ -235,6 +237,7 @@ const styles = StyleSheet.create({
   itemGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   itemCell: { width: 58, height: 58, backgroundColor: colors.woodDark, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.woodDark },
   itemWorn: { borderColor: colors.gold },
+  itemGilded: { backgroundColor: colors.goldDark },
   itemInfo: { backgroundColor: colors.woodDark, padding: 10, gap: 6 },
   modalBg: { flex: 1, backgroundColor: 'rgba(31,23,36,0.92)', alignItems: 'center', justifyContent: 'center' },
   evolvedTitle: { fontSize: 26, color: colors.gold, textAlign: 'center' },

@@ -6,11 +6,11 @@ import { Redis } from 'ioredis';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { isUniqueViolation, schema, type Database } from '../db/database.js';
 import { REDIS } from '../redis/redis.module.js';
-import { referenceMinutes } from '../rules/growth.js';
+import { hasCuratedCredits, referenceMinutes, unlockedCredits } from '../rules/growth.js';
 import { isStarted, needsAchievementCheck } from '../rules/library.js';
 import { CatalogService } from './catalog.service.js';
 import { DEMO_LIBRARY } from './demo-library.js';
-import { SteamApi, type OwnedGame } from './steam-api.js';
+import { SteamApi, type AchievementCounts, type OwnedGame } from './steam-api.js';
 import { SteamOpenId } from './steam-openid.js';
 
 const LINK_TTL_S = 600;
@@ -121,19 +121,23 @@ export class SteamService {
       );
 
       // Achievements only matter for games between 30 minutes and 2 hours.
-      const achievements = new Map<string, { unlocked: number; total: number } | null>();
+      const achievements = new Map<string, AchievementCounts | null>();
       if (demo) {
-        for (const d of DEMO_LIBRARY) if (d.achievementsUnlocked !== null) achievements.set(d.appid, { unlocked: d.achievementsUnlocked, total: d.achievementsTotal ?? 0 });
+        for (const d of DEMO_LIBRARY) {
+          if (d.achievementsUnlocked !== null) achievements.set(d.appid, { unlocked: d.achievementsUnlocked, total: d.achievementsTotal ?? 0, names: [] });
+          else if (d.credits) achievements.set(d.appid, { unlocked: 1, total: 1, names: [d.credits] });
+        }
       } else {
         const toCheck = played.filter((g) => needsAchievementCheck(g.playtimeMinutes)).slice(0, MAX_ACHIEVEMENT_CHECKS);
-        // Finish detection (achievement threshold): long enough to be finished, not endless, and
-        // playtime changed since we last read its achievements.
+        // Finish detection: not endless, playtime changed since we last read its achievements, and either a
+        // curated credits achievement exists (any playtime) or it's long enough for the achievement threshold.
         const finishChecks = played
           .filter((g) => {
             const c = catalog.get(g.appid);
             if (!c || c.endless || toCheck.includes(g)) return false;
-            if (g.playtimeMinutes < 0.6 * referenceMinutes({ genres: c.genres })) return false;
             const prev = previous.get(g.appid);
+            if (prev?.creditsAchievement) return false;
+            if (!hasCuratedCredits(g.appid) && g.playtimeMinutes < 0.6 * referenceMinutes({ genres: c.genres })) return false;
             return !prev || prev.achievementsTotal === null || prev.playtimeMinutes !== g.playtimeMinutes;
           })
           .sort((a, b) => (b.lastPlayedAt?.getTime() ?? 0) - (a.lastPlayedAt?.getTime() ?? 0))
@@ -150,13 +154,16 @@ export class SteamService {
           // Keep what we read before when this sync didn't look.
           const a = achievements.has(g.appid)
             ? achievements.get(g.appid)!
-            : prev?.achievementsTotal != null ? { unlocked: prev.achievementsUnlocked ?? 0, total: prev.achievementsTotal } : null;
+            : prev?.achievementsTotal != null ? { unlocked: prev.achievementsUnlocked ?? 0, total: prev.achievementsTotal, names: [] } : null;
+          // Once found, a credits achievement stays (achievements are never taken away).
+          const credits = prev?.creditsAchievement ?? unlockedCredits(g.appid, a?.names ?? []);
           return {
             userId,
             appid: g.appid,
             playtimeMinutes: g.playtimeMinutes,
             achievementsUnlocked: a?.unlocked ?? null,
             achievementsTotal: a?.total ?? null,
+            creditsAchievement: credits,
             lastPlayedAt: g.lastPlayedAt,
             started: isStarted({ playtimeMinutes: g.playtimeMinutes, achievementsUnlocked: a?.unlocked ?? null }),
             updatedAt: new Date(),
@@ -174,6 +181,7 @@ export class SteamService {
                 playtimeMinutes: sql`excluded.playtime_minutes`,
                 achievementsUnlocked: sql`excluded.achievements_unlocked`,
                 achievementsTotal: sql`excluded.achievements_total`,
+                creditsAchievement: sql`excluded.credits_achievement`,
                 lastPlayedAt: sql`excluded.last_played_at`,
                 started: sql`excluded.started`,
                 updatedAt: sql`excluded.updated_at`,

@@ -7,6 +7,8 @@ interface Session {
   token: string | null;
   me: Me | null;
   signIn(email: string, password: string, mode: 'sign-in' | 'register'): Promise<void>;
+  /** Finishes Google sign-in with the one-time code the API handed back to the app. */
+  signInWithGoogleCode(code: string): Promise<void>;
   signOut(): Promise<void>;
   refresh(): Promise<Me | null>;
   call<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T>;
@@ -56,6 +58,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       me,
       async signIn(email, password, mode) {
         const { accessToken } = await request<{ accessToken: string }>(`/auth/${mode}`, { method: 'POST', body: { email, password } });
+        await saveToken(accessToken);
+        setToken(accessToken);
+        await fetchMe(accessToken);
+      },
+      async signInWithGoogleCode(code) {
+        const { accessToken } = await request<{ accessToken: string }>('/auth/google/exchange', { method: 'POST', body: { code } });
         await saveToken(accessToken);
         setToken(accessToken);
         await fetchMe(accessToken);

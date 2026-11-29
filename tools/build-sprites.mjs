@@ -167,6 +167,27 @@ for (const [stage, def] of Object.entries(STAGES)) {
   idx(join(out, stage), lines.join('\n'));
 }
 
+// Gilded items: a gold ramp by lightness, outline kept, brightest pixels lifted to a shine.
+// Only genre items can be gilded (docs/growth-rules.md section 10), stored as <id>_gilded.
+const GOLD = ['#4A2C0E', '#7A4F17', '#9C6A1E', '#C98F2E', '#E8B04A', '#F6D67A', '#FFF3C4'].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+function gild(src) {
+  const img = new PNG({ width: src.width, height: src.height });
+  src.data.copy(img.data);
+  const lum = (i) => (0.299 * src.data[i] + 0.587 * src.data[i + 1] + 0.114 * src.data[i + 2]) / 255;
+  let lo = 1, hi = 0;
+  for (let i = 0; i < src.data.length; i += 4) if (src.data[i + 3] && lum(i) > 0.16) { lo = Math.min(lo, lum(i)); hi = Math.max(hi, lum(i)); }
+  for (let i = 0; i < src.data.length; i += 4) {
+    if (!src.data[i + 3]) continue;
+    const l = lum(i);
+    if (l <= 0.16) continue; // outline
+    const t = hi > lo ? (l - lo) / (hi - lo) : 0.5;
+    const c = GOLD[Math.min(GOLD.length - 1, 1 + Math.floor(t * (GOLD.length - 1)))];
+    img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2];
+  }
+  return img;
+}
+const genreItemIds = new Set(Object.values(JSON.parse(readFileSync(join(root, 'data/items.json'), 'utf8')).genre_items).flat().map((i) => i.id));
+
 // Items and island objects (PixelLab, art/source/objects), scaled x3 so phones never smooth them.
 const OBJ_SCALE = 3;
 const objDir = join(root, 'art/source/objects');
@@ -178,6 +199,10 @@ for (const [name, dir] of [['items', join(objDir, 'items')], ['world', objDir]])
     const img = PNG.sync.read(readFileSync(join(dir, `${n}.png`)));
     write(join(out, name, `${n}.png`), scale(img, OBJ_SCALE));
     lines.push(`  ${n}: { src: require('./${n}.png'), w: ${img.width}, h: ${img.height} },`);
+    if (name === 'items' && genreItemIds.has(n)) {
+      write(join(out, name, `${n}_gilded.png`), scale(gild(img), OBJ_SCALE));
+      lines.push(`  ${n}_gilded: { src: require('./${n}_gilded.png'), w: ${img.width}, h: ${img.height} },`);
+    }
   }
   lines.push('};');
   idx(join(out, name), lines.join('\n'));

@@ -9,7 +9,18 @@ const schema = z.object({
   API_PUBLIC_URL: z.string().url().default('http://localhost:3000'),
   /** Optional. Without it, linking still works but the library comes from a demo list. */
   STEAM_API_KEY: z.string().optional().transform((v) => v || undefined),
-  /** Where the app may ask to be sent back after linking Steam. */
+  /**
+   * Google sign-in: a "Web application" OAuth client. Its authorised redirect URI must be
+   * <API_PUBLIC_URL>/auth/google/callback. Without these the Google button is hidden.
+   */
+  GOOGLE_CLIENT_ID: z.string().optional().transform((v) => v || undefined),
+  GOOGLE_CLIENT_SECRET: z.string().optional().transform((v) => v || undefined),
+  /** Optional: iOS and Android OAuth client IDs, for native sign-in in a store build (comma separated). */
+  GOOGLE_NATIVE_CLIENT_IDS: z
+    .string()
+    .default('')
+    .transform((v) => v.split(',').map((s) => s.trim()).filter(Boolean)),
+  /** Where the app may ask to be sent back after linking Steam or signing in with Google. */
   APP_RETURN_URL_PREFIXES: z
     .string()
     .default('playling://,exp://,exps://,http://localhost:8081')

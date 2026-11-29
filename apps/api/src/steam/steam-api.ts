@@ -20,6 +20,13 @@ export interface StoreItem {
   tags: string[];
 }
 
+export interface AchievementCounts {
+  unlocked: number;
+  total: number;
+  /** API names of the unlocked achievements. */
+  names: string[];
+}
+
 export class SteamKeyMissingError extends Error {}
 
 const TIMEOUT = 15_000;
@@ -64,15 +71,19 @@ export class SteamApi {
     }));
   }
 
-  /** Unlocked and total achievements, or null when the game has none or they can't be read. Needs a key. */
-  async getAchievementCounts(steamId: string, appid: string): Promise<{ unlocked: number; total: number } | null> {
+  /**
+   * Unlocked and total achievements, plus the API names of the unlocked ones (for curated credits achievements).
+   * null when the game has none or they can't be read. Needs a key.
+   */
+  async getAchievementCounts(steamId: string, appid: string): Promise<AchievementCounts | null> {
     const res = await fetch(this.keyed('ISteamUserStats/GetPlayerAchievements/v1/', { steamid: steamId, appid }), {
       signal: AbortSignal.timeout(TIMEOUT),
     });
     if (!res.ok) return null; // 400 "Requested app has no stats", or a private profile
     const list = (await res.json())?.playerstats?.achievements;
     if (!Array.isArray(list)) return null;
-    return { unlocked: list.filter((a: any) => a.achieved === 1).length, total: list.length };
+    const unlocked = list.filter((a: any) => a.achieved === 1);
+    return { unlocked: unlocked.length, total: list.length, names: unlocked.map((a: any) => String(a.apiname)) };
   }
 
   /** Persona name and avatar. Uses the Web API with a key, the public community profile without. */
@@ -102,7 +113,8 @@ export class SteamApi {
       raw = JSON.stringify(body?.response?.tags ?? []);
       await this.redis.set(cacheKey, raw, 'EX', 24 * 3600);
     }
-    return new Map((JSON.parse(raw) as Array<{ tagid: number; name: string }>).map((t) => [t.tagid, t.name]));
+    // Trimmed: Steam's own "Dystopian " has a trailing space.
+    return new Map((JSON.parse(raw) as Array<{ tagid: number; name: string }>).map((t) => [t.tagid, t.name.trim()]));
   }
 
   /** Names and top 20 user tags (most-voted first) for up to 50 apps per call. */

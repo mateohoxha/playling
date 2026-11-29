@@ -45,9 +45,9 @@ export function classify(game: GameLabels): Classification {
 
   const override = tagMap.app_overrides[game.appid];
   if (override) {
-    genres = override.genres;
+    genres = override.genres ?? genres;
     theme = override.theme ?? theme;
-    endless = override.endless;
+    endless = override.endless ?? endless;
   }
   return { genres: genres.slice(0, A.max_genres_per_game), theme, endless, overridden: !!override };
 }

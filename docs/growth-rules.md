@@ -153,7 +153,7 @@ Opening the app while sleepy plays a happy wake-up emote. There is no sad, hungr
 
 - **Genre items:** the 1st, 3rd and 6th finish in a genre award that genre's items in order. A finish counts for its primary genre.
 - **Theme items:** the first finish in a theme also awards its signature item, such as the Cowboy Hat (Western) or Tiny Sword (Fantasy), as in the plan's examples.
-- **Gilded variants:** a gold palette swap of a genre item, for a verified finish of a game whose credits achievement fewer than 10% of its players have. No new art.
+- **Gilded variants:** a gold palette swap of a genre item, for a verified finish of a game whose credits achievement fewer than 10% of its players have (Steam's global unlock percentage, in [`credits.json`](../data/credits.json)). When a game lists several credits achievements (one per ending or difficulty), the rarest one the player has decides, so a Hardcore finish can gild where a Casual one doesn't. A gilded finish gilds the earliest earned, not yet gilded item of its genre. The gold art is generated from each item by `npm run sprites`.
 - **Duplicates** give 10 bonus materials instead.
 - Slots: hat, held, back. Earned items can never be bought.
 

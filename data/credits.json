@@ -1,0 +1,662 @@
+{
+  "version": 1,
+  "notes": [
+    "Curated credits achievements: the achievement that marks the end of each game. A player who has any listed achievement gets a verified finish (100% weight). Hand-picked from each game's real Steam achievement schema (GetSchemaForGame), never guessed from memory.",
+    "evidence 'description' means Steam's own description says the game or story is finished. 'hidden' means Steam hides the description; the pick comes from the achievement's name, story order and unlock rate, so those are worth a second look.",
+    "percent is the share of all Steam players who have the achievement (GetGlobalAchievementPercentagesForApp), refreshed by scripts/refresh-credits.mjs. A verified finish through an achievement under gilded_max_percent awards a gilded item.",
+    "Endless games (CS2, Dota 2, Rocket League) have no curated key achievement yet: CS2 and Dota 2 expose no useful achievements, so they use the 5-hour milestone."
+  ],
+  "gilded_max_percent": 10,
+  "games": {
+    "400": {
+      "name": "Portal",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "PORTAL_BEAT_GAME",
+          "name": "Heartbreaker",
+          "description": "Complete Portal.",
+          "percent": 52.1
+        }
+      ]
+    },
+    "620": {
+      "name": "Portal 2",
+      "evidence": "hidden",
+      "achievements": [
+        {
+          "api": "ACH.SHOOT_THE_MOON",
+          "name": "Lunacy",
+          "description": "That just happened",
+          "percent": 34.1
+        }
+      ],
+      "note": "Single-player final scene (Lunacy)."
+    },
+    "105600": {
+      "name": "Terraria",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "CHAMPION_OF_TERRARIA",
+          "name": "Champion of Terraria",
+          "description": "Defeat the Moon Lord.",
+          "percent": 24.7
+        }
+      ],
+      "note": "Defeating the Moon Lord, the usual meaning of beating Terraria."
+    },
+    "264710": {
+      "name": "Subnautica",
+      "evidence": "hidden",
+      "achievements": [
+        {
+          "api": "LaunchRocket",
+          "name": "Go Among the Stars",
+          "percent": 14.2
+        }
+      ],
+      "note": "Launching the rocket (Go Among the Stars) is the ending."
+    },
+    "268910": {
+      "name": "Cuphead",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "GoodEnding",
+          "name": "Souls Saved",
+          "description": "Complete the game on Normal",
+          "percent": 17.6
+        }
+      ]
+    },
+    "292030": {
+      "name": "The Witcher 3: Wild Hunt",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "PASSED_THE_TRIAL",
+          "name": "Passed the Trial",
+          "description": "Finish the game on any difficulty.",
+          "percent": 22
+        }
+      ]
+    },
+    "367520": {
+      "name": "Hollow Knight",
+      "evidence": "hidden",
+      "achievements": [
+        {
+          "api": "ENDING_A",
+          "name": "The Hollow Knight",
+          "percent": 24.6
+        },
+        {
+          "api": "ENDING_B",
+          "name": "Sealed Siblings",
+          "percent": 19
+        },
+        {
+          "api": "ENDING_C",
+          "name": "Dream No More",
+          "percent": 20.5
+        }
+      ],
+      "note": "Any of the ending achievements (The Hollow Knight, Sealed Siblings, Dream No More)."
+    },
+    "374320": {
+      "name": "Dark Souls III",
+      "evidence": "hidden",
+      "achievements": [
+        {
+          "api": "ACH01",
+          "name": "To Link the First Flame",
+          "percent": 26.4
+        },
+        {
+          "api": "ACH02",
+          "name": "The End of Fire",
+          "percent": 21.4
+        },
+        {
+          "api": "ACH03",
+          "name": "The Usurpation of Fire",
+          "percent": 16
+        }
+      ],
+      "note": "Any of the three endings."
+    },
+    "379720": {
+      "name": "DOOM (2016)",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "ach_6",
+          "name": "Knee-Deep in the Dead",
+          "description": "Complete the campaign on 'I'm Too Young to Die', 'Hurt Me Plenty', 'Ultra Violence', or 'Nightmare'.",
+          "percent": 32.2
+        }
+      ]
+    },
+    "413150": {
+      "name": "Stardew Valley",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "Achievement_LocalLegend",
+          "name": "Local Legend",
+          "description": "Restore the Pelican Town Community Center.",
+          "percent": 22.8
+        },
+        {
+          "api": "Achievement_Joja",
+          "name": "Joja Co. Member Of The Year",
+          "description": "Become a Joja Co. member and purchase all the community development perks. ",
+          "percent": 6.9
+        }
+      ],
+      "note": "No credits: restoring the Community Center or finishing the Joja route."
+    },
+    "418370": {
+      "name": "Resident Evil 7",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "ACHIEVEMENT_07",
+          "name": "End of the Night",
+          "description": "Get ending 1.",
+          "percent": 42
+        },
+        {
+          "api": "ACHIEVEMENT_08",
+          "name": "Just A Memory Now",
+          "description": "Get ending 2.",
+          "percent": 14.7
+        }
+      ],
+      "note": "Either ending."
+    },
+    "427520": {
+      "name": "Factorio",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "second-star-to-the-right-and-straight-on-till-morning",
+          "name": "Second star to the right and straight on till morning",
+          "description": "Finish the game.",
+          "percent": 9.1
+        }
+      ],
+      "note": "Finish = launching the first rocket."
+    },
+    "504230": {
+      "name": "Celeste",
+      "evidence": "hidden",
+      "achievements": [
+        {
+          "api": "CH7",
+          "name": "Celeste",
+          "description": "Climb Celeste Mountain",
+          "percent": 34.7
+        }
+      ],
+      "note": "Reaching the summit (Chapter 7), where the credits roll."
+    },
+    "524220": {
+      "name": "NieR:Automata",
+      "evidence": "hidden",
+      "achievements": [
+        {
+          "api": "ACH_CLEAR_A",
+          "name": "One Battle Ends",
+          "percent": 36.3
+        }
+      ],
+      "note": "Ending A, the first credits. Later endings could upgrade the landmark."
+    },
+    "570940": {
+      "name": "Dark Souls: Remastered",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_01",
+          "name": "To Link the Fire",
+          "description": "Reach \"To Link the Fire\" ending.",
+          "percent": 31
+        },
+        {
+          "api": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_02",
+          "name": "Dark Lord",
+          "description": "Reach \"The Dark Lord\" ending.",
+          "percent": 19.6
+        }
+      ],
+      "note": "Either ending."
+    },
+    "588650": {
+      "name": "Dead Cells",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "FIGHT_BEAT_KINGSHAND",
+          "name": "The last rampart falls...",
+          "description": "Beat the Hand of the King.",
+          "percent": 40.4
+        }
+      ],
+      "note": "Beating the Hand of the King, the base game's ending."
+    },
+    "601150": {
+      "name": "Devil May Cry 5",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "Achievements_00",
+          "name": "Let's Rock!",
+          "description": "Complete the game on Human mode.",
+          "percent": 20.3
+        },
+        {
+          "api": "Achievements_01",
+          "name": "Showtime!",
+          "description": "Complete the game on Devil Hunter mode.",
+          "percent": 16.1
+        },
+        {
+          "api": "Achievements_02",
+          "name": "Doing Daddy Proud",
+          "description": "Complete the game on Son of Sparda mode.",
+          "percent": 4.8
+        },
+        {
+          "api": "Achievements_03",
+          "name": "Dance with the Devil",
+          "description": "Complete the game on Dante Must Die mode.",
+          "percent": 2.8
+        },
+        {
+          "api": "Achievements_04",
+          "name": "Stairway to Heaven",
+          "description": "Complete the game on Heaven or Hell mode.",
+          "percent": 1.6
+        },
+        {
+          "api": "Achievements_05",
+          "name": "Highway to Hell",
+          "description": "Complete the game on Hell and Hell mode.",
+          "percent": 1.2
+        }
+      ],
+      "note": "Any difficulty."
+    },
+    "632360": {
+      "name": "Risk of Rain 2",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "CompleteMainEnding",
+          "name": "Washed Away",
+          "description": "Beat the game.",
+          "percent": 52.1
+        }
+      ]
+    },
+    "646570": {
+      "name": "Slay the Spire",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "RUBY",
+          "name": "Ruby",
+          "description": "Beat the game with the Ironclad.",
+          "percent": 56
+        },
+        {
+          "api": "EMERALD",
+          "name": "Emerald",
+          "description": "Beat the game with the Silent.",
+          "percent": 50.4
+        },
+        {
+          "api": "SAPPHIRE",
+          "name": "Sapphire",
+          "description": "Beat the game with the Defect.",
+          "percent": 44
+        },
+        {
+          "api": "AMETHYST",
+          "name": "Amethyst",
+          "description": "Beat the game with the Watcher.",
+          "percent": 26
+        }
+      ],
+      "note": "Beat the game with any character."
+    },
+    "782330": {
+      "name": "DOOM Eternal",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "NEW_ACHIEVEMENT_1_7",
+          "name": "The Once and Future Slayer",
+          "description": "Complete the Campaign on any difficulty",
+          "percent": 31.9
+        }
+      ]
+    },
+    "814380": {
+      "name": "Sekiro: Shadows Die Twice",
+      "evidence": "hidden",
+      "achievements": [
+        {
+          "api": "ACH09",
+          "name": "Immortal Severance",
+          "percent": 23.9
+        },
+        {
+          "api": "ACH10",
+          "name": "Purification",
+          "percent": 16.9
+        },
+        {
+          "api": "ACH11",
+          "name": "Dragon's Homecoming",
+          "percent": 19
+        },
+        {
+          "api": "ACH12",
+          "name": "Shura",
+          "percent": 19.2
+        }
+      ],
+      "note": "Any of the four endings."
+    },
+    "848450": {
+      "name": "Subnautica: Below Zero",
+      "evidence": "hidden",
+      "achievements": [
+        {
+          "api": "ending",
+          "name": "Into the Unknown",
+          "percent": 24
+        }
+      ],
+      "note": "The ending achievement (Into the Unknown)."
+    },
+    "883710": {
+      "name": "Resident Evil 2",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "NEW_ACHIEVEMENT_1_7",
+          "name": "A Hero Emerges",
+          "description": "Complete Leon's story.",
+          "percent": 52
+        },
+        {
+          "api": "NEW_ACHIEVEMENT_1_8",
+          "name": "A Heroine Emerges",
+          "description": "Complete Claire's story.",
+          "percent": 36.2
+        }
+      ],
+      "note": "Leon's or Claire's story."
+    },
+    "952060": {
+      "name": "Resident Evil 3",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "NEW_ACHIEVEMENT_1_26",
+          "name": "Survivor",
+          "description": "Complete the game on \"Standard\" or higher.",
+          "percent": 51.1
+        }
+      ],
+      "note": "Standard or higher; Assisted finishes fall back to the threshold or a claim."
+    },
+    "1086940": {
+      "name": "Baldur's Gate 3",
+      "evidence": "hidden",
+      "achievements": [
+        {
+          "api": "BG3_Quest06",
+          "name": "Hero of the Forgotten Realms",
+          "percent": 24.7
+        },
+        {
+          "api": "BG3_Quest05",
+          "name": "Absolute Power Corrupts",
+          "percent": 6.6
+        }
+      ],
+      "note": "Either ending achievement (Hero of the Forgotten Realms, Absolute Power Corrupts)."
+    },
+    "1091500": {
+      "name": "Cyberpunk 2077",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "TheWorld",
+          "name": "The World",
+          "description": "Complete the main storyline.",
+          "percent": 34.9
+        }
+      ]
+    },
+    "1145360": {
+      "name": "Hades",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "AchClearAnyRun",
+          "name": "Is There No Escape?",
+          "description": "Clear an escape attempt",
+          "percent": 46.6
+        }
+      ],
+      "note": "First escape is the finish; the epilogue could upgrade the landmark later."
+    },
+    "1151640": {
+      "name": "Horizon Zero Dawn",
+      "evidence": "hidden",
+      "achievements": [
+        {
+          "api": "NEW_ACHIEVEMENT_4_19",
+          "name": "Ended the war machine threat",
+          "percent": 30.4
+        }
+      ],
+      "note": "Ended the war machine threat: the final story mission."
+    },
+    "1174180": {
+      "name": "Red Dead Redemption 2",
+      "evidence": "hidden",
+      "achievements": [
+        {
+          "api": "Achievement8",
+          "name": "Redemption",
+          "percent": 23.6
+        }
+      ],
+      "note": "Hidden achievement for finishing Chapter 6, where the main credits roll. Inferred from the chapter achievements' order and unlock rates."
+    },
+    "1196590": {
+      "name": "Resident Evil Village",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "10",
+          "name": "Great Dad",
+          "description": "Finish the story on at least Casual difficulty.",
+          "percent": 58.3
+        },
+        {
+          "api": "11",
+          "name": "Best Dad Ever",
+          "description": "Finish the story on at least Standard difficulty.",
+          "percent": 48.3
+        },
+        {
+          "api": "12",
+          "name": "World's Best Dad",
+          "description": "Finish the story on at least Hardcore difficulty.",
+          "percent": 15.6
+        },
+        {
+          "api": "13",
+          "name": "Universe's Best Dad",
+          "description": "Finish the story on the Village of Shadows difficulty.",
+          "percent": 9.3
+        }
+      ],
+      "note": "Finish the story on any difficulty."
+    },
+    "1245620": {
+      "name": "Elden Ring",
+      "evidence": "hidden",
+      "achievements": [
+        {
+          "api": "ACH01",
+          "name": "Elden Lord",
+          "percent": 23.9
+        },
+        {
+          "api": "ACH02",
+          "name": "Age of the Stars",
+          "percent": 28.2
+        },
+        {
+          "api": "ACH03",
+          "name": "Lord of Frenzied Flame",
+          "percent": 16.5
+        }
+      ],
+      "note": "Any of the three ending achievements (Elden Lord, Age of the Stars, Lord of Frenzied Flame)."
+    },
+    "1259420": {
+      "name": "Days Gone",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "DG1_ACH_11",
+          "name": "Days Done",
+          "description": "Complete the story of Days Gone",
+          "percent": 31.6
+        }
+      ]
+    },
+    "1462040": {
+      "name": "Final Fantasy VII Remake Intergrade",
+      "evidence": "hidden",
+      "achievements": [
+        {
+          "api": "ACH_18",
+          "name": "Destiny's Crossroads",
+          "percent": 31.8
+        }
+      ],
+      "note": "Chapter 18 (Destiny's Crossroads), the final chapter."
+    },
+    "1659420": {
+      "name": "Uncharted: Legacy of Thieves Collection",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "TROPHY_NAME_FINISH_EXPLORER",
+          "name": "Charted! - Explorer",
+          "description": "Complete the game in explorer mode",
+          "percent": 39
+        },
+        {
+          "api": "TROPHY_NAME_FINISH_EASY",
+          "name": "Charted! - Light",
+          "description": "Complete the game in light mode",
+          "percent": 35.4
+        },
+        {
+          "api": "TROPHY_NAME_FINISH_NORMAL",
+          "name": "Charted! - Moderate",
+          "description": "Complete the game in moderate mode",
+          "percent": 29.9
+        },
+        {
+          "api": "TROPHY_NAME_FINISH_HARD",
+          "name": "Charted! - Hard",
+          "description": "Complete the game in hard mode",
+          "percent": 5.9
+        },
+        {
+          "api": "TROPHY_NAME_FINISH_UHARD",
+          "name": "Charted! - Crushing",
+          "description": "Complete the game in crushing mode",
+          "percent": 2.1
+        }
+      ],
+      "note": "Any difficulty."
+    },
+    "1868140": {
+      "name": "Dave the Diver",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "Achievement_14130021",
+          "name": "A Peaceful Blue Hole",
+          "description": "Watched the ending credits.",
+          "percent": 25.4
+        }
+      ]
+    },
+    "1888930": {
+      "name": "The Last of Us Part I",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "284b17b75ee9e837",
+          "name": "No Matter What",
+          "description": "Complete Part 1",
+          "percent": 50.9
+        }
+      ]
+    },
+    "1903340": {
+      "name": "Clair Obscur: Expedition 33",
+      "evidence": "hidden",
+      "achievements": [
+        {
+          "api": "THE_END",
+          "name": "The End",
+          "percent": 40
+        }
+      ],
+      "note": "The ending achievement (The End)."
+    },
+    "2050650": {
+      "name": "Resident Evil 4",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "28",
+          "name": "Promising Agent",
+          "description": "Complete the main story on Standard mode or higher.",
+          "percent": 51.7
+        }
+      ],
+      "note": "Standard or higher; Assisted finishes fall back to the threshold or a claim."
+    },
+    "2379780": {
+      "name": "Balatro",
+      "evidence": "description",
+      "achievements": [
+        {
+          "api": "BAL_03",
+          "name": "Heads Up",
+          "description": "Win a Run",
+          "percent": 71.4
+        }
+      ],
+      "note": "Win a run."
+    }
+  },
+  "refreshed": "2026-11-29"
+}
