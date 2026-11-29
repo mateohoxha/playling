@@ -22,108 +22,108 @@
     "body": {
       "layer": "body base",
       "options": [
-        { "id": "upright",     "name": "Upright",     "tier": "common", "odds": 50, "drawn": true },
-        { "id": "fourlegged",  "name": "Four-legged", "tier": "common", "odds": 50, "drawn": true }
+        { "id": "upright", "name": "Upright", "tier": "common", "odds": 50, "drawn": true },
+        { "id": "fourlegged", "name": "Four-legged", "tier": "common", "odds": 50, "drawn": true }
       ]
     },
     "palette": {
       "layer": "skin and shade ramp swap, in code",
       "options": [
-        { "id": "mint",       "name": "Mint",        "tier": "common",   "odds": 6,   "affinity": "cozy", "drawn": true },
-        { "id": "sky",        "name": "Sky",         "tier": "common",   "odds": 6,   "affinity": "adventure" },
-        { "id": "peach",      "name": "Peach",       "tier": "common",   "odds": 6,   "affinity": "cozy" },
-        { "id": "lilac",      "name": "Lilac",       "tier": "common",   "odds": 6,   "affinity": "rpg" },
-        { "id": "butter",     "name": "Butter",      "tier": "common",   "odds": 6,   "affinity": "puzzle" },
-        { "id": "moss",       "name": "Moss",        "tier": "common",   "odds": 6,   "affinity": "simulation" },
-        { "id": "coral",      "name": "Coral",       "tier": "common",   "odds": 6,   "affinity": "action" },
-        { "id": "slate",      "name": "Slate",       "tier": "common",   "odds": 6,   "affinity": "strategy" },
-        { "id": "sand",       "name": "Sand",        "tier": "common",   "odds": 6,   "affinity": "adventure" },
-        { "id": "rose",       "name": "Rose",        "tier": "common",   "odds": 6,   "affinity": "cozy" },
-        { "id": "teal",       "name": "Teal",        "tier": "common",   "odds": 6,   "affinity": "sports" },
-        { "id": "cocoa",      "name": "Cocoa",       "tier": "common",   "odds": 6,   "affinity": "simulation" },
-        { "id": "ember",      "name": "Ember",       "tier": "uncommon", "odds": 3,   "affinity": "action" },
-        { "id": "storm",      "name": "Storm",       "tier": "uncommon", "odds": 3,   "affinity": "shooter" },
-        { "id": "plum",       "name": "Plum",        "tier": "uncommon", "odds": 3,   "affinity": "horror" },
-        { "id": "seafoam",    "name": "Seafoam",     "tier": "uncommon", "odds": 3,   "affinity": "puzzle" },
-        { "id": "forest",     "name": "Forest",      "tier": "uncommon", "odds": 3,   "affinity": "strategy" },
-        { "id": "tangerine",  "name": "Tangerine",   "tier": "uncommon", "odds": 3,   "affinity": "sports" },
-        { "id": "steel",      "name": "Steel",       "tier": "uncommon", "odds": 3,   "affinity": "shooter" },
-        { "id": "midnight",   "name": "Midnight",    "tier": "rare",     "odds": 1.5 },
-        { "id": "sakura",     "name": "Sakura",      "tier": "rare",     "odds": 1.5 },
-        { "id": "aurora",     "name": "Aurora",      "tier": "rare",     "odds": 1.5 },
-        { "id": "obsidian",   "name": "Obsidian",    "tier": "rare",     "odds": 1.5 },
-        { "id": "opal",       "name": "Opal",        "tier": "epic",     "odds": 1 }
+        { "id": "mint", "name": "Mint", "tier": "common", "odds": 6, "affinity": "cozy", "drawn": true },
+        { "id": "sky", "name": "Sky", "tier": "common", "odds": 6, "affinity": "adventure" },
+        { "id": "peach", "name": "Peach", "tier": "common", "odds": 6, "affinity": "cozy" },
+        { "id": "lilac", "name": "Lilac", "tier": "common", "odds": 6, "affinity": "rpg" },
+        { "id": "butter", "name": "Butter", "tier": "common", "odds": 6, "affinity": "puzzle" },
+        { "id": "moss", "name": "Moss", "tier": "common", "odds": 6, "affinity": "simulation" },
+        { "id": "coral", "name": "Coral", "tier": "common", "odds": 6, "affinity": "action" },
+        { "id": "slate", "name": "Slate", "tier": "common", "odds": 6, "affinity": "strategy" },
+        { "id": "sand", "name": "Sand", "tier": "common", "odds": 6, "affinity": "adventure" },
+        { "id": "rose", "name": "Rose", "tier": "common", "odds": 6, "affinity": "cozy" },
+        { "id": "teal", "name": "Teal", "tier": "common", "odds": 6, "affinity": "sports" },
+        { "id": "cocoa", "name": "Cocoa", "tier": "common", "odds": 6, "affinity": "simulation" },
+        { "id": "ember", "name": "Ember", "tier": "uncommon", "odds": 3, "affinity": "action" },
+        { "id": "storm", "name": "Storm", "tier": "uncommon", "odds": 3, "affinity": "shooter" },
+        { "id": "plum", "name": "Plum", "tier": "uncommon", "odds": 3, "affinity": "horror" },
+        { "id": "seafoam", "name": "Seafoam", "tier": "uncommon", "odds": 3, "affinity": "puzzle" },
+        { "id": "forest", "name": "Forest", "tier": "uncommon", "odds": 3, "affinity": "strategy" },
+        { "id": "tangerine", "name": "Tangerine", "tier": "uncommon", "odds": 3, "affinity": "sports" },
+        { "id": "steel", "name": "Steel", "tier": "uncommon", "odds": 3, "affinity": "shooter" },
+        { "id": "midnight", "name": "Midnight", "tier": "rare", "odds": 1.5 },
+        { "id": "sakura", "name": "Sakura", "tier": "rare", "odds": 1.5 },
+        { "id": "aurora", "name": "Aurora", "tier": "rare", "odds": 1.5 },
+        { "id": "obsidian", "name": "Obsidian", "tier": "rare", "odds": 1.5 },
+        { "id": "opal", "name": "Opal", "tier": "epic", "odds": 1 }
       ]
     },
     "pattern": {
       "layer": "overlay masked to the body",
       "options": [
-        { "id": "none",      "name": "None",       "tier": "common",   "odds": 20 },
-        { "id": "spots",     "name": "Spots",      "tier": "common",   "odds": 10 },
-        { "id": "stripes",   "name": "Stripes",    "tier": "common",   "odds": 10 },
-        { "id": "belly",     "name": "Pale belly", "tier": "common",   "odds": 10 },
-        { "id": "socks",     "name": "Socks",      "tier": "common",   "odds": 10 },
-        { "id": "gradient",  "name": "Gradient",   "tier": "common",   "odds": 10 },
-        { "id": "patches",   "name": "Patches",    "tier": "uncommon", "odds": 6 },
-        { "id": "freckles",  "name": "Freckles",   "tier": "uncommon", "odds": 6 },
-        { "id": "mask",      "name": "Face mask",  "tier": "uncommon", "odds": 6 },
-        { "id": "tiger",     "name": "Tiger",      "tier": "uncommon", "odds": 6 },
-        { "id": "stars",     "name": "Stars",      "tier": "rare",     "odds": 3 },
-        { "id": "pixelgrid", "name": "Pixel grid", "tier": "rare",     "odds": 3 }
+        { "id": "none", "name": "None", "tier": "common", "odds": 20 },
+        { "id": "spots", "name": "Spots", "tier": "common", "odds": 10, "drawn": true },
+        { "id": "stripes", "name": "Stripes", "tier": "common", "odds": 10, "drawn": true },
+        { "id": "belly", "name": "Pale belly", "tier": "common", "odds": 10, "drawn": true },
+        { "id": "socks", "name": "Socks", "tier": "common", "odds": 10, "drawn": true },
+        { "id": "gradient", "name": "Gradient", "tier": "common", "odds": 10, "drawn": true },
+        { "id": "patches", "name": "Patches", "tier": "uncommon", "odds": 6, "drawn": true },
+        { "id": "freckles", "name": "Freckles", "tier": "uncommon", "odds": 6, "drawn": true },
+        { "id": "mask", "name": "Face mask", "tier": "uncommon", "odds": 6, "drawn": true },
+        { "id": "tiger", "name": "Tiger", "tier": "uncommon", "odds": 6, "drawn": true },
+        { "id": "stars", "name": "Stars", "tier": "rare", "odds": 3, "drawn": true },
+        { "id": "pixelgrid", "name": "Pixel grid", "tier": "rare", "odds": 3, "drawn": true }
       ]
     },
     "eyes": {
       "layer": "eyes, also carry mood expressions",
       "options": [
-        { "id": "round",    "name": "Round",    "tier": "common",   "odds": 12, "drawn": true },
-        { "id": "sparkle",  "name": "Sparkle",  "tier": "common",   "odds": 12 },
-        { "id": "sleepy",   "name": "Droopy",   "tier": "common",   "odds": 12 },
-        { "id": "button",   "name": "Button",   "tier": "common",   "odds": 12 },
-        { "id": "almond",   "name": "Almond",   "tier": "common",   "odds": 12 },
-        { "id": "wide",     "name": "Wide",     "tier": "common",   "odds": 12 },
-        { "id": "lashes",   "name": "Lashes",   "tier": "uncommon", "odds": 8 },
-        { "id": "cat",      "name": "Cat",      "tier": "uncommon", "odds": 8 },
-        { "id": "heart",    "name": "Heart",    "tier": "uncommon", "odds": 8 },
-        { "id": "odd",      "name": "Odd-eyed", "tier": "rare",     "odds": 4 }
+        { "id": "round", "name": "Round", "tier": "common", "odds": 12, "drawn": true },
+        { "id": "sparkle", "name": "Sparkle", "tier": "common", "odds": 12, "drawn": true },
+        { "id": "sleepy", "name": "Droopy", "tier": "common", "odds": 12, "drawn": true },
+        { "id": "button", "name": "Button", "tier": "common", "odds": 12, "drawn": true },
+        { "id": "almond", "name": "Almond", "tier": "common", "odds": 12, "drawn": true },
+        { "id": "wide", "name": "Wide", "tier": "common", "odds": 12, "drawn": true },
+        { "id": "lashes", "name": "Lashes", "tier": "uncommon", "odds": 8, "drawn": true },
+        { "id": "cat", "name": "Cat", "tier": "uncommon", "odds": 8, "drawn": true },
+        { "id": "heart", "name": "Heart", "tier": "uncommon", "odds": 8, "drawn": true },
+        { "id": "odd", "name": "Odd-eyed", "tier": "rare", "odds": 4, "drawn": true }
       ]
     },
     "ears_horns": {
       "layer": "ears or horns, snap to anchors",
       "options": [
-        { "id": "none",      "name": "None",          "tier": "common",   "odds": 10 },
-        { "id": "round",     "name": "Round ears",    "tier": "common",   "odds": 12, "drawn": true },
-        { "id": "nub",       "name": "Nub horns",     "tier": "common",   "odds": 12, "drawn": true },
-        { "id": "pointy",    "name": "Pointy ears",   "tier": "common",   "odds": 12 },
-        { "id": "floppy",    "name": "Floppy ears",   "tier": "common",   "odds": 12 },
-        { "id": "antennae",  "name": "Antennae",      "tier": "common",   "odds": 12 },
-        { "id": "curl",      "name": "Curled horns",  "tier": "uncommon", "odds": 8 },
-        { "id": "fin",       "name": "Head fin",      "tier": "uncommon", "odds": 8 },
-        { "id": "leaf",      "name": "Leaf sprout",   "tier": "uncommon", "odds": 8 },
-        { "id": "antlers",   "name": "Tiny antlers",  "tier": "rare",     "odds": 6 }
+        { "id": "none", "name": "None", "tier": "common", "odds": 10 },
+        { "id": "round", "name": "Round ears", "tier": "common", "odds": 12, "drawn": true },
+        { "id": "nub", "name": "Nub horns", "tier": "common", "odds": 12, "drawn": true },
+        { "id": "pointy", "name": "Pointy ears", "tier": "common", "odds": 12, "drawn": true },
+        { "id": "floppy", "name": "Floppy ears", "tier": "common", "odds": 12, "drawn": true },
+        { "id": "antennae", "name": "Antennae", "tier": "common", "odds": 12, "drawn": true },
+        { "id": "curl", "name": "Curled horns", "tier": "uncommon", "odds": 8, "drawn": true },
+        { "id": "fin", "name": "Head fin", "tier": "uncommon", "odds": 8, "drawn": true },
+        { "id": "leaf", "name": "Leaf sprout", "tier": "uncommon", "odds": 8, "drawn": true },
+        { "id": "antlers", "name": "Tiny antlers", "tier": "rare", "odds": 6, "drawn": true }
       ]
     },
     "tail": {
       "layer": "tail, snap to anchor",
       "options": [
-        { "id": "none",    "name": "None",       "tier": "common",   "odds": 10 },
-        { "id": "nub",     "name": "Nub",        "tier": "common",   "odds": 15, "drawn": true },
-        { "id": "puff",    "name": "Puff",       "tier": "common",   "odds": 15, "drawn": true },
-        { "id": "leaf",    "name": "Leaf",       "tier": "common",   "odds": 15, "drawn": true },
-        { "id": "curly",   "name": "Curly",      "tier": "common",   "odds": 15 },
-        { "id": "fluffy",  "name": "Fluffy",     "tier": "uncommon", "odds": 11 },
-        { "id": "spade",   "name": "Spade tip",  "tier": "uncommon", "odds": 11 },
-        { "id": "flame",   "name": "Flame tip",  "tier": "rare",     "odds": 8 }
+        { "id": "none", "name": "None", "tier": "common", "odds": 10 },
+        { "id": "nub", "name": "Nub", "tier": "common", "odds": 15, "drawn": true },
+        { "id": "puff", "name": "Puff", "tier": "common", "odds": 15, "drawn": true },
+        { "id": "leaf", "name": "Leaf", "tier": "common", "odds": 15, "drawn": true },
+        { "id": "curly", "name": "Curly", "tier": "common", "odds": 15, "drawn": true },
+        { "id": "fluffy", "name": "Fluffy", "tier": "uncommon", "odds": 11, "drawn": true },
+        { "id": "spade", "name": "Spade tip", "tier": "uncommon", "odds": 11, "drawn": true },
+        { "id": "flame", "name": "Flame tip", "tier": "rare", "odds": 8, "drawn": true }
       ]
     },
     "mutation": {
       "layer": "effect, mostly shaders",
       "options": [
-        { "id": "none",     "name": "None",     "tier": "common", "odds": 99.0 },
-        { "id": "shiny",    "name": "Shiny",    "tier": "rare",   "odds": 0.40 },
-        { "id": "inverted", "name": "Inverted", "tier": "rare",   "odds": 0.25 },
-        { "id": "glitch",   "name": "Glitch",   "tier": "epic",   "odds": 0.15 },
-        { "id": "ghost",    "name": "Ghost",    "tier": "epic",   "odds": 0.12 },
-        { "id": "golden",   "name": "Golden",   "tier": "epic",   "odds": 0.08 }
+        { "id": "none", "name": "None", "tier": "common", "odds": 99.0 },
+        { "id": "shiny", "name": "Shiny", "tier": "rare", "odds": 0.4 },
+        { "id": "inverted", "name": "Inverted", "tier": "rare", "odds": 0.25 },
+        { "id": "glitch", "name": "Glitch", "tier": "epic", "odds": 0.15 },
+        { "id": "ghost", "name": "Ghost", "tier": "epic", "odds": 0.12 },
+        { "id": "golden", "name": "Golden", "tier": "epic", "odds": 0.08 }
       ]
     }
   }

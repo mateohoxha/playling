@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "sprites": "node build-sprites.mjs"
+    "sprites": "node build-sprites.mjs",
+    "parts": "node build-parts.mjs"
   },
   "keywords": [],
   "author": "",
