@@ -14,7 +14,12 @@ export function NineSlice({ name, style, contentStyle, children, ...rest }: View
   const s = slices[name];
   const [l, r, b, t] = s.cap.map((v) => v * UI_SCALE);
   const p = s.pieces;
-  const img = (src: ImageSourcePropType, st: ViewStyle) => <Image source={src} resizeMode="stretch" style={[{ position: 'absolute' }, st, pixelated]} />;
+  // A View holds the position (an Image sized only by top/bottom or left/right collapses on web).
+  const img = (src: ImageSourcePropType, st: ViewStyle) => (
+    <View pointerEvents="none" style={[{ position: 'absolute' }, st]}>
+      <Image source={src} resizeMode="stretch" style={[{ width: '100%', height: '100%' }, pixelated]} />
+    </View>
+  );
   return (
     <View style={style} {...rest}>
       <View style={[StyleSheet.absoluteFill, { left: l, right: r, top: t, bottom: b, backgroundColor: s.fill }]} />

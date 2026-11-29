@@ -55,13 +55,12 @@ const styles = StyleSheet.create({
 /** A thin pixel progress bar. */
 export function Bar({ value, max, color = colors.gold }: { value: number; max: number; color?: string }) {
   const pct = Math.max(0, Math.min(1, max ? value / max : 0));
-  const fill = color === colors.mint ? 'bar_mint' : color === colors.danger ? 'bar_ember' : 'bar_gold';
+  // UI kit bar: Ink outline, dark track, a flat fill with a 1 px light line on top (3 dp per art pixel).
+  const [face, light] = color === colors.mint ? ['#83D8B7', '#B5E6B8'] : color === colors.danger ? ['#C8504A', '#EC8460'] : ['#F0C64A', '#FBE48A'];
   return (
-    <NineSlice name="bar_track" style={{ height: 24 }} contentStyle={{ flex: 1, padding: 0 }}>
-      <View style={{ flex: 1, marginHorizontal: -6, marginVertical: -6 }}>
-        {pct > 0 ? <NineSlice name={fill} style={{ width: `${pct * 100}%`, height: '100%' }} /> : null}
-      </View>
-    </NineSlice>
+    <View style={{ height: 18, borderWidth: 3, borderColor: colors.night, backgroundColor: colors.nightSoft }}>
+      {pct > 0 ? <View style={{ width: `${pct * 100}%`, height: '100%', backgroundColor: face, borderTopWidth: 3, borderTopColor: light }} /> : null}
+    </View>
   );
 }
 
