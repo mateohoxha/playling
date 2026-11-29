@@ -7,7 +7,7 @@
   ],
   "master_palette": "mint",
   "master_hue": 156,
-  "master_skin_ramp": ["#7FD2BD", "#83D8B7", "#83ECC7", "#A7EECA", "#82F3C2", "#C2F5E3", "#5C98A7", "#68AFAC", "#69ADBE", "#71C3B9", "#85BDCB", "#97D6D2", "#3C667B"],
+  "master_skin_ramp": ["#7FD2BD", "#83D8B7", "#83ECC7", "#A7EECA", "#82F3C2", "#C2F5E3", "#5C98A7", "#68AFAC", "#69ADBE", "#71C3B9", "#85BDCB", "#97D6D2", "#3C667B", "#1E4E5A", "#2A6B6E", "#37877D", "#4BA28A", "#68BD98", "#8AD5A8", "#B0E8BE", "#D6F6DA", "#F0FCEB"],
   "palettes": [
     { "id": "mint",      "hue": 156 },
     { "id": "sky",       "hue": 205, "sat": 1.0 },
