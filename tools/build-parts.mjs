@@ -19,7 +19,7 @@ const { PNG } = pngjs;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = (f) => PNG.sync.read(readFileSync(join(root, 'art/source', f)));
 const RAW = join(root, 'art/source/parts-raw');
-const OUT = join(root, 'art/parts');
+const OUT = join(root, 'art/source/parts-16bit'); // legacy 16-bit layers; HD layers come from tools/hd-parts.mjs
 const manifest = JSON.parse(readFileSync(join(root, 'art/playling-sprites-v1.json'), 'utf8'));
 const CREATURE = manifest.creature_palette.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
 

@@ -1,0 +1,812 @@
+[
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "upright",
+  "name": "ears_antennae",
+  "x": 0,
+  "y": 0,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "upright",
+  "name": "ears_antlers",
+  "x": 64,
+  "y": 0,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "upright",
+  "name": "ears_curl",
+  "x": 128,
+  "y": 0,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "upright",
+  "name": "ears_fin",
+  "x": 192,
+  "y": 0,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "upright",
+  "name": "ears_floppy",
+  "x": 256,
+  "y": 0,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "upright",
+  "name": "ears_leaf",
+  "x": 320,
+  "y": 0,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "upright",
+  "name": "ears_nub",
+  "x": 0,
+  "y": 64,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "upright",
+  "name": "ears_pointy",
+  "x": 64,
+  "y": 64,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "upright",
+  "name": "ears_round",
+  "x": 128,
+  "y": 64,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "upright",
+  "name": "tail_curly",
+  "x": 192,
+  "y": 64,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "upright",
+  "name": "tail_flame",
+  "x": 256,
+  "y": 64,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "upright",
+  "name": "tail_fluffy",
+  "x": 320,
+  "y": 64,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "upright",
+  "name": "tail_leaf",
+  "x": 0,
+  "y": 128,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "upright",
+  "name": "tail_puff",
+  "x": 64,
+  "y": 128,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "upright",
+  "name": "tail_spade",
+  "x": 128,
+  "y": 128,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "name": "ears_antennae",
+  "x": 192,
+  "y": 128,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "name": "ears_antlers",
+  "x": 256,
+  "y": 128,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "name": "ears_curl",
+  "x": 320,
+  "y": 128,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "name": "ears_fin",
+  "x": 0,
+  "y": 192,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "name": "ears_floppy",
+  "x": 64,
+  "y": 192,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "name": "ears_leaf",
+  "x": 128,
+  "y": 192,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "name": "ears_nub",
+  "x": 192,
+  "y": 192,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "name": "ears_pointy",
+  "x": 256,
+  "y": 192,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "name": "ears_round",
+  "x": 320,
+  "y": 192,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "name": "tail_curly",
+  "x": 0,
+  "y": 256,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "name": "tail_flame",
+  "x": 64,
+  "y": 256,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "name": "tail_fluffy",
+  "x": 128,
+  "y": 256,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "name": "tail_leaf",
+  "x": 192,
+  "y": 256,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "name": "tail_puff",
+  "x": 256,
+  "y": 256,
+  "n": 64
+ },
+ {
+  "sheet": "hatchling_0",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "name": "tail_spade",
+  "x": 320,
+  "y": 256,
+  "n": 64
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "upright",
+  "name": "ears_antennae",
+  "x": 0,
+  "y": 0,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "upright",
+  "name": "ears_antlers",
+  "x": 80,
+  "y": 0,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "upright",
+  "name": "ears_curl",
+  "x": 160,
+  "y": 0,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "upright",
+  "name": "ears_fin",
+  "x": 240,
+  "y": 0,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "upright",
+  "name": "ears_floppy",
+  "x": 320,
+  "y": 0,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "upright",
+  "name": "ears_leaf",
+  "x": 0,
+  "y": 80,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "upright",
+  "name": "ears_nub",
+  "x": 80,
+  "y": 80,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "upright",
+  "name": "ears_pointy",
+  "x": 160,
+  "y": 80,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "upright",
+  "name": "ears_round",
+  "x": 240,
+  "y": 80,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "upright",
+  "name": "tail_curly",
+  "x": 320,
+  "y": 80,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "upright",
+  "name": "tail_flame",
+  "x": 0,
+  "y": 160,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "upright",
+  "name": "tail_fluffy",
+  "x": 80,
+  "y": 160,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "upright",
+  "name": "tail_leaf",
+  "x": 160,
+  "y": 160,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "upright",
+  "name": "tail_puff",
+  "x": 240,
+  "y": 160,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "upright",
+  "name": "tail_spade",
+  "x": 320,
+  "y": 160,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "name": "ears_antennae",
+  "x": 0,
+  "y": 240,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "name": "ears_antlers",
+  "x": 80,
+  "y": 240,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "name": "ears_curl",
+  "x": 160,
+  "y": 240,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "name": "ears_fin",
+  "x": 240,
+  "y": 240,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "name": "ears_floppy",
+  "x": 320,
+  "y": 240,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "name": "ears_leaf",
+  "x": 0,
+  "y": 320,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "name": "ears_nub",
+  "x": 80,
+  "y": 320,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "name": "ears_pointy",
+  "x": 160,
+  "y": 320,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "name": "ears_round",
+  "x": 240,
+  "y": 320,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_0",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "name": "tail_curly",
+  "x": 320,
+  "y": 320,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_1",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "name": "tail_flame",
+  "x": 0,
+  "y": 0,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_1",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "name": "tail_fluffy",
+  "x": 80,
+  "y": 0,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_1",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "name": "tail_leaf",
+  "x": 160,
+  "y": 0,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_1",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "name": "tail_puff",
+  "x": 240,
+  "y": 0,
+  "n": 80
+ },
+ {
+  "sheet": "juvenile_1",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "name": "tail_spade",
+  "x": 320,
+  "y": 0,
+  "n": 80
+ },
+ {
+  "sheet": "adult_0",
+  "stage": "adult",
+  "body": "upright",
+  "name": "ears_antennae",
+  "x": 0,
+  "y": 0,
+  "n": 128
+ },
+ {
+  "sheet": "adult_0",
+  "stage": "adult",
+  "body": "upright",
+  "name": "ears_antlers",
+  "x": 128,
+  "y": 0,
+  "n": 128
+ },
+ {
+  "sheet": "adult_0",
+  "stage": "adult",
+  "body": "upright",
+  "name": "ears_curl",
+  "x": 256,
+  "y": 0,
+  "n": 128
+ },
+ {
+  "sheet": "adult_0",
+  "stage": "adult",
+  "body": "upright",
+  "name": "ears_fin",
+  "x": 0,
+  "y": 128,
+  "n": 128
+ },
+ {
+  "sheet": "adult_0",
+  "stage": "adult",
+  "body": "upright",
+  "name": "ears_floppy",
+  "x": 128,
+  "y": 128,
+  "n": 128
+ },
+ {
+  "sheet": "adult_0",
+  "stage": "adult",
+  "body": "upright",
+  "name": "ears_leaf",
+  "x": 256,
+  "y": 128,
+  "n": 128
+ },
+ {
+  "sheet": "adult_0",
+  "stage": "adult",
+  "body": "upright",
+  "name": "ears_nub",
+  "x": 0,
+  "y": 256,
+  "n": 128
+ },
+ {
+  "sheet": "adult_0",
+  "stage": "adult",
+  "body": "upright",
+  "name": "ears_pointy",
+  "x": 128,
+  "y": 256,
+  "n": 128
+ },
+ {
+  "sheet": "adult_0",
+  "stage": "adult",
+  "body": "upright",
+  "name": "ears_round",
+  "x": 256,
+  "y": 256,
+  "n": 128
+ },
+ {
+  "sheet": "adult_1",
+  "stage": "adult",
+  "body": "upright",
+  "name": "tail_curly",
+  "x": 0,
+  "y": 0,
+  "n": 128
+ },
+ {
+  "sheet": "adult_1",
+  "stage": "adult",
+  "body": "upright",
+  "name": "tail_flame",
+  "x": 128,
+  "y": 0,
+  "n": 128
+ },
+ {
+  "sheet": "adult_1",
+  "stage": "adult",
+  "body": "upright",
+  "name": "tail_fluffy",
+  "x": 256,
+  "y": 0,
+  "n": 128
+ },
+ {
+  "sheet": "adult_1",
+  "stage": "adult",
+  "body": "upright",
+  "name": "tail_leaf",
+  "x": 0,
+  "y": 128,
+  "n": 128
+ },
+ {
+  "sheet": "adult_1",
+  "stage": "adult",
+  "body": "upright",
+  "name": "tail_puff",
+  "x": 128,
+  "y": 128,
+  "n": 128
+ },
+ {
+  "sheet": "adult_1",
+  "stage": "adult",
+  "body": "upright",
+  "name": "tail_spade",
+  "x": 256,
+  "y": 128,
+  "n": 128
+ },
+ {
+  "sheet": "adult_1",
+  "stage": "adult",
+  "body": "fourlegged",
+  "name": "ears_antennae",
+  "x": 0,
+  "y": 256,
+  "n": 128
+ },
+ {
+  "sheet": "adult_1",
+  "stage": "adult",
+  "body": "fourlegged",
+  "name": "ears_antlers",
+  "x": 128,
+  "y": 256,
+  "n": 128
+ },
+ {
+  "sheet": "adult_1",
+  "stage": "adult",
+  "body": "fourlegged",
+  "name": "ears_curl",
+  "x": 256,
+  "y": 256,
+  "n": 128
+ },
+ {
+  "sheet": "adult_2",
+  "stage": "adult",
+  "body": "fourlegged",
+  "name": "ears_fin",
+  "x": 0,
+  "y": 0,
+  "n": 128
+ },
+ {
+  "sheet": "adult_2",
+  "stage": "adult",
+  "body": "fourlegged",
+  "name": "ears_floppy",
+  "x": 128,
+  "y": 0,
+  "n": 128
+ },
+ {
+  "sheet": "adult_2",
+  "stage": "adult",
+  "body": "fourlegged",
+  "name": "ears_leaf",
+  "x": 256,
+  "y": 0,
+  "n": 128
+ },
+ {
+  "sheet": "adult_2",
+  "stage": "adult",
+  "body": "fourlegged",
+  "name": "ears_nub",
+  "x": 0,
+  "y": 128,
+  "n": 128
+ },
+ {
+  "sheet": "adult_2",
+  "stage": "adult",
+  "body": "fourlegged",
+  "name": "ears_pointy",
+  "x": 128,
+  "y": 128,
+  "n": 128
+ },
+ {
+  "sheet": "adult_2",
+  "stage": "adult",
+  "body": "fourlegged",
+  "name": "ears_round",
+  "x": 256,
+  "y": 128,
+  "n": 128
+ },
+ {
+  "sheet": "adult_2",
+  "stage": "adult",
+  "body": "fourlegged",
+  "name": "tail_curly",
+  "x": 0,
+  "y": 256,
+  "n": 128
+ },
+ {
+  "sheet": "adult_2",
+  "stage": "adult",
+  "body": "fourlegged",
+  "name": "tail_flame",
+  "x": 128,
+  "y": 256,
+  "n": 128
+ },
+ {
+  "sheet": "adult_2",
+  "stage": "adult",
+  "body": "fourlegged",
+  "name": "tail_fluffy",
+  "x": 256,
+  "y": 256,
+  "n": 128
+ },
+ {
+  "sheet": "adult_3",
+  "stage": "adult",
+  "body": "fourlegged",
+  "name": "tail_leaf",
+  "x": 0,
+  "y": 0,
+  "n": 128
+ },
+ {
+  "sheet": "adult_3",
+  "stage": "adult",
+  "body": "fourlegged",
+  "name": "tail_puff",
+  "x": 128,
+  "y": 0,
+  "n": 128
+ },
+ {
+  "sheet": "adult_3",
+  "stage": "adult",
+  "body": "fourlegged",
+  "name": "tail_spade",
+  "x": 256,
+  "y": 0,
+  "n": 128
+ }
+]

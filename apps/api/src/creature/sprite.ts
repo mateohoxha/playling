@@ -18,15 +18,15 @@ export type Mood = 'normal' | 'happy' | 'asleep';
 
 /** Cell size, idle frames per body, and output scale (matches the app's static sheets). */
 export const STAGES: Record<Stage, { cell: number; scale: number; frames: Record<Body, number> }> = {
-  hatchling: { cell: 32, scale: 6, frames: { upright: 4, fourlegged: 8 } },
-  juvenile: { cell: 48, scale: 5, frames: { upright: 4, fourlegged: 8 } },
-  adult: { cell: 64, scale: 4, frames: { upright: 4, fourlegged: 8 } },
+  hatchling: { cell: 64, scale: 3, frames: { upright: 4, fourlegged: 8 } },
+  juvenile: { cell: 80, scale: 3, frames: { upright: 4, fourlegged: 8 } },
+  adult: { cell: 128, scale: 2, frames: { upright: 4, fourlegged: 8 } },
 };
-// Where the idle rows sit in the PixelLab sheets (same crops as tools/build-sprites.mjs).
+// The HD idle rows (tools/hd-sheets.mjs): one row of frames per stage and body.
 const IDLE: Record<Stage, Record<Body, [file: string, y: number]>> = {
-  hatchling: { upright: ['hatchling.png', 32], fourlegged: ['hatchling.png', 64] },
-  juvenile: { upright: ['juvenile.png', 48], fourlegged: ['juvenile.png', 144] },
-  adult: { upright: ['upright_adult.png', 64], fourlegged: ['fourlegged_adult.png', 64] },
+  hatchling: { upright: ['hd/hatchling_upright_idle.png', 0], fourlegged: ['hd/hatchling_fourlegged_idle.png', 0] },
+  juvenile: { upright: ['hd/juvenile_upright_idle.png', 0], fourlegged: ['hd/juvenile_fourlegged_idle.png', 0] },
+  adult: { upright: ['hd/adult_upright_idle.png', 0], fourlegged: ['hd/adult_fourlegged_idle.png', 0] },
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -42,9 +42,13 @@ const palettes = JSON.parse(readFileSync(join(dataDir, 'palettes.json'), 'utf8')
 };
 const SKIN = new Set(palettes.master_skin_ramp.map((h) => h.toUpperCase()));
 /** Base and light skin tones: where patterns may show (the shading tones stay shading). */
-const PATTERN_ON = new Set(['#7FD2BD', '#83D8B7', '#83ECC7', '#A7EECA', '#82F3C2', '#C2F5E3']);
+const PATTERN_ON = new Set(['#7FD2BD', '#83D8B7', '#83ECC7', '#A7EECA', '#82F3C2', '#C2F5E3', '#68BD98', '#8AD5A8', '#B0E8BE', '#D6F6DA', '#F0FCEB']);
 /** Pattern tones on the master ramp; the palette swap then moves them with the body. */
-const DARKER: Record<string, string> = { '#7FD2BD': '#68AFAC', '#83D8B7': '#71C3B9', '#83ECC7': '#71C3B9', '#A7EECA': '#85BDCB', '#82F3C2': '#71C3B9', '#C2F5E3': '#97D6D2' };
+const DARKER: Record<string, string> = {
+  '#7FD2BD': '#68AFAC', '#83D8B7': '#71C3B9', '#83ECC7': '#71C3B9', '#A7EECA': '#85BDCB', '#82F3C2': '#71C3B9', '#C2F5E3': '#97D6D2',
+  // HD ramp (tools/hd-body.mjs): two steps darker.
+  '#68BD98': '#37877D', '#8AD5A8': '#4BA28A', '#B0E8BE': '#68BD98', '#D6F6DA': '#8AD5A8', '#F0FCEB': '#B0E8BE',
+};
 const LIGHTER = '#C2F5E3';
 const BLUSH = '#CDA99E';
 
@@ -236,7 +240,7 @@ export function renderSprite(genes: SpriteGenes, stage: Stage, mood: Mood = 'nor
         const h = hex(c.data[i], c.data[i + 1], c.data[i + 2]);
         if (!PATTERN_ON.has(h)) continue;
         const tone = patternTone(pattern, x, y - dy, baseBox, cell);
-        const to = tone === 'dark' ? DARKER[h] : tone === 'light' ? LIGHTER : tone === 'blush' ? BLUSH : null;
+        const to = tone === 'dark' ? DARKER[h] : tone === 'light' ? (h.startsWith('#') && ['#68BD98', '#8AD5A8', '#B0E8BE', '#D6F6DA', '#F0FCEB'].includes(h) ? '#F0FCEB' : LIGHTER) : tone === 'blush' ? BLUSH : null;
         if (to) [c.data[i], c.data[i + 1], c.data[i + 2]] = rgb(to);
       }
     }

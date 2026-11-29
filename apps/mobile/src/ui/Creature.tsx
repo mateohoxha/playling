@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 import * as Adult from '../../assets/sprites/adult';
 import * as Emotes from '../../assets/sprites/emotes';
-import { hatchlingSheets, HATCHLING_SCALE } from '../../assets/sprites/hatchling';
+import * as Hatchling from '../../assets/sprites/hatchling';
+import { ANCHORS as HD_ANCHORS } from '../../assets/sprites/hd';
 import * as Items from '../../assets/sprites/items';
 import * as Juvenile from '../../assets/sprites/juvenile';
 import { API_URL, type Creature as CreatureT, type Equipped, type MoodId } from '../lib/api';
@@ -16,16 +17,12 @@ type Body = 'upright' | 'fourlegged';
 type Stage = CreatureT['stage'];
 const pixelated = Platform.OS === 'web' ? ({ imageRendering: 'pixelated' } as object) : null;
 
-// Anchors facing south, from art/playling-sprites-v1.json (pixels in one cell).
-const ANCHORS: Record<Stage, Record<Body, Record<'hat' | 'held' | 'back', [number, number]>>> = {
-  hatchling: { upright: { hat: [16, 5], held: [23, 23], back: [16, 23] }, fourlegged: { hat: [16, 6], held: [16, 20], back: [16, 22] } },
-  juvenile: { upright: { hat: [23, 8], held: [35, 35], back: [24, 35] }, fourlegged: { hat: [23, 8], held: [23, 31], back: [23, 33] } },
-  adult: { upright: { hat: [32, 4], held: [47, 47], back: [32, 46] }, fourlegged: { hat: [31, 4], held: [31, 40], back: [31, 44] } },
-};
-/** How big a worn item is drawn, in the creature's own pixels. */
-const ITEM_PX: Record<Stage, number> = { hatchling: 15, juvenile: 20, adult: 24 };
+// Worn-item anchors facing south, in the HD cell's own pixels (tools/hd-sheets.mjs).
+const ANCHORS = HD_ANCHORS as unknown as Record<Stage, Record<Body, Record<'hat' | 'held' | 'back', [number, number]>>>;
+/** How big a worn item is drawn, in the creature's own (HD) pixels. */
+const ITEM_PX: Record<Stage, number> = { hatchling: 30, juvenile: 33, adult: 48 };
 const STAGE: Record<Stage, { cell: number; scale: number }> = {
-  hatchling: { cell: 32, scale: HATCHLING_SCALE },
+  hatchling: { cell: Hatchling.CELL, scale: Hatchling.SCALE },
   juvenile: { cell: Juvenile.CELL, scale: Juvenile.SCALE },
   adult: { cell: Adult.CELL, scale: Adult.SCALE },
 };
@@ -37,7 +34,7 @@ const IDLE_FRAMES: Record<Stage, Record<Body, number>> = {
 const MOOD_MARK: Partial<Record<MoodId, string>> = { excited: '!', curious: '?', cozy: '♥', sleepy: 'z z' };
 
 /** Bump when art/parts or the server renderer changes, so phones fetch the new sheets. */
-const SPRITE_VERSION = 2; // bump when the art changes (sprites are cached as immutable)
+const SPRITE_VERSION = 3; // bump when the art changes (sprites are cached as immutable)
 const FULL_FRAMES: Record<Body, number> = { upright: 4, fourlegged: 8 };
 
 export interface CreatureLook {
@@ -100,10 +97,8 @@ export function Creature({ look, mood = 'content', zoom = 1, onPress, happy = fa
         <Sprite source={Emotes.sheets[body][pal] ?? Emotes.sheets[body].mint} cell={ec} sheetWidth={w * zoom} sheetHeight={h * zoom} row={sleepy ? 1 : 0} frames={9} fps={sleepy ? 3 : 8} />
       </View>
     );
-  } else if (stage === 'hatchling') {
-    sprite = <Sprite source={hatchlingSheets[pal] ?? hatchlingSheets.mint} cell={box} sheetWidth={512 * scale * zoom} sheetHeight={96 * scale * zoom} row={body === 'upright' ? 1 : 2} frames={IDLE_FRAMES.hatchling[body]} fps={fps} />;
   } else {
-    const M = stage === 'juvenile' ? Juvenile : Adult;
+    const M = stage === 'hatchling' ? Hatchling : stage === 'juvenile' ? Juvenile : Adult;
     const [w, h] = M.SIZES[body];
     sprite = <Sprite source={M.sheets[body][pal] ?? M.sheets[body].mint} cell={box} sheetWidth={w * zoom} sheetHeight={h * zoom} row={0} frames={IDLE_FRAMES[stage][body]} fps={fps} />;
   }
