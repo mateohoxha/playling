@@ -12,7 +12,7 @@ const schema = z.object({
   /** Where the app may ask to be sent back after linking Steam. */
   APP_RETURN_URL_PREFIXES: z
     .string()
-    .default('playling://,exp://,http://localhost:8081')
+    .default('playling://,exp://,exps://,http://localhost:8081')
     .transform((v) => v.split(',').map((s) => s.trim()).filter(Boolean)),
 });
 
