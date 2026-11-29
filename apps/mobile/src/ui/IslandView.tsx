@@ -7,7 +7,8 @@ import { PixelText } from './components';
 import * as World from '../../assets/sprites/world';
 import { API_URL, type IslandObject } from '../lib/api';
 import { colors } from './theme';
-import { IslandFX, PHASES, PHASE_LABEL, usePhase, type Phase } from './fx';
+import { IslandFX, LIGHT_ART, lightStrength, PHASES, PHASE_LABEL, usePhase, type Phase } from './fx';
+import { LitObjects, type Light, type LitSprite } from './lighting';
 import { isoArtSize, isoCell, isoDiamond, isoPoint, MARGIN } from './iso';
 
 const pixelated = Platform.OS === 'web' ? ({ imageRendering: 'pixelated' } as object) : null;
@@ -49,6 +50,25 @@ export function IslandView({ size, window: w, objects, groundUrl, editing = fals
   const selected = objects.find((o) => o.id === selectedId);
   const fx = { N, size, k, objects, origin: w, phase, toScreen, width: pxW, height: pxH, seed: 7 };
 
+  // Real-time lighting after sunset: every light source lights the sprites round it (./lighting).
+  const glow = lightStrength(phase);
+  const placed = sorted.map((o) => {
+    const built = o.kind !== 'landmark' || (o.level ?? 0) > 0, name = built ? o.art : 'signpost', art = World.art[name];
+    if (!art) return null;
+    const f = o.footprint, u = o.x - w.x0 + MARGIN, v = o.y - w.y0 + MARGIN, front = toScreen(u + f, v + f);
+    const wDp = art.w * k, hDp = art.h * k;
+    return { o, name, art, f, u, v, x: front.left - wDp / 2, y: front.top - hDp - f * 2 * k, w: wDp, h: hDp };
+  }).filter((p) => p !== null);
+  const lights: Light[] = glow > 0
+    ? placed.filter((p) => p.o.kind === 'landmark' || LIGHT_ART.test(p.name)).map((p) => {
+        const cool = /crystal|obelisk|glow_mushroom/.test(p.name), big = p.o.kind === 'landmark';
+        return { x: p.x + p.w / 2, y: p.y + p.h * (big ? 0.45 : 0.3), radius: 64 * k * (big ? 2.6 : 2), strength: glow * (big ? 0.9 : 1.3), colour: cool ? [0.55, 0.8, 1] : [1, 0.72, 0.38] };
+      })
+    : [];
+  const lit: LitSprite[] = lights.length
+    ? placed.filter((p) => World.normals[p.name]).map((p) => ({ key: p.o.id, albedo: p.art.src, normal: World.normals[p.name], x: p.x, y: p.y, w: p.w, h: p.h }))
+    : [];
+
   const content = (
     <View style={{ width: pxW, height: pxH }}>
       <Image source={{ uri: `${API_URL}${groundUrl}` }} style={[{ width: pxW, height: pxH, position: 'absolute' }, pixelated]} />
@@ -76,6 +96,7 @@ export function IslandView({ size, window: w, objects, groundUrl, editing = fals
         );
       })}
       <IslandFX layer="over" {...fx} />
+      <LitObjects sprites={lit} lights={lights} width={pxW} height={pxH} />
     </View>
   );
 

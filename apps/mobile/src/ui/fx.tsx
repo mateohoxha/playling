@@ -41,6 +41,9 @@ const GRADE: Record<Phase, { wash: string | null; warm: string | null; lights: n
   night: { wash: 'rgba(60,72,150,0.5)', warm: 'rgba(90,110,200,0.18)', lights: 1, sun: null },
 };
 
+/** How strongly lights glow at a phase (0 by day, 1 at night). */
+export const lightStrength = (phase: Phase) => GRADE[phase].lights;
+
 // ---------------------------------------------------------------------------------------------
 // Small helpers
 
@@ -70,7 +73,7 @@ function useBlink(period: number, delay: number, peak = 1, stepped = false) {
 
 export interface FxObject { art: string; kind: string; ref: string; x: number; y: number; footprint: number }
 
-const LIGHT_ART = /lamp|lantern|campfire|firefly|torch|jack_o|crystal|glow_mushroom|obelisk|fountain/;
+export const LIGHT_ART = /lamp|lantern|campfire|firefly|torch|jack_o|crystal|glow_mushroom|obelisk|fountain/;
 const THEME_PARTICLE: Record<string, 'petal' | 'dust' | 'spark' | 'leaf' | 'ember'> = {
   japan: 'petal', cozy: 'leaf', western: 'dust', postapoc: 'dust', military: 'dust',
   fantasy: 'spark', scifi: 'spark', space: 'spark', horror: 'ember', sports: 'leaf',

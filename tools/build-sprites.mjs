@@ -207,6 +207,17 @@ for (const [name, dir] of [['items', join(objDir, 'items')], ['world', objDir]])
     }
   }
   lines.push('};');
+  if (name === 'world') {
+    // Normal maps for lighting (tools/normal-maps.mjs), same size and scale as the HD art.
+    lines.push('export const normals: Record<string, number> = {');
+    for (const n of names) {
+      const nf = join(root, 'art/source/objects-hd-normals', `${n}.png`);
+      if (!existsSync(nf)) continue;
+      write(join(out, name, 'normals', `${n}.png`), scale(PNG.sync.read(readFileSync(nf)), OBJ_SCALE));
+      lines.push(`  ${n}: require('./normals/${n}.png'),`);
+    }
+    lines.push('};');
+  }
   idx(join(out, name), lines.join('\n'));
 }
 write(join(root, 'art/previews/hatchling-palettes.png'), scale(preview, 2));
