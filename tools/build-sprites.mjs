@@ -7,7 +7,7 @@
 // - Scale: sheets are scaled up with nearest neighbour so the app never has
 //   to smooth pixel art.
 // - Egg: PixelLab art (art/source/egg.png and egg_cracked.png), scaled x5.
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pngjs from 'pngjs';
@@ -191,9 +191,14 @@ for (const [name, dir] of [['items', join(objDir, 'items')], ['world', objDir]])
   const lines = [`export const SCALE = ${OBJ_SCALE};`, 'export const art: Record<string, { src: number; w: number; h: number }> = {'];
   for (const n of names) {
     const raw = PNG.sync.read(readFileSync(join(dir, `${n}.png`)));
-    const img = name === 'world' ? withShadow(raw) : raw;
-    write(join(out, name, `${n}.png`), scale(img, OBJ_SCALE));
-    lines.push(`  ${n}: { src: require('./${n}.png'), w: ${img.width}, h: ${img.height} },`);
+    // Island objects: HD isometric art (art/source/objects-hd) when it exists, else the 16-bit art
+    // doubled. Sizes are in HD art pixels (the island's own), so both kinds line up.
+    const hdFile = join(root, 'art/source/objects-hd', `${n}.png`);
+    const hdArt = name === 'world' && existsSync(hdFile) ? PNG.sync.read(readFileSync(hdFile)) : null;
+    const img = name === 'world' ? withShadow(hdArt ?? raw) : raw;
+    const k = name === 'world' && !hdArt ? 2 : 1;
+    write(join(out, name, `${n}.png`), scale(img, OBJ_SCALE * k));
+    lines.push(`  ${n}: { src: require('./${n}.png'), w: ${img.width * k}, h: ${img.height * k} },`);
     if (name === 'items' && genreItemIds.has(n)) {
       write(join(out, name, `${n}_gilded.png`), scale(gild(img), OBJ_SCALE));
       lines.push(`  ${n}_gilded: { src: require('./${n}_gilded.png'), w: ${img.width}, h: ${img.height} },`);

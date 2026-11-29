@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
-import Svg, { Defs, RadialGradient, Rect, Stop, Circle } from 'react-native-svg';
+import Svg, { Defs, RadialGradient, Rect, Stop, Circle, Ellipse } from 'react-native-svg';
 
 // ---------------------------------------------------------------------------------------------
 // Time of day
@@ -76,44 +76,49 @@ const THEME_PARTICLE: Record<string, 'petal' | 'dust' | 'spark' | 'leaf' | 'embe
   fantasy: 'spark', scifi: 'spark', space: 'spark', horror: 'ember', sports: 'leaf',
 };
 
+type Proj = (u: number, v: number) => { left: number; top: number };
+const MARGIN = 2; // cells of beach and sea round the island (./iso)
+
 /**
- * The island's effects, layered in the island's own coordinates.
- * `under` goes between the ground and the objects (water and grass); the rest goes on top.
+ * The island's effects, layered in the isometric picture's own coordinates (toScreen maps cell
+ * coordinates to points). `under` goes between the ground and the objects (water and grass); the
+ * rest goes on top.
  */
-export function IslandFX({ layer, total, margin, size, T, k, objects, origin, phase, seed }: {
+export function IslandFX({ layer, N, size, k, objects, origin, phase, seed, toScreen, width, height }: {
   layer: 'under' | 'over';
-  total: number; margin: number; size: number; T: number; k: number;
+  N: number; size: number; k: number;
   objects: FxObject[]; origin: { x0: number; y0: number }; phase: Phase; seed: number;
+  toScreen: Proj; width: number; height: number;
 }) {
-  const px = total * T;
   // Effects are drawn in art pixels, but never smaller than a screen pixel and a half, so they still
   // read when the whole island is zoomed out below one art pixel per point.
-  k = Math.max(k, 1.5);
+  const unit = Math.max(k * 2, 1.5);
+  const tile = 64 * k; // a cell's diamond width in points
   if (layer === 'under') {
     return (
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { width: px, height: px }]}>
-        <WaterSparkles total={total} margin={margin} T={T} k={k} seed={seed} />
-        <GrassBlades margin={margin} size={size} T={T} k={k} seed={seed} objects={objects} origin={origin} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { width, height }]}>
+        <WaterSparkles N={N} size={size} unit={unit} seed={seed} toScreen={toScreen} />
+        <GrassBlades size={size} unit={unit} seed={seed} objects={objects} origin={origin} toScreen={toScreen} />
       </View>
     );
   }
   const g = GRADE[phase];
   const lights = objects.filter((o) => o.kind === 'landmark' || LIGHT_ART.test(o.art));
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { width: px, height: px }]}>
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { width, height }]}>
       {g.wash ? <View style={[StyleSheet.absoluteFill, { backgroundColor: g.wash }, blend('multiply')]} /> : null}
       {g.warm ? <View style={[StyleSheet.absoluteFill, { backgroundColor: g.warm }, blend('soft-light')]} /> : null}
-      {g.sun ? <SunLight px={px} colour={g.sun[0]} strength={g.sun[1]} /> : null}
-      {g.lights > 0 ? <LightPools objects={lights} origin={origin} margin={margin} T={T} strength={g.lights} /> : null}
-      <Particles phase={phase} objects={objects} origin={origin} margin={margin} size={size} T={T} k={k} seed={seed} />
+      {g.sun ? <SunLight w={width} h={height} colour={g.sun[0]} strength={g.sun[1]} /> : null}
+      {g.lights > 0 ? <LightPools objects={lights} origin={origin} tile={tile} strength={g.lights} toScreen={toScreen} /> : null}
+      <Particles phase={phase} objects={objects} origin={origin} size={size} tile={tile} unit={unit} seed={seed} toScreen={toScreen} />
     </View>
   );
 }
 
 /** Soft sunlight from the top left and a gentle shade toward the bottom right. */
-function SunLight({ px, colour, strength }: { px: number; colour: string; strength: number }) {
+function SunLight({ w, h, colour, strength }: { w: number; h: number; colour: string; strength: number }) {
   return (
-    <Svg width={px} height={px} style={[StyleSheet.absoluteFill, blend('soft-light')]}>
+    <Svg width={w} height={h} style={[StyleSheet.absoluteFill, blend('soft-light')]}>
       <Defs>
         <RadialGradient id="sun" cx="15%" cy="10%" r="95%">
           <Stop offset="0" stopColor={colour} stopOpacity={strength} />
@@ -121,21 +126,20 @@ function SunLight({ px, colour, strength }: { px: number; colour: string; streng
           <Stop offset="1" stopColor="#1F1724" stopOpacity={strength * 0.9} />
         </RadialGradient>
       </Defs>
-      <Rect x={0} y={0} width={px} height={px} fill="url(#sun)" />
+      <Rect x={0} y={0} width={w} height={h} fill="url(#sun)" />
     </Svg>
   );
 }
 
 /** Warm pools of light round lamps, fires, crystals and lit landmark windows. */
-function LightPools({ objects, origin, margin, T, strength }: { objects: FxObject[]; origin: { x0: number; y0: number }; margin: number; T: number; strength: number }) {
+function LightPools({ objects, origin, tile, strength, toScreen }: { objects: FxObject[]; origin: { x0: number; y0: number }; tile: number; strength: number; toScreen: Proj }) {
   return (
     <>
       {objects.map((o, i) => {
-        const big = o.kind === 'landmark';
-        const r = T * (big ? 2.2 : 1.4);
-        const cx = (o.x - origin.x0 + margin + o.footprint / 2) * T, cy = (o.y - origin.y0 + margin + o.footprint * 0.55) * T;
+        const big = o.kind === 'landmark', r = tile * (big ? 1.3 : 0.8);
+        const c = toScreen(o.x - origin.x0 + MARGIN + o.footprint / 2, o.y - origin.y0 + MARGIN + o.footprint / 2);
         const cool = /crystal|obelisk|glow_mushroom/.test(o.art);
-        return <Pool key={i} cx={cx} cy={cy} r={r} colour={cool ? '#9AD3EE' : '#FFC86B'} strength={strength * (big ? 0.7 : 0.9)} delay={i * 370} />;
+        return <Pool key={i} cx={c.left} cy={c.top - tile * (big ? 0.35 : 0.2)} r={r} colour={cool ? '#9AD3EE' : '#FFC86B'} strength={strength * (big ? 0.7 : 0.9)} delay={i * 370} />;
       })}
     </>
   );
@@ -149,8 +153,8 @@ function Pool({ cx, cy, r, colour, strength, delay }: { cx: number; cy: number; 
   const style = useAnimatedStyle(() => ({ opacity: v.value }));
   const id = `pool${Math.round(cx)}_${Math.round(cy)}`;
   return (
-    <Animated.View style={[{ position: 'absolute', left: cx - r, top: cy - r, width: r * 2, height: r * 2 }, blend('screen'), style]}>
-      <Svg width={r * 2} height={r * 2}>
+    <Animated.View style={[{ position: 'absolute', left: cx - r, top: cy - r * 0.6, width: r * 2, height: r * 1.2 }, blend('screen'), style]}>
+      <Svg width={r * 2} height={r * 1.2}>
         <Defs>
           <RadialGradient id={id} cx="50%" cy="50%" r="50%">
             <Stop offset="0" stopColor={colour} stopOpacity={strength} />
@@ -158,25 +162,25 @@ function Pool({ cx, cy, r, colour, strength, delay }: { cx: number; cy: number; 
             <Stop offset="1" stopColor={colour} stopOpacity={0} />
           </RadialGradient>
         </Defs>
-        <Circle cx={r} cy={r} r={r} fill={`url(#${id})`} />
+        <Ellipse cx={r} cy={r * 0.6} rx={r} ry={r * 0.6} fill={`url(#${id})`} />
       </Svg>
     </Animated.View>
   );
 }
 
-/** Glints and little wave crests on the sea round the island. */
-function WaterSparkles({ total, margin, T, k, seed }: { total: number; margin: number; T: number; k: number; seed: number }) {
+/** Glints and little wave crests on the open sea round the island. */
+function WaterSparkles({ N, size, unit, seed, toScreen }: { N: number; size: number; unit: number; seed: number; toScreen: Proj }) {
   const glints = useMemo(() => {
-    const out: Array<{ x: number; y: number; w: number; d: number; p: number }> = [];
-    const sea = margin - 0.9; // tiles of open water before the beach
-    for (let i = 0; out.length < Math.round(total * 2.2) && i < 600; i++) {
-      const x = hash(i, seed, 1) * total, y = hash(i, seed, 2) * total;
-      if (x > sea && x < total - sea && y > sea && y < total - sea) continue;
-      out.push({ x, y, w: hash(i, seed, 3) < 0.5 ? 1 : 3, d: hash(i, seed, 4) * 4000, p: 2200 + hash(i, seed, 5) * 2600 });
+    const out: Array<{ u: number; v: number; w: number; d: number; p: number }> = [];
+    for (let i = 0; out.length < Math.round(N * 2.5) && i < 800; i++) {
+      const u = -2 + hash(i, seed, 1) * (N + 4), v = -2 + hash(i, seed, 2) * (N + 4);
+      const x = u - MARGIN, y = v - MARGIN;
+      if (x > -2.2 && x < size + 1.2 && y > -2.2 && y < size + 1.2) continue; // beach and island
+      out.push({ u, v, w: hash(i, seed, 3) < 0.5 ? 1 : 3, d: hash(i, seed, 4) * 4000, p: 2200 + hash(i, seed, 5) * 2600 });
     }
     return out;
-  }, [total, margin, seed]);
-  return <>{glints.map((g, i) => <Glint key={i} left={g.x * T} top={g.y * T} w={g.w * k} h={k} delay={g.d} period={g.p} />)}</>;
+  }, [N, size, seed]);
+  return <>{glints.map((g, i) => { const p = toScreen(g.u, g.v); return <Glint key={i} left={p.left} top={p.top} w={g.w * unit} h={unit} delay={g.d} period={g.p} />; })}</>;
 }
 function Glint({ left, top, w, h, delay, period }: { left: number; top: number; w: number; h: number; delay: number; period: number }) {
   const style = useBlink(period, delay, 0.85, true);
@@ -186,20 +190,18 @@ function Glint({ left, top, w, h, delay, period }: { left: number; top: number; 
 /** Grass blades that lean back and forth, two frames, each on its own beat. */
 const BLADE_A = ['.l.', '.l.', 'dl.'];
 const BLADE_B = ['l..', '.l.', '.ld'];
-function GrassBlades({ margin, size, T, k, seed, objects, origin }: { margin: number; size: number; T: number; k: number; seed: number; objects: FxObject[]; origin: { x0: number; y0: number } }) {
+function GrassBlades({ size, unit, seed, objects, origin, toScreen }: { size: number; unit: number; seed: number; objects: FxObject[]; origin: { x0: number; y0: number }; toScreen: Proj }) {
   const blades = useMemo(() => {
     const taken = new Set<string>();
-    for (const o of objects) for (let dy = 0; dy < o.footprint; dy++) for (let dx = 0; dx < o.footprint; dx++) taken.add(`${o.x - origin.x0 + dx},${o.y - origin.y0 + dy}`);
-    const out: Array<{ x: number; y: number; d: number }> = [];
-    for (let ty = 0; ty < size; ty++) for (let tx = 0; tx < size; tx++) {
-      if (taken.has(`${tx},${ty}`) || tx === 0 || ty === 0 || tx === size - 1 || ty === size - 1) continue;
-      const r = hash(tx + origin.x0, ty + origin.y0, seed + 9);
-      if (r > 0.3) continue;
-      out.push({ x: margin + tx + 0.2 + hash(tx, ty, 11) * 0.6, y: margin + ty + 0.3 + hash(tx, ty, 12) * 0.5, d: hash(tx, ty, 13) * 1200 });
+    for (const o of objects) for (let dy = -1; dy <= o.footprint; dy++) for (let dx = -1; dx <= o.footprint; dx++) taken.add(`${o.x - origin.x0 + dx},${o.y - origin.y0 + dy}`);
+    const out: Array<{ u: number; v: number; d: number }> = [];
+    for (let ty = 1; ty < size - 1; ty++) for (let tx = 1; tx < size - 1; tx++) {
+      if (taken.has(`${tx},${ty}`) || hash(tx + origin.x0, ty + origin.y0, seed + 9) > 0.3) continue;
+      out.push({ u: MARGIN + tx + 0.25 + hash(tx, ty, 11) * 0.5, v: MARGIN + ty + 0.25 + hash(tx, ty, 12) * 0.5, d: hash(tx, ty, 13) * 1200 });
     }
     return out;
-  }, [margin, size, seed, objects, origin]);
-  return <>{blades.map((b, i) => <Blade key={i} left={b.x * T} top={b.y * T} k={k} delay={b.d} />)}</>;
+  }, [size, seed, objects, origin]);
+  return <>{blades.map((b, i) => { const p = toScreen(b.u, b.v); return <Blade key={i} left={p.left} top={p.top - 3 * unit} k={unit} delay={b.d} />; })}</>;
 }
 function Blade({ left, top, k, delay }: { left: number; top: number; k: number; delay: number }) {
   const v = useSharedValue(0);
@@ -227,21 +229,21 @@ function Stamp({ rows, k }: { rows: string[]; k: number }) {
 }
 
 /** Drifting particles: fireflies at night, theme particles round landmarks by day. */
-function Particles({ phase, objects, origin, margin, size, T, k, seed }: { phase: Phase; objects: FxObject[]; origin: { x0: number; y0: number }; margin: number; size: number; T: number; k: number; seed: number }) {
+function Particles({ phase, objects, origin, size, tile, unit, seed, toScreen }: { phase: Phase; objects: FxObject[]; origin: { x0: number; y0: number }; size: number; tile: number; unit: number; seed: number; toScreen: Proj }) {
   const list = useMemo(() => {
-    const out: Array<{ kind: 'firefly' | 'petal' | 'dust' | 'spark' | 'leaf' | 'ember'; x: number; y: number; d: number }> = [];
+    const out: Array<{ kind: 'firefly' | 'petal' | 'dust' | 'spark' | 'leaf' | 'ember'; u: number; v: number; d: number }> = [];
     if (phase === 'night' || phase === 'dusk') {
       const n = Math.round(size * (phase === 'night' ? 1.2 : 0.6));
-      for (let i = 0; i < n; i++) out.push({ kind: 'firefly', x: margin + hash(i, seed, 21) * size, y: margin + hash(i, seed, 22) * size, d: hash(i, seed, 23) * 5000 });
+      for (let i = 0; i < n; i++) out.push({ kind: 'firefly', u: MARGIN + hash(i, seed, 21) * size, v: MARGIN + hash(i, seed, 22) * size, d: hash(i, seed, 23) * 5000 });
     }
     for (const o of objects.filter((ob) => ob.kind === 'landmark')) {
       const kind = THEME_PARTICLE[o.ref];
       if (!kind || (kind === 'ember' && phase === 'day')) continue;
-      for (let i = 0; i < 5; i++) out.push({ kind, x: o.x - origin.x0 + margin - 0.5 + hash(i, o.x, 31) * 3, y: o.y - origin.y0 + margin - 0.5 + hash(i, o.y, 32) * 2.5, d: hash(i, o.x + o.y, 33) * 6000 });
+      for (let i = 0; i < 5; i++) out.push({ kind, u: o.x - origin.x0 + MARGIN - 0.5 + hash(i, o.x, 31) * 3, v: o.y - origin.y0 + MARGIN - 0.5 + hash(i, o.y, 32) * 3, d: hash(i, o.x + o.y, 33) * 6000 });
     }
     return out;
-  }, [phase, objects, origin, margin, size, seed]);
-  return <>{list.map((p, i) => <Particle key={i} {...p} T={T} k={k} />)}</>;
+  }, [phase, objects, origin, size, seed]);
+  return <>{list.map((p, i) => { const s = toScreen(p.u, p.v); return <Particle key={i} kind={p.kind} left={s.left} top={s.top - tile * 0.4} d={p.d} T={tile * 0.5} k={unit} />; })}</>;
 }
 const PARTICLE: Record<string, { colour: string; w: number; h: number; dx: number; dy: number; period: number; glow?: boolean }> = {
   firefly: { colour: '#E9F59A', w: 1, h: 1, dx: 0.5, dy: -0.4, period: 4200, glow: true },
@@ -251,7 +253,7 @@ const PARTICLE: Record<string, { colour: string; w: number; h: number; dx: numbe
   spark: { colour: '#FFF6CC', w: 1, h: 1, dx: 0.1, dy: -0.8, period: 3200, glow: true },
   ember: { colour: '#EC8460', w: 1, h: 1, dx: 0.2, dy: -1.0, period: 3600, glow: true },
 };
-function Particle({ kind, x, y, d, T, k }: { kind: string; x: number; y: number; d: number; T: number; k: number }) {
+function Particle({ kind, left, top, d, T, k }: { kind: string; left: number; top: number; d: number; T: number; k: number }) {
   const p = PARTICLE[kind];
   const t = useSharedValue(0);
   useEffect(() => {
@@ -259,14 +261,14 @@ function Particle({ kind, x, y, d, T, k }: { kind: string; x: number; y: number;
   }, [t, d, p.period]);
   const style = useAnimatedStyle(() => {
     const s = t.value;
-    // Fade in and out over the trip; drift with a little sideways wobble, snapped to art pixels.
+    // Fade in and out over the trip; drift with a little sideways wobble, snapped to effect pixels.
     const wobble = Math.sin(s * Math.PI * 4) * 0.25;
     const ox = Math.round(((p.dx * s + wobble) * T) / k) * k, oy = Math.round((p.dy * s * T) / k) * k;
     return { opacity: Math.sin(s * Math.PI), transform: [{ translateX: ox }, { translateY: oy }] };
   });
   const w = p.w * k, h = p.h * k;
   return (
-    <Animated.View style={[{ position: 'absolute', left: x * T, top: y * T }, style]}>
+    <Animated.View style={[{ position: 'absolute', left, top }, style]}>
       {p.glow ? <View style={{ position: 'absolute', left: -k, top: -k, width: w + 2 * k, height: h + 2 * k, backgroundColor: p.colour, opacity: 0.35 }} /> : null}
       <View style={{ width: w, height: h, backgroundColor: p.colour }} />
     </Animated.View>
