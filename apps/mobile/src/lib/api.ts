@@ -8,6 +8,8 @@ export interface Creature {
   hatchNumber: number;
   hatchLabel: string;
   stage: 'hatchling' | 'juvenile' | 'adult';
+  stageSeen: 'hatchling' | 'juvenile' | 'adult';
+  equipped: Equipped;
   genes: Record<'body' | 'palette' | 'pattern' | 'eyes' | 'ears_horns' | 'tail' | 'mutation', Gene>;
   rarity: {
     tier: string;
@@ -31,19 +33,126 @@ export interface Me {
   } | null;
   library: { gamesPlayed: number; gamesStarted: number; topGenres: { id: string; name: string }[]; genresPlayed: number };
   creature: Creature | null;
+  growth: Growth | null;
   stage: 'egg' | Creature['stage'];
   canHatch: boolean;
   hatchBlock: HatchBlock | null;
 }
+export type Slot = 'hat' | 'held' | 'back';
+export type Equipped = Partial<Record<Slot, string>>;
+export type StageId = 'egg' | 'hatchling' | 'juvenile' | 'adult';
+export type MoodId = 'excited' | 'curious' | 'cozy' | 'content' | 'sleepy';
+export interface Trait { trait: string; name: string; genre: string; points: number; tier: number; nextTierAt: number | null }
+export interface Item { id: string; name: string; slot: Slot; genre: string | null; theme: string | null; earnedBy: string | null; earnedByName: string | null }
+export interface Landmark { theme: string; name: string; landmark: string; credits: number; level: number; nextLevelAt: number | null; corner: boolean }
+export interface Growth {
+  stage: StageId;
+  stageSeen: StageId;
+  mood: { id: MoodId; line: string };
+  traits: Trait[];
+  materials: Record<string, number>;
+  evolution: {
+    finishes: number;
+    finishesAfterHatch: number;
+    genresPlayed: number;
+    next: { stage: StageId; finishes: number; genresPlayed: number; finishesAfterHatch: number } | null;
+  };
+  items: Item[];
+  equipped: Equipped;
+  slots: number;
+  landmarks: Landmark[];
+  wildcardCredits: number;
+  wildcardAssigned: number;
+  islandSize: number;
+  rings: number;
+  pending: { appid: string; name: string; reason: 'playtime' | 'manual_limit'; minutesNeeded?: number }[];
+  recent: { kind: string; game: string | null; genre: string | null; milestone: string | null; at: string }[];
+}
 export interface LibraryGame {
   appid: string;
   name: string;
+  manual: boolean;
   playtimeMinutes: number;
   started: boolean;
   genres: { id: string; name: string }[];
   theme: { id: string; name: string };
   endless: boolean;
+  status: 'finished' | 'pending' | 'can_claim' | 'playing' | 'not_started';
+  finishSource: string | null;
+  pending: { reason: 'playtime' | 'manual_limit'; minutesNeeded?: number } | null;
+  milestones: { id: string; hours: number; reached: boolean }[];
 }
+export interface IslandObject {
+  id: string;
+  kind: 'landmark' | 'decoration' | 'prop';
+  ref: string;
+  x: number;
+  y: number;
+  footprint: number;
+  art: string;
+  name: string;
+  level: number | null;
+  refund?: Record<string, number> | null;
+}
+export interface Island {
+  size: number;
+  rings: number;
+  window: { x0: number; y0: number; x1: number; y1: number };
+  groundUrl: string;
+  snapshotUrl: string;
+  objects: IslandObject[];
+  materials: { earned: Record<string, number>; free: Record<string, number> };
+  catalog: { id: string; name: string; size: 'small' | 'medium' | 'large'; materials: string[]; cost: Record<string, number>; footprint: number; affordable: boolean }[];
+  landmarks: Landmark[];
+  wildcardCredits: number;
+  wildcardFree: number;
+  nextRingAt: number | null;
+  finishes: number;
+}
+export interface Profile {
+  code: string;
+  hatchLabel: string;
+  hatchedAt: string;
+  stage: Creature['stage'];
+  genes: Creature['genes'];
+  rarity: Creature['rarity'];
+  equipped: Equipped;
+  mood: { id: MoodId; line: string };
+  traits: Trait[];
+  finishes: number;
+  genresPlayed: number;
+  itemsEarned: number;
+  landmarks: { theme: string; landmark: string; level: number }[];
+  island: { size: number; window: Island['window']; objects: IslandObject[]; groundUrl: string; snapshotUrl: string };
+}
+export interface Friend {
+  code: string;
+  hatchLabel: string;
+  stage: Creature['stage'];
+  genes: Creature['genes'];
+  rarity: { tier: string; tierName: string };
+  equipped: Equipped;
+  addedAt: string;
+}
+
+export const MATERIAL_NAMES: Record<string, string> = {
+  iron: 'Iron', rope: 'Rope', crystal: 'Crystal', stone: 'Stone', brass: 'Brass',
+  rubber: 'Rubber', glass: 'Glass', wood: 'Wood', shadow_ink: 'Shadow ink', petals: 'Petals',
+};
+export const GENRES: { id: string; name: string }[] = [
+  { id: 'action', name: 'Action' }, { id: 'adventure', name: 'Adventure' }, { id: 'rpg', name: 'RPG' },
+  { id: 'strategy', name: 'Strategy' }, { id: 'shooter', name: 'Shooter' }, { id: 'sports', name: 'Sports and racing' },
+  { id: 'puzzle', name: 'Puzzle' }, { id: 'simulation', name: 'Simulation and building' }, { id: 'horror', name: 'Horror' },
+  { id: 'cozy', name: 'Cozy and casual' },
+];
+export const THEMES: { id: string; name: string }[] = [
+  { id: 'western', name: 'Western' }, { id: 'fantasy', name: 'Fantasy' }, { id: 'scifi', name: 'Sci-fi' },
+  { id: 'military', name: 'Military' }, { id: 'horror', name: 'Horror' }, { id: 'japan', name: 'Japan' },
+  { id: 'cozy', name: 'Cozy' }, { id: 'postapoc', name: 'Post-apocalyptic' }, { id: 'sports', name: 'Sports' },
+  { id: 'space', name: 'Space' }, { id: 'wildcard', name: 'None of these' },
+];
+/** A creature code inside any text: a pasted link, a QR payload or the code itself. */
+export const findCode = (text: string) => text.toUpperCase().match(/\b([A-Z]{4}-[0-9A-Z]{4})\b/)?.[1] ?? null;
 
 export class ApiError extends Error {
   constructor(public status: number, message: string, public body: any) {

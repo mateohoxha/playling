@@ -1,15 +1,26 @@
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { Creature, LibraryGame, Me } from '../lib/api';
+import type { Creature, Me } from '../lib/api';
 import { useSession } from '../lib/session';
 import { GoldButton, Panel, PixelText } from '../ui/components';
-import { CreatureCard } from '../ui/CreatureCard';
 import { Egg } from '../ui/Egg';
-import { Hatchling } from '../ui/Hatchling';
+import { GamesList, ManualGameForm } from '../ui/GamesList';
 import { colors } from '../ui/theme';
+import { CreatureTab } from './CreatureTab';
+import { FriendsTab } from './FriendsTab';
+import { IslandTab } from './IslandTab';
+
+type Tab = 'creature' | 'island' | 'friends';
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'creature', label: 'Playling' },
+  { id: 'island', label: 'Island' },
+  { id: 'friends', label: 'Friends' },
+];
+// Once per app open: pick up new playtime and finishes from Steam.
+let syncedThisOpen = false;
 
 const LINK_ERRORS: Record<string, string> = {
   cancelled: 'Steam sign-in was cancelled.',
@@ -25,7 +36,9 @@ export function Home() {
   const [error, setError] = useState<string | null>(null);
   const [hatching, setHatching] = useState<null | 'shake' | 'flash'>(null);
   const [justHatched, setJustHatched] = useState<Creature | null>(null);
+  const [tab, setTab] = useState<Tab>('creature');
   const linkUrl = useRef<string | null>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const returnTo = Linking.createURL('steam-linked');
 
@@ -55,6 +68,14 @@ export function Home() {
     if (notSynced) sync();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notSynced]);
+
+  // Quietly re-read Steam on open, so new playtime and finishes show up.
+  const synced = !!me?.steam?.lastSyncedAt;
+  useEffect(() => {
+    if (!synced || syncedThisOpen) return;
+    syncedThisOpen = true;
+    call('/steam/sync', { method: 'POST' }).then(() => refresh()).catch(() => undefined);
+  }, [synced, call, refresh]);
 
   if (!me) return null;
 
@@ -112,42 +133,70 @@ export function Home() {
     }
   }
 
+  const hatched = !!me.creature && !!me.growth;
   return (
-    <ScrollView style={{ backgroundColor: colors.night }} contentContainerStyle={[styles.page, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 }]}>
-      <View style={styles.topBar}>
-        <PixelText bold style={styles.logo}>Playling</PixelText>
-        <Pressable onPress={signOut} accessibilityRole="button">
-          <PixelText style={styles.link}>Sign out</PixelText>
-        </Pressable>
-      </View>
+    <View style={{ flex: 1, backgroundColor: colors.night }}>
+      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={[styles.page, { paddingTop: insets.top + 16, paddingBottom: (hatched ? 90 : 32) + insets.bottom }]}>
+        <View style={styles.topBar}>
+          <PixelText bold style={styles.logo}>Playling</PixelText>
+          <Pressable onPress={signOut} accessibilityRole="button">
+            <PixelText style={styles.link}>Sign out</PixelText>
+          </Pressable>
+        </View>
 
-      {me.creature ? (
-        <CreatureView creature={me.creature} celebrate={justHatched?.id === me.creature.id} />
-      ) : (
-        <EggView me={me} hatching={hatching} busy={busy} onLink={linkSteam} onSync={sync} onHatch={hatch} />
-      )}
+        {error ? (
+          <View style={styles.error}>
+            <PixelText style={{ color: colors.cream }}>{error}</PixelText>
+          </View>
+        ) : null}
 
-      {error ? (
-        <View style={styles.error}>
-          <PixelText style={{ color: colors.cream }}>{error}</PixelText>
+        {!hatched ? (
+          <>
+            <EggView me={me} hatching={hatching} busy={busy} onLink={linkSteam} onSync={sync} onHatch={hatch} onChanged={refresh} />
+            {me.steam ? <SteamRow me={me} busy={busy === 'sync'} onSync={sync} /> : null}
+            {me.steam?.lastSyncedAt && me.library.gamesPlayed ? <GamesList onChanged={refresh} /> : null}
+          </>
+        ) : tab === 'creature' ? (
+          <>
+            <CreatureTab me={me} celebrate={justHatched?.id === me.creature!.id} onChanged={refresh} />
+            {me.steam ? <SteamRow me={me} busy={busy === 'sync'} onSync={sync} /> : null}
+          </>
+        ) : tab === 'island' ? (
+          <IslandTab finishesKey={me.growth!.evolution.finishes + me.growth!.landmarks.filter((l) => l.corner).length} />
+        ) : (
+          <FriendsTab me={me} />
+        )}
+      </ScrollView>
+      {hatched ? (
+        <View style={[styles.tabBar, { paddingBottom: insets.bottom + 8 }]}>
+          {TABS.map((t) => (
+            <Pressable
+              key={t.id}
+              onPress={() => { setTab(t.id); scroll.current?.scrollTo({ y: 0, animated: false }); }}
+              style={[styles.tabBtn, tab === t.id && styles.tabOn]}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: tab === t.id }}
+            >
+              <PixelText bold style={{ color: tab === t.id ? colors.woodDark : colors.parchment, fontSize: 16 }}>{t.label}</PixelText>
+            </Pressable>
+          ))}
         </View>
       ) : null}
-
-      {me.steam ? <SteamRow me={me} busy={busy === 'sync'} onSync={sync} /> : null}
-      {me.steam?.lastSyncedAt && me.library.gamesPlayed ? <GamesList /> : null}
-    </ScrollView>
+    </View>
   );
 }
 
-function EggView({ me, hatching, busy, onLink, onSync, onHatch }: {
+function EggView({ me, hatching, busy, onLink, onSync, onHatch, onChanged }: {
   me: Me;
   hatching: null | 'shake' | 'flash';
   busy: null | 'link' | 'sync' | 'hatch';
   onLink(): void;
   onSync(): void;
   onHatch(): void;
+  onChanged(): void;
 }) {
   const step = me.hatchBlock;
+  const [manual, setManual] = useState(false);
   return (
     <>
       <View style={styles.stage}>
@@ -160,6 +209,9 @@ function EggView({ me, hatching, busy, onLink, onSync, onHatch }: {
             <PixelText bold style={styles.title}>Your egg is waiting</PixelText>
             <PixelText style={styles.body}>Link Steam and the games you play will decide who hatches.</PixelText>
             <GoldButton label="Link Steam" onPress={onLink} busy={busy === 'link'} />
+            <Pressable onPress={() => setManual((m) => !m)} accessibilityRole="button">
+              <PixelText style={styles.link}>{manual ? 'Never mind' : 'No Steam? Add 3 games by hand instead'}</PixelText>
+            </Pressable>
           </>
         ) : step === 'not_synced' ? (
           <>
@@ -193,25 +245,7 @@ function EggView({ me, hatching, busy, onLink, onSync, onHatch }: {
           </>
         )}
       </Panel>
-    </>
-  );
-}
-
-function CreatureView({ creature, celebrate }: { creature: Creature; celebrate: boolean }) {
-  const [pop] = useState(() => new Animated.Value(celebrate ? 0.2 : 1));
-  useEffect(() => {
-    if (celebrate) Animated.spring(pop, { toValue: 1, friction: 4, useNativeDriver: true }).start();
-  }, [celebrate, pop]);
-  return (
-    <>
-      {celebrate ? <PixelText bold style={styles.hatched}>A Playling hatched!</PixelText> : null}
-      <View style={styles.stage}>
-        <Animated.View style={{ transform: [{ scale: pop }] }}>
-          <Hatchling creature={creature} />
-        </Animated.View>
-        <View style={styles.shadow} />
-      </View>
-      <CreatureCard creature={creature} />
+      {manual && step === 'no_steam' ? <ManualGameForm onDone={onChanged} /> : null}
     </>
   );
 }
@@ -232,38 +266,6 @@ function SteamRow({ me, busy, onSync }: { me: Me; busy: boolean; onSync(): void 
   );
 }
 
-function GamesList() {
-  const { call, me } = useSession();
-  const [games, setGames] = useState<LibraryGame[] | null>(null);
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (open) call<LibraryGame[]>('/steam/library').then(setGames).catch(() => setGames([]));
-  }, [open, call, me?.steam?.lastSyncedAt]);
-  return (
-    <View style={{ gap: 8 }}>
-      <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button">
-        <PixelText style={styles.link}>{open ? '▾' : '▸'} Your games ({me?.library.gamesPlayed})</PixelText>
-      </Pressable>
-      {open &&
-        games?.map((g) => (
-          <View key={g.appid} style={styles.game}>
-            <View style={{ flex: 1 }}>
-              <PixelText numberOfLines={1}>{g.name}</PixelText>
-              <PixelText style={styles.muted}>
-                {g.genres.map((x) => x.name).join(' + ')} · {g.theme.name}
-                {g.endless ? ' · endless' : ''}
-              </PixelText>
-            </View>
-            <View style={{ alignItems: 'flex-end' }}>
-              <PixelText style={styles.muted}>{Math.round(g.playtimeMinutes / 6) / 10} h</PixelText>
-              <PixelText style={[styles.muted, { color: g.started ? colors.mint : colors.muted }]}>{g.started ? 'started' : 'not yet'}</PixelText>
-            </View>
-          </View>
-        ))}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 20, gap: 20, maxWidth: 520, width: '100%', alignSelf: 'center' },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -279,5 +281,7 @@ const styles = StyleSheet.create({
   steamRow: { flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 2, borderTopColor: colors.nightSoft, paddingTop: 16 },
   avatar: { width: 40, height: 40, borderWidth: 2, borderColor: colors.woodLight },
   muted: { color: colors.muted, fontSize: 13 },
-  game: { flexDirection: 'row', gap: 8, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.nightSoft },
+  tabBar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingTop: 8, backgroundColor: colors.woodDark, borderTopWidth: 3, borderTopColor: colors.woodLight },
+  tabBtn: { flex: 1, alignItems: 'center', paddingVertical: 10, borderWidth: 2, borderColor: colors.woodLight, backgroundColor: colors.wood },
+  tabOn: { backgroundColor: colors.gold, borderColor: colors.goldDark },
 });

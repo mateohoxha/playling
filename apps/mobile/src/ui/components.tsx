@@ -62,3 +62,31 @@ const styles = StyleSheet.create({
   buttonPlain: { backgroundColor: 'transparent', borderColor: colors.woodLight },
   buttonText: { color: colors.woodDark, fontSize: 18, letterSpacing: 0.5 },
 });
+
+/** A thin pixel progress bar. */
+export function Bar({ value, max, color = colors.gold }: { value: number; max: number; color?: string }) {
+  const pct = Math.max(0, Math.min(1, max ? value / max : 0));
+  return (
+    <View style={{ height: 10, backgroundColor: colors.woodDark, borderWidth: 2, borderColor: colors.woodDark }}>
+      <View style={{ width: `${pct * 100}%`, height: '100%', backgroundColor: color }} />
+    </View>
+  );
+}
+
+/** A small pressable tag, for choices like genres or themes. */
+export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPress?(): void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!on }}
+      style={{ borderWidth: 2, borderColor: on ? colors.gold : colors.woodLight, backgroundColor: on ? colors.goldDark : colors.woodDark, paddingVertical: 6, paddingHorizontal: 10 }}
+    >
+      <PixelText style={{ fontSize: 14, color: on ? colors.cream : colors.parchment }}>{label}</PixelText>
+    </Pressable>
+  );
+}
+
+export function SectionTitle({ children }: { children: string }) {
+  return <PixelText bold style={{ fontSize: 18, color: colors.parchment }}>{children}</PixelText>;
+}
