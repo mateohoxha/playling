@@ -36,7 +36,7 @@ const IDLE_FRAMES: Record<Stage, Record<Body, number>> = {
 const MOOD_MARK: Partial<Record<MoodId, string>> = { excited: '!', curious: '?', cozy: '♥', sleepy: 'z z' };
 
 /** Bump when art/parts or the server renderer changes, so phones fetch the new sheets. */
-const SPRITE_VERSION = 1;
+const SPRITE_VERSION = 2; // bump when the art changes (sprites are cached as immutable)
 const FULL_FRAMES: Record<Body, number> = { upright: 4, fourlegged: 8 };
 
 export interface CreatureLook {
