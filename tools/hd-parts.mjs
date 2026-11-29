@@ -150,6 +150,18 @@ function extract() {
       const c = snapPart(px), o = (y * n + x) * 4;
       out.data[o] = c[0]; out.data[o + 1] = c[1]; out.data[o + 2] = c[2]; out.data[o + 3] = 255;
     }
+    // Over the body, keep only what joins the part's outside bits (ear roots, tail base): anything else
+    // is old-layer face or belly the refine smudged, which would speckle the HD body.
+    {
+      const outside = new Uint8Array(n * n);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (op(out, x, y) && !op(hdF, x, y)) outside[y * n + x] = 1;
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        if (!op(out, x, y) || !op(hdF, x, y)) continue;
+        let near = false;
+        for (let dy = -3; dy <= 3 && !near; dy++) for (let dx = -3; dx <= 3; dx++) { const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < n && b < n && outside[b * n + a]) { near = true; break; } }
+        if (!near) out.data[(y * n + x) * 4 + 3] = 0;
+      }
+    }
     // Thin doubled outlines (2x-scaled 1 px lines): an ink pixel with no outside neighbour takes a neighbour's colour.
     {
       const inkC = rgb(INK), isInk = (x, y) => { const o = (y * n + x) * 4; return out.data[o + 3] && out.data[o] === inkC[0] && out.data[o + 1] === inkC[1] && out.data[o + 2] === inkC[2]; };
