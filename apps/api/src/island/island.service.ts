@@ -9,7 +9,7 @@ import { GrowthService } from '../growth/growth.service.js';
 import { objectArtName, renderGround, renderIsland } from './ground.js';
 
 /** Bump when ground or object art changes: images are cached as immutable under these keys. */
-const ART_VERSION = 3;
+const ART_VERSION = 4;
 
 type ObjectRow = typeof schema.islandObjects.$inferSelect;
 const asPlaced = (r: ObjectRow): Placed & { id: string } => ({ id: r.id, kind: r.kind as Placed['kind'], ref: r.ref, x: r.x, y: r.y });
