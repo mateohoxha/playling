@@ -1,7 +1,7 @@
 // A friend's Playling: compare creatures and visit their island (view only).
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type Friend, type Profile } from '../../lib/api';
 import { useSession } from '../../lib/session';
@@ -47,9 +47,9 @@ export default function FriendScreen() {
         <>
           <View style={styles.hero}>
             <Creature look={them} mood={them.mood.id} />
-            <PixelText bold style={styles.code}>{them.code}</PixelText>
+            <PixelText code style={styles.code}>{them.code}</PixelText>
             <PixelText style={styles.small}>
-              {them.hatchLabel} · {STAGE_NAME[them.stage]} · <PixelText style={{ color: tierColors[them.rarity.tier] }}>{them.rarity.tierName}</PixelText>
+              {them.hatchLabel} · {STAGE_NAME[them.stage]} · <Text style={{ color: tierColors[them.rarity.tier] }}>{them.rarity.tierName}</Text>
             </PixelText>
             <PixelText style={styles.muted}>“{them.mood.line}”</PixelText>
           </View>
@@ -114,7 +114,7 @@ function Compare({ mine, them }: { mine: Profile | null; them: Profile }) {
         <PixelText bold style={{ color: colors.gold, fontSize: 22 }}>vs</PixelText>
         <View style={styles.side}>
           <Creature look={them} zoom={96 / creatureBox(them.stage)} />
-          <PixelText bold style={styles.small}>{them.code}</PixelText>
+          <PixelText code style={styles.small}>{them.code}</PixelText>
         </View>
       </View>
       <Row label="Stage" a={STAGE_NAME[mine.stage]} b={STAGE_NAME[them.stage]} />

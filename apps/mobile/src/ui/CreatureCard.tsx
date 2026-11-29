@@ -19,7 +19,7 @@ export function CreatureCard({ creature }: { creature: Creature }) {
   return (
     <Panel>
       <View style={styles.header}>
-        <PixelText bold style={styles.code}>{creature.code}</PixelText>
+        <PixelText code style={styles.code}>{creature.code}</PixelText>
         <PixelText style={styles.number}>{creature.hatchLabel}</PixelText>
       </View>
       <View style={[styles.badge, { borderColor: tierColors[r.tier] }]}>

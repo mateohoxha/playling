@@ -57,7 +57,11 @@ const hex = (d, i) => '#' + [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16)
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-export function clean(img, { cell, off = [0, 0], rows = {} }) {
+/**
+ * body: for a part layer, the body frame it sits on; body pixels count as inside, so the part only
+ * gets an outline where it sticks out past the body.
+ */
+export function clean(img, { cell = img.width, off = [0, 0], rows = {}, body = null } = {}) {
   const { width: W, height: H, data } = img;
   const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
   const col = (x, y) => (inside(x, y) && data[(y * W + x) * 4 + 3] ? hex(data, (y * W + x) * 4) : null);
@@ -73,6 +77,8 @@ export function clean(img, { cell, off = [0, 0], rows = {} }) {
           if (inside(X, Y)) keep[Y * W + X] = 1;
         }
   const free = (x, y) => !keep[y * W + x];
+  const solid = (x, y) => !!col(x, y) || (body && inside(x, y) && body.data[(y * W + x) * 4 + 3] > 0);
+  const out = (x, y) => !solid(x, y);
 
   // 1. Rim: 4-connected groups of outline/blue/highlight pixels that touch the outside.
   const DARKISH = (h) => h && (OUTLINE.has(h) || h in RIM_BLUE || h === '#F4FCFC');
@@ -85,13 +91,13 @@ export function clean(img, { cell, off = [0, 0], rows = {} }) {
       const [gx, gy] = group[k];
       for (const [dx, dy] of N4) {
         const nx = gx + dx, ny = gy + dy;
-        if (!col(nx, ny)) { touches = true; continue; }
+        if (out(nx, ny)) { touches = true; continue; }
+        if (!col(nx, ny)) continue;
         if (!seen[ny * W + nx] && DARKISH(col(nx, ny))) { seen[ny * W + nx] = 1; group.push([nx, ny]); }
       }
     }
     if (touches) for (const [gx, gy] of group) rim[gy * W + gx] = 1;
   }
-  const out = (x, y) => !col(x, y);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     if (!rim[y * W + x] || !free(x, y)) continue;
     const h = col(x, y);
@@ -111,7 +117,9 @@ export function clean(img, { cell, off = [0, 0], rows = {} }) {
       const [gx, gy] = group[k];
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
         const nx = gx + dx, ny = gy + dy, h = col(nx, ny);
-        if (h === '#F4FCFC' || h === '#9FBFE7') eye = true;
+        // For a part layer, the eye white may be on the body underneath.
+        const under = !h && body && inside(nx, ny) && body.data[(ny * W + nx) * 4 + 3] ? hex(body.data, (ny * W + nx) * 4) : null;
+        if (h === '#F4FCFC' || h === '#9FBFE7' || under === '#F4FCFC' || under === '#9FBFE7') eye = true;
         if (Math.abs(dx) + Math.abs(dy) === 1 && BLUE(h) && !seen2[ny * W + nx]) { seen2[ny * W + nx] = 1; group.push([nx, ny]); }
       }
     }
@@ -143,7 +151,7 @@ export function clean(img, { cell, off = [0, 0], rows = {} }) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     if (!col(x, y)) continue;
     let n = 0;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && col(x + dx, y + dy)) n++;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && solid(x + dx, y + dy)) n++;
     if (!n) set(x, y, null);
   }
   return { edge: edge.length, speckle: fixes.length };

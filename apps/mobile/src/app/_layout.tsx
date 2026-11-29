@@ -1,3 +1,4 @@
+import { Nunito_600SemiBold, Nunito_800ExtraBold } from '@expo-google-fonts/nunito';
 import { PixelifySans_400Regular, PixelifySans_700Bold, useFonts } from '@expo-google-fonts/pixelify-sans';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -11,7 +12,7 @@ SplashScreen.preventAutoHideAsync();
 
 function Gate() {
   const { ready } = useSession();
-  const [fontsLoaded] = useFonts({ PixelifySans_400Regular, PixelifySans_700Bold });
+  const [fontsLoaded] = useFonts({ PixelifySans_400Regular, PixelifySans_700Bold, Nunito_600SemiBold, Nunito_800ExtraBold });
   useEffect(() => {
     if (ready && fontsLoaded) SplashScreen.hideAsync();
   }, [ready, fontsLoaded]);

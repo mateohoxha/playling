@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/nunito": "^0.4.2",
     "@expo-google-fonts/pixelify-sans": "^0.4.2",
     "@expo/ui": "~58.0.30",
     "expo": "~58.1.0",
