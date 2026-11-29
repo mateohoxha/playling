@@ -35,6 +35,9 @@ export class CreatureService {
   /** The Hatchling rule, Steam path: linked, readable, and at least one started game. */
   async hatchBlock(userId: string): Promise<HatchBlock | null> {
     if (await this.find(userId)) return 'already_hatched';
+    // Console path: 3 games added by hand also hatch the egg.
+    const manual = await this.db.select({ id: schema.manualGames.id }).from(schema.manualGames).where(eq(schema.manualGames.userId, userId));
+    if (manual.length >= 3) return null;
     const account = await this.steam.account(userId);
     if (!account) return 'no_steam';
     if (!account.lastSyncedAt) return 'not_synced';
@@ -46,7 +49,11 @@ export class CreatureService {
   async hatch(userId: string) {
     const block = await this.hatchBlock(userId);
     if (block) throw new ConflictException({ message: 'Not ready to hatch', reason: block });
-    const nudge = topGenres(await this.library.startedGames(userId));
+    const manual = await this.db.select().from(schema.manualGames).where(eq(schema.manualGames.userId, userId));
+    const nudge = topGenres([
+      ...(await this.library.startedGames(userId)),
+      ...manual.map((m) => ({ playtimeMinutes: m.hours * 60, genres: m.genres })),
+    ]);
 
     for (let reroll = 0; reroll <= MAX_DNA_REROLLS; reroll++) {
       const seed = randomSeed();
@@ -76,7 +83,7 @@ export class CreatureService {
 
 const optionName = (gene: string, id: string) => dnaData.genes[gene]?.options.find((o) => o.id === id)?.name ?? id;
 
-function present(row: CreatureRow) {
+export function present(row: CreatureRow) {
   const genes = row.genes as Genes;
   const rarity = rarityOf(genes);
   return {
@@ -85,6 +92,8 @@ function present(row: CreatureRow) {
     hatchNumber: row.hatchNumber,
     hatchLabel: formatHatchNumber(row.hatchNumber),
     stage: row.stage,
+    stageSeen: row.stageSeen,
+    equipped: row.equipped,
     genes: Object.fromEntries(
       GENE_NAMES.map((gene) => [gene, genes[gene]] as const).map(([gene, id]) => [
         gene,

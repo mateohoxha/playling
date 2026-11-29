@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { boolean, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { boolean, index, integer, jsonb, pgTable, primaryKey, real, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 
 export const users = pgTable('users', {
   id: uuid().primaryKey().defaultRandom(),
@@ -61,5 +61,93 @@ export const creatures = pgTable('creatures', {
   /** Top library genres used for the palette nudge at hatch. */
   nudgeGenres: jsonb('nudge_genres').$type<string[]>().notNull().default(sql`'[]'::jsonb`),
   stage: text().notNull().default('hatchling'),
+  /** The stage the player has seen celebrated. Evolution plays on the next app open when it lags `stage`. */
+  stageSeen: text('stage_seen').notNull().default('hatchling'),
+  stageChangedAt: timestamp('stage_changed_at', { withTimezone: true }),
+  /** Worn items by slot: { hat?: id, held?: id, back?: id }. */
+  equipped: jsonb().$type<Partial<Record<'hat' | 'held' | 'back', string>>>().notNull().default(sql`'{}'::jsonb`),
   hatchedAt: timestamp('hatched_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** The growth event log (docs/growth-rules.md). State is rebuilt from these rows; rows are never deleted. */
+export const growthEvents = pgTable(
+  'growth_events',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    key: text().notNull(),
+    kind: text().notNull(),
+    appid: text(),
+    genres: jsonb().$type<string[]>().notNull(),
+    theme: text(),
+    source: text().notNull(),
+    weight: real().notNull(),
+    history: boolean().notNull(),
+    rewarded: boolean().notNull().default(true),
+    data: jsonb().$type<{ minutes?: number; milestone?: string; day?: string }>().notNull().default(sql`'{}'::jsonb`),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique('growth_events_user_key').on(t.userId, t.key), index('growth_events_user').on(t.userId)],
+);
+
+/** Steam games the player says they finished. Accepted once playtime is plausible; never rejected. */
+export const finishClaims = pgTable(
+  'finish_claims',
+  {
+    userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    appid: text().notNull(),
+    claimedAt: timestamp('claimed_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.appid] })],
+);
+
+/** Games added by hand (consoles, other stores). Their appid in events is "m:<id>". */
+export const manualGames = pgTable('manual_games', {
+  id: uuid().primaryKey().defaultRandom(),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  name: text().notNull(),
+  genres: jsonb().$type<string[]>().notNull(),
+  theme: text().notNull(),
+  hours: integer().notNull().default(0),
+  finished: boolean().notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Things placed on a player's island, in 24 x 24 coordinates (the current island is the centred window). */
+export const islandObjects = pgTable(
+  'island_objects',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    /** landmark | decoration | prop */
+    kind: text().notNull(),
+    /** Theme id for landmarks, decoration or prop id otherwise. */
+    ref: text().notNull(),
+    x: integer().notNull(),
+    y: integer().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('island_objects_user').on(t.userId)],
+);
+
+/** Wildcard landmark credits the player gave to a theme. */
+export const wildcardAssignments = pgTable(
+  'wildcard_assignments',
+  {
+    userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    theme: text().notNull(),
+    credits: integer().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.theme] })],
+);
+
+/** Creatures a player saved to visit again (by code or QR). One-way, view-only. */
+export const friends = pgTable(
+  'friends',
+  {
+    userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    creatureId: uuid('creature_id').notNull().references(() => creatures.id, { onDelete: 'cascade' }),
+    addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.creatureId] })],
+);

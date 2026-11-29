@@ -9,7 +9,10 @@ import { join } from 'node:path';
 import { AuthModule } from './auth/auth.js';
 import { APP_CONFIG, loadConfig, type AppConfig } from './config.js';
 import { CreatureModule } from './creature/creature.controller.js';
+import { GrowthModule } from './growth/growth.controller.js';
+import { IslandModule } from './island/island.controller.js';
 import { RedisModule } from './redis/redis.module.js';
+import { SocialModule } from './social/social.controller.js';
 import { SteamModule } from './steam/steam.module.js';
 
 @Global()
@@ -37,6 +40,9 @@ class ConfigModule {}
     AuthModule,
     SteamModule,
     CreatureModule,
+    GrowthModule,
+    IslandModule,
+    SocialModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
