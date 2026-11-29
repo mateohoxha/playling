@@ -8,6 +8,9 @@ import { balance, costOf, decoration, findSpot, footprint, placementProblem, the
 import { GrowthService } from '../growth/growth.service.js';
 import { objectArtName, renderGround, renderIsland } from './ground.js';
 
+/** Bump when ground or object art changes: images are cached as immutable under these keys. */
+const ART_VERSION = 4;
+
 type ObjectRow = typeof schema.islandObjects.$inferSelect;
 const asPlaced = (r: ObjectRow): Placed & { id: string } => ({ id: r.id, kind: r.kind as Placed['kind'], ref: r.ref, x: r.x, y: r.y });
 
@@ -106,7 +109,7 @@ export class IslandService {
 
   private groundKey(size: number, objects: Placed[]) {
     const lm = objects.filter((o) => o.kind === 'landmark').map((o) => `${o.ref}${o.x},${o.y}`).sort().join(';');
-    return createHash('sha1').update(`${size}|${lm}`).digest('hex').slice(0, 12);
+    return createHash('sha1').update(`${ART_VERSION}|${size}|${lm}`).digest('hex').slice(0, 12);
   }
   /** Landmarks below level 1 show as a signposted plot. */
   private drawn(objects: Placed[], built: Map<string, number>): Placed[] {
@@ -116,7 +119,7 @@ export class IslandService {
   }
   private snapshotKey(size: number, objects: Placed[]) {
     const all = objects.map((o) => `${o.kind}${o.ref}${o.level ?? ''}${o.x},${o.y}`).sort().join(';');
-    return createHash('sha1').update(`${size}|${all}`).digest('hex').slice(0, 12);
+    return createHash('sha1').update(`${ART_VERSION}|${size}|${all}`).digest('hex').slice(0, 12);
   }
 
   async place(userId: string, ref: string, x: number, y: number) {

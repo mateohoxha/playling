@@ -58,7 +58,7 @@ export function FriendsTab({ me }: { me: Me }) {
         <View style={styles.qr}>
           <QRCode value={link} size={200} color={colors.night} backgroundColor={colors.cream} />
         </View>
-        <PixelText bold style={styles.code}>{creature.code}</PixelText>
+        <PixelText code style={styles.code}>{creature.code}</PixelText>
         <GoldButton label="Scan a friend's code" onPress={() => router.push('/scan')} />
       </Panel>
 
@@ -89,7 +89,7 @@ export function FriendsTab({ me }: { me: Me }) {
                 <Creature look={f} zoom={64 / creatureBox(f.stage)} />
               </View>
               <View style={{ flex: 1 }}>
-                <PixelText bold>{f.code}</PixelText>
+                <PixelText code>{f.code}</PixelText>
                 <PixelText style={styles.muted}>{f.stage} · <PixelText style={{ color: tierColors[f.rarity.tier], fontSize: 13 }}>{f.rarity.tierName}</PixelText></PixelText>
               </View>
               <PixelText style={styles.muted}>Visit ▸</PixelText>

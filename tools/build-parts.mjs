@@ -13,12 +13,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pngjs from 'pngjs';
 import { handParts, EYE_COLOURS, EYE_ERASE, SKIN_FILL } from './hand-parts.mjs';
+import { clean } from './clean-bodies.mjs';
 
 const { PNG } = pngjs;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = (f) => PNG.sync.read(readFileSync(join(root, 'art/source', f)));
 const RAW = join(root, 'art/source/parts-raw');
-const OUT = join(root, 'art/parts');
+const OUT = join(root, 'art/source/parts-16bit'); // legacy 16-bit layers; HD layers come from tools/hd-parts.mjs
 const manifest = JSON.parse(readFileSync(join(root, 'art/playling-sprites-v1.json'), 'utf8'));
 const CREATURE = manifest.creature_palette.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
 
@@ -173,6 +174,9 @@ function closedEyes(frame, boxes, kind) {
 rmSync(OUT, { recursive: true, force: true });
 const index = {};
 const save = (stage, body, name, img) => {
+  // Ears and tails get the body's cleanup pass (ink outline where they stick out, palette-following
+  // rims, the 6-step skin ramp, no speckle), so they match the cleaned bodies.
+  if (/^(ears|tail)_/.test(name)) clean(img, { body: FRAMES[stage][body], rows: { 0: [EYES[stage][body].L, EYES[stage][body].R] } });
   const dir = join(OUT, stage, body);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, `${name}.png`), PNG.sync.write(img));

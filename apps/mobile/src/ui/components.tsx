@@ -1,9 +1,18 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type TextProps, type ViewProps } from 'react-native';
 import { NineSlice } from './NineSlice';
-import { colors, font } from './theme';
+import { colors, DISPLAY_SIZE, font, MIN_BODY_SIZE } from './theme';
 
-export function PixelText({ style, bold, ...props }: TextProps & { bold?: boolean }) {
-  return <Text {...props} style={[styles.text, bold && { fontFamily: font.bold }, style]} />;
+/**
+ * App text. bold: the pixel face (titles, names, buttons). Otherwise the body face, switching to the
+ * pixel face for big display numbers and headings (DISPLAY_SIZE and up).
+ */
+export function PixelText({ style, bold, code, ...props }: TextProps & { bold?: boolean; code?: boolean }) {
+  const flat = StyleSheet.flatten([styles.text, style]) ?? {};
+  const size = flat.fontSize ?? 16;
+  // Creature codes are typed by people, so they use the body face (the pixel B/8 and 5/S look alike).
+  const family = code ? font.strong : bold ? font.bold : size >= DISPLAY_SIZE ? font.display : flat.fontFamily ?? font.regular;
+  const fix = !bold && !code && family === font.regular && size < MIN_BODY_SIZE ? { fontSize: MIN_BODY_SIZE } : null;
+  return <Text {...props} style={[flat, { fontFamily: family }, code && { letterSpacing: 1 }, fix]} />;
 }
 
 /** A wooden panel from the UI kit (pixel frame, bevel and drop shadow). */

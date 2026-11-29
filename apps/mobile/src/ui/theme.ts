@@ -23,7 +23,21 @@ export const tierColors: Record<string, string> = {
   legendary: '#E8B04A',
 };
 
+/**
+ * Two typefaces (style guide "type"): the pixel font for titles, names, buttons and big numbers,
+ * a clean rounded face for sentences and small labels so they stay readable on a phone.
+ */
 export const font = {
-  regular: 'PixelifySans_400Regular',
+  /** Body text, labels, inputs. */
+  regular: 'Nunito_600SemiBold',
+  /** Strong body text (emphasis inside sentences). */
+  strong: 'Nunito_800ExtraBold',
+  /** Pixel display face for big text that isn't bold. */
+  display: 'PixelifySans_400Regular',
+  /** Pixel display face: titles, names, buttons. */
   bold: 'PixelifySans_700Bold',
 };
+/** Body text never goes below this size (Nunito at 12 and under gets hard to read). */
+export const MIN_BODY_SIZE = 13;
+/** Non-bold text at this size or bigger uses the pixel display face. */
+export const DISPLAY_SIZE = 20;

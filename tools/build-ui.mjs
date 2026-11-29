@@ -155,11 +155,12 @@ lines.push('export const toggles = {');
 for (const on of [true, false]) { write(`toggle_${on ? 'on' : 'off'}.png`, scale(toggle(on).img, K)); lines.push(`  ${on ? 'on' : 'off'}: require('./toggle_${on ? 'on' : 'off'}.png'),`); }
 lines.push('};', 'export const TOGGLE_SIZE: [number, number] = [22, 12];');
 
-// Icons: PixelLab art in art/source/icons (16 x 16), scaled x3.
-const iconDir = join(root, 'art/source/icons');
+// Icons: HD PixelLab art in art/source/icons-hd (24 x 24), scaled x2 (the same 48 px on screen as the
+// 16-bit 16 x 16 icons at x3, which stay in art/source/icons).
+const iconDir = join(root, 'art/source/icons-hd');
 const icons = existsSync(iconDir) ? readdirSync(iconDir).filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4)).sort() : [];
 lines.push('export const icons: Record<string, number> = {');
-for (const n of icons) { write(`icons/${n}.png`, scale(PNG.sync.read(readFileSync(join(iconDir, `${n}.png`))), K)); lines.push(`  ${n}: require('./icons/${n}.png'),`); }
+for (const n of icons) { write(`icons/${n}.png`, scale(PNG.sync.read(readFileSync(join(iconDir, `${n}.png`))), 2)); lines.push(`  ${n}: require('./icons/${n}.png'),`); }
 lines.push('};');
 writeFileSync(join(OUT, 'index.ts'), lines.join('\n') + '\n');
 

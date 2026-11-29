@@ -3,8 +3,10 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/nunito": "^0.4.2",
     "@expo-google-fonts/pixelify-sans": "^0.4.2",
     "@expo/ui": "~58.0.30",
+    "@shopify/react-native-skia": "2.14.0",
     "expo": "~58.1.0",
     "expo-camera": "~58.0.14",
     "expo-clipboard": "~58.0.4",
