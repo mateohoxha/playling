@@ -3,8 +3,8 @@
 //
 // Input: PixelLab inpaint results in art/source/parts-raw, each a full cell drawn over idle frame 0
 // of one stage and body: h_* (hatchling), j_* (juvenile), a_up_* / a_four_* (adult), a_eyes_* (adult).
-// Hatchling and juvenile parts were drawn on the upright body and are moved onto the four-legged body
-// by the difference in head, tail and eye positions. A few eye variants are drawn here in code.
+// hf_* / jf_* are hatchling and juvenile ears and tails drawn on the four-legged body. Eye variants are drawn
+// on the upright body and moved onto the four-legged one by eye position. A few eye variants are drawn in code.
 //
 // Output: art/parts/<stage>/<body>/<layer>_<option>.png (full cells, aligned to idle frame 0),
 // and art/parts/index.json listing what exists.
@@ -95,14 +95,6 @@ function shift(img, dx, dy) {
 }
 
 const center = ([x0, y0, x1, y1]) => [(x0 + x1) / 2, (y0 + y1) / 2];
-/** Offset that moves a layer from the upright body onto the four-legged one. */
-function offset(stage, layer) {
-  const up = geom(FRAMES[stage].upright), four = geom(FRAMES[stage].fourlegged);
-  if (layer === 'ears') return [Math.round((four.head[0] + four.head[1] - up.head[0] - up.head[1]) / 2), four.top - up.top];
-  if (layer === 'tail') return [four.right - up.right, four.bottom - up.bottom];
-  // eyes: move each eye on its own
-  return null;
-}
 function moveEyes(img, stage) {
   const a = EYES[stage].upright, b = EYES[stage].fourlegged, out = blank(img.width);
   for (const side of ['L', 'R']) {
@@ -174,8 +166,11 @@ for (const file of readdirSync(RAW).filter((f) => f.endsWith('.png')).sort()) {
     const stage = STAGE[m[1]], layer = m[2], part = `${layer}_${m[3]}`;
     const up = snap(layer === 'eyes' ? raw : stripBody(raw, FRAMES[stage].upright));
     save(stage, 'upright', part, up);
-    const off = offset(stage, layer);
-    save(stage, 'fourlegged', part, off ? shift(up, ...off) : moveEyes(up, stage));
+    // Eyes move across; ears and tails are drawn on the four-legged body itself (hf_* / jf_*).
+    if (layer === 'eyes') save(stage, 'fourlegged', part, moveEyes(up, stage));
+  } else if ((m = name.match(/^([hj])f_(ears|tail)_(\w+)$/))) {
+    const stage = STAGE[m[1]];
+    save(stage, 'fourlegged', `${m[2]}_${m[3]}`, snap(stripBody(raw, FRAMES[stage].fourlegged)));
   } else if ((m = name.match(/^a_(up|four)_(ears|tail)_(\w+)$/))) {
     const body = m[1] === 'up' ? 'upright' : 'fourlegged';
     save('adult', body, `${m[2]}_${m[3]}`, snap(stripBody(raw, FRAMES.adult[body])));
