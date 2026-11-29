@@ -48,9 +48,54 @@ export interface TagMap {
   endless_detection: { tag_points: Record<string, number>; threshold: number };
   app_overrides: Record<string, { name: string; genres: string[]; theme: string | null; endless: boolean }>;
 }
+type Milestones = { m1: number; m2: number; m3: number; m4: number };
 export interface GrowthRules {
-  game_started: { min_minutes_with_achievement: number; min_minutes_without_achievement: number };
-  trait_points: { genre_split: { primary: number; secondary: number; single_genre: number } };
+  sources: Record<string, { weight: number; label: string }>;
+  game_started: { min_minutes_with_achievement: number; min_minutes_without_achievement: number; max_rewarded_per_week: number };
+  trait_points: {
+    game_started: number;
+    first_game_in_genre_bonus: number;
+    finish: number;
+    playtime_per_hour: number;
+    playtime_daily_cap: number;
+    playtime_per_game_cap: number;
+    endless_milestones: Milestones;
+    genre_split: { primary: number; secondary: number; single_genre: number };
+    tiers: Array<{ tier: number; points: number }>;
+  };
+  materials: {
+    game_started: number;
+    first_game_in_genre_bonus: number;
+    finish: number;
+    playtime_per_hour: number;
+    playtime_daily_cap: number;
+    playtime_per_game_cap: number;
+    endless_milestones: Milestones;
+    duplicate_item_bonus: number;
+  };
+  finish_detection: {
+    threshold: { min_achievement_share: number; min_playtime_vs_reference: number };
+    claim: { min_playtime_vs_reference: number; min_playtime_hours_floor: number };
+    reference_time: { fallback_hours_by_genre: Record<string, number> };
+  };
+  manual_limits: { max_manual_finishes_per_7_days: number; max_manual_hours_per_game_per_day: number };
+  onboarding_history: { trait_points_weight: number; trait_tier_cap_from_history: number; island_rings_cap_from_history: number };
+  evolution: { stages: Array<{ id: string; name: string; requires: unknown; slots?: number; sprite_px?: number }> };
+  landmarks: { levels: Array<{ level: number; credits: number }> };
+  island: {
+    start_size: number;
+    max_size_v1: number;
+    ring_every_finishes: number;
+    decoration_costs: Record<'small' | 'medium' | 'large', { amount: number; materials: number }>;
+  };
+}
+export interface Item { id: string; name: string; slot: 'hat' | 'held' | 'back' }
+export interface ItemsData { genre_items: Record<string, Item[]>; theme_items: Record<string, Item> }
+export interface Decoration { id: string; name: string; size: 'small' | 'medium' | 'large'; materials: string[] }
+export interface DecorationsData {
+  decorations: Decoration[];
+  theme_props: Record<string, Array<{ id: string; name: string }>>;
+  theme_ground: Record<string, string>;
 }
 
 export const dna = load<DnaData>('dna.json');
@@ -58,6 +103,9 @@ export const genres = load<{ genres: Genre[] }>('genres.json').genres;
 export const themes = load<{ themes: Theme[] }>('themes.json').themes;
 export const tagMap = load<TagMap>('steam-tag-map.json');
 export const growthRules = load<GrowthRules>('growth-rules.json');
+export const items = load<ItemsData>('items.json');
+export const decorations = load<DecorationsData>('decorations.json');
+export const allItems: Item[] = [...Object.values(items.genre_items).flat(), ...Object.values(items.theme_items)];
 
 /** Gene names in a fixed order. New genes go at the end. */
 export const GENE_NAMES = ['body', 'palette', 'pattern', 'eyes', 'ears_horns', 'tail', 'mutation'] as const;

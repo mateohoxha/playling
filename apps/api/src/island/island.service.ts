@@ -1,0 +1,197 @@
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { createHash } from 'node:crypto';
+import { and, eq, sql } from 'drizzle-orm';
+import { schema, type Database } from '../db/database.js';
+import { decorations, themes } from '../rules/data.js';
+import { balance, costOf, decoration, findSpot, footprint, placementProblem, themeSpot, windowFor, type Placed } from '../rules/island.js';
+import { GrowthService } from '../growth/growth.service.js';
+import { objectArtName, renderGround, renderIsland } from './ground.js';
+
+type ObjectRow = typeof schema.islandObjects.$inferSelect;
+const asPlaced = (r: ObjectRow): Placed & { id: string } => ({ id: r.id, kind: r.kind as Placed['kind'], ref: r.ref, x: r.x, y: r.y });
+
+const propName = (id: string) => Object.values(decorations.theme_props).flat().find((p) => p.id === id)?.name ?? id;
+const PROBLEMS = { outside: "That spot isn't on your island yet.", occupied: 'Something is already there.' };
+
+/** Rendered PNGs, keyed by what they show. Small and bounded. */
+class PngCache {
+  private map = new Map<string, Buffer>();
+  get(key: string, make: () => Buffer) {
+    let v = this.map.get(key);
+    if (!v) {
+      v = make();
+      this.map.set(key, v);
+      if (this.map.size > 60) this.map.delete(this.map.keys().next().value!);
+    }
+    return v;
+  }
+}
+
+@Injectable()
+export class IslandService {
+  private readonly cache = new PngCache();
+  constructor(@InjectDrizzle() private readonly db: Database, private readonly growth: GrowthService) {}
+
+  private async objects(userId: string) {
+    return (await this.db.select().from(schema.islandObjects).where(eq(schema.islandObjects.userId, userId))).map(asPlaced);
+  }
+
+  /**
+   * Gives every theme with a started game its corner: the landmark spot (shown as a plot until level 1)
+   * and two free props next to it. Runs once per theme; after that the player can move things freely.
+   */
+  private async ensureCorners(userId: string, size: number, cornerThemes: string[]) {
+    // One player at a time, so two requests can't both place the same corner.
+    return this.db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'island:' + userId}))`);
+      const placed = (await tx.select().from(schema.islandObjects).where(eq(schema.islandObjects.userId, userId))).map(asPlaced);
+      const have = new Set(placed.filter((o) => o.kind === 'landmark').map((o) => o.ref));
+      for (const theme of cornerThemes) {
+        if (have.has(theme)) continue;
+        const spot = findSpot({ kind: 'landmark', ref: theme }, placed, size, themeSpot(theme));
+        if (!spot) continue; // island full: the landmark waits for the next ring
+        const rows: Placed[] = [{ kind: 'landmark', ref: theme, ...spot }];
+        for (const [i, prop] of (decorations.theme_props[theme] ?? []).entries()) {
+          const p = findSpot({ kind: 'prop', ref: prop.id }, [...placed, ...rows], size, { x: spot.x + 2, y: spot.y + i });
+          if (p) rows.push({ kind: 'prop', ref: prop.id, ...p });
+        }
+        const saved = await tx.insert(schema.islandObjects).values(rows.map((r) => ({ ...r, userId }))).returning();
+        placed.push(...saved.map(asPlaced));
+      }
+      return placed;
+    });
+  }
+
+  /** The island as its owner sees it, with what can be built. */
+  async view(userId: string, code: string) {
+    const g = await this.growth.view(userId);
+    const corners = g.landmarks.filter((l) => l.corner).map((l) => l.theme);
+    const objects = await this.ensureCorners(userId, g.islandSize, corners);
+    const free = balance(g.materials, objects);
+    const level = new Map(g.landmarks.map((l) => [l.theme, l]));
+    const w = windowFor(g.islandSize);
+    const groundKey = this.groundKey(g.islandSize, objects);
+    return {
+      size: g.islandSize,
+      rings: g.rings,
+      window: w,
+      groundUrl: `/public/islands/${code}/ground.png?v=${groundKey}`,
+      snapshotUrl: `/public/islands/${code}/island.png?v=${this.snapshotKey(g.islandSize, this.drawn(objects, new Set(g.landmarks.filter((l) => l.level > 0).map((l) => l.theme))))}`,
+      objects: objects.map((o) => this.present(o, level)),
+      materials: { earned: g.materials, free },
+      catalog: decorations.decorations.map((d) => {
+        const cost = costOf(d.id);
+        return { ...d, cost, footprint: footprint({ kind: 'decoration', ref: d.id }), affordable: Object.entries(cost).every(([m, n]) => (free[m] ?? 0) >= n) };
+      }),
+      landmarks: g.landmarks,
+      wildcardCredits: g.wildcardCredits,
+      wildcardFree: g.wildcardCredits - g.wildcardAssigned,
+      nextRingAt: g.islandSize >= 24 ? null : (g.rings + 1) * 2,
+      finishes: g.evolution.finishes,
+    };
+  }
+
+  present(o: Placed & { id: string }, levels: Map<string, { level: number; landmark: string; name: string }>) {
+    const l = o.kind === 'landmark' ? levels.get(o.ref) : null;
+    return {
+      id: o.id, kind: o.kind, ref: o.ref, x: o.x, y: o.y,
+      footprint: footprint(o),
+      art: objectArtName(o),
+      name: o.kind === 'landmark' ? (l?.landmark ?? o.ref) : o.kind === 'decoration' ? (decoration(o.ref)?.name ?? o.ref) : propName(o.ref),
+      level: l?.level ?? null,
+      refund: o.kind === 'decoration' ? costOf(o.ref) : null,
+    };
+  }
+
+  private groundKey(size: number, objects: Placed[]) {
+    const lm = objects.filter((o) => o.kind === 'landmark').map((o) => `${o.ref}${o.x},${o.y}`).sort().join(';');
+    return createHash('sha1').update(`${size}|${lm}`).digest('hex').slice(0, 12);
+  }
+  /** Landmarks below level 1 show as a signposted plot. */
+  private drawn(objects: Placed[], built: Set<string>): Placed[] {
+    return objects.map((o) => (o.kind === 'landmark' && !built.has(o.ref) ? { ...o, kind: 'prop', ref: 'signpost', y: o.y + 1 } : o));
+  }
+  private snapshotKey(size: number, objects: Placed[]) {
+    const all = objects.map((o) => `${o.kind}${o.ref}${o.x},${o.y}`).sort().join(';');
+    return createHash('sha1').update(`${size}|${all}`).digest('hex').slice(0, 12);
+  }
+
+  async place(userId: string, ref: string, x: number, y: number) {
+    const d = decoration(ref);
+    if (!d) throw new BadRequestException('Unknown decoration');
+    return this.db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'island:' + userId}))`);
+      const g = await this.growth.view(userId);
+      const placed = (await tx.select().from(schema.islandObjects).where(eq(schema.islandObjects.userId, userId))).map(asPlaced);
+      const o: Placed = { kind: 'decoration', ref, x, y };
+      const problem = placementProblem(o, placed, g.islandSize);
+      if (problem) throw new ConflictException({ message: PROBLEMS[problem], reason: problem });
+      const free = balance(g.materials, placed);
+      const short = Object.entries(costOf(ref)).filter(([m, n]) => (free[m] ?? 0) < n);
+      if (short.length) throw new ConflictException({ message: `Not enough ${short.map(([m]) => m.replace('_', ' ')).join(' and ')} yet.`, reason: 'materials' });
+      const [row] = await tx.insert(schema.islandObjects).values({ ...o, userId }).returning();
+      return asPlaced(row);
+    });
+  }
+
+  /** Moving is always free. Landmarks and props move too. */
+  async move(userId: string, id: string, x: number, y: number) {
+    return this.db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'island:' + userId}))`);
+      const g = await this.growth.view(userId);
+      const placed = (await tx.select().from(schema.islandObjects).where(eq(schema.islandObjects.userId, userId))).map(asPlaced);
+      const me = placed.find((o) => o.id === id);
+      if (!me) throw new NotFoundException();
+      const problem = placementProblem({ ...me, x, y }, placed.filter((o) => o.id !== id), g.islandSize);
+      if (problem) throw new ConflictException({ message: PROBLEMS[problem], reason: problem });
+      await tx.update(schema.islandObjects).set({ x, y }).where(eq(schema.islandObjects.id, id));
+      return { ...me, x, y };
+    });
+  }
+
+  /** Removing refunds a decoration in full. Landmarks are trophies and stay. */
+  async remove(userId: string, id: string) {
+    const [row] = await this.db
+      .select()
+      .from(schema.islandObjects)
+      .where(and(eq(schema.islandObjects.id, id), eq(schema.islandObjects.userId, userId)));
+    if (!row) throw new NotFoundException();
+    if (row.kind === 'landmark') throw new BadRequestException('Landmarks are trophies and stay on your island. You can move them.');
+    await this.db.delete(schema.islandObjects).where(eq(schema.islandObjects.id, id));
+    return { removed: id, refund: row.kind === 'decoration' ? costOf(row.ref) : {} };
+  }
+
+  /** Give one wildcard credit (from a finish with no theme) to a theme. */
+  async assignWildcard(userId: string, theme: string) {
+    if (!themes.some((t) => t.id === theme)) throw new BadRequestException('Unknown theme');
+    const g = await this.growth.view(userId);
+    if (g.wildcardCredits - g.wildcardAssigned <= 0) throw new ConflictException({ message: 'No wildcard credits left', reason: 'no_wildcards' });
+    await this.db
+      .insert(schema.wildcardAssignments)
+      .values({ userId, theme, credits: 1 })
+      .onConflictDoUpdate({ target: [schema.wildcardAssignments.userId, schema.wildcardAssignments.theme], set: { credits: sql`${schema.wildcardAssignments.credits} + 1` } });
+    return { theme };
+  }
+
+  /** Public, read-only: by creature, for visits. */
+  async publicView(userId: string) {
+    const g = await this.growth.view(userId);
+    const objects = await this.objects(userId);
+    const level = new Map(g.landmarks.map((l) => [l.theme, l]));
+    return { size: g.islandSize, window: windowFor(g.islandSize), objects: objects.map((o) => this.present(o, level)), landmarks: g.landmarks.filter((l) => l.level > 0), groundKey: this.groundKey(g.islandSize, objects), snapshotKey: this.snapshotKey(g.islandSize, this.drawn(objects, new Set(g.landmarks.filter((l) => l.level > 0).map((l) => l.theme)))) };
+  }
+
+  async groundPng(userId: string) {
+    const g = await this.growth.view(userId);
+    const objects = await this.objects(userId);
+    const landmarks = objects.filter((o) => o.kind === 'landmark');
+    return this.cache.get(`g:${this.groundKey(g.islandSize, objects)}`, () => renderGround(g.islandSize, landmarks));
+  }
+
+  async snapshotPng(userId: string) {
+    const g = await this.growth.view(userId);
+    const objects = this.drawn(await this.objects(userId), new Set(g.landmarks.filter((l) => l.level > 0).map((l) => l.theme)));
+    return this.cache.get(`s:${this.snapshotKey(g.islandSize, objects)}`, () => renderIsland(g.islandSize, objects));
+  }
+}

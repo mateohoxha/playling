@@ -43,13 +43,6 @@ export class SteamController {
     return Response.redirect(withQuery(outcome.returnTo, q), 302);
   }
 
-  @Post('sync')
-  @HttpCode(200)
-  async sync(@CurrentUser() user: User) {
-    await this.steam.sync(user.id);
-    return this.library.summary(user.id);
-  }
-
   @Get('library')
   games(@CurrentUser() user: User) {
     return this.library.games(user.id);

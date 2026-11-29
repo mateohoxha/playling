@@ -38,7 +38,7 @@ export function CreatureCard({ creature }: { creature: Creature }) {
         ))}
       </View>
       <PixelText style={styles.pending}>
-        The sprite shows body and colour for now. Pattern, eyes, ears, tail and mutation appear as their hatchling art is drawn.
+        The sprite shows body, colour and worn items for now. Pattern, eyes, ears, tail and mutation appear as their art is drawn.
       </PixelText>
     </Panel>
   );

@@ -6,6 +6,7 @@ import { Redis } from 'ioredis';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { isUniqueViolation, schema, type Database } from '../db/database.js';
 import { REDIS } from '../redis/redis.module.js';
+import { referenceMinutes } from '../rules/growth.js';
 import { isStarted, needsAchievementCheck } from '../rules/library.js';
 import { CatalogService } from './catalog.service.js';
 import { DEMO_LIBRARY } from './demo-library.js';
@@ -14,6 +15,16 @@ import { SteamOpenId } from './steam-openid.js';
 
 const LINK_TTL_S = 600;
 const MAX_ACHIEVEMENT_CHECKS = 25;
+/** Finish checks per sync: games long enough to be finished whose achievements we haven't read at this playtime. */
+const MAX_FINISH_CHECKS = 40;
+
+export interface SyncResult {
+  visibility: 'public' | 'private';
+  games: number;
+  /** Minutes played per game since the last sync (all of it on the first sync). */
+  deltas: Array<{ appid: string; minutes: number }>;
+  firstSync: boolean;
+}
 
 interface LinkState {
   userId: string;
@@ -86,7 +97,7 @@ export class SteamService {
   }
 
   /** Pulls the library from Steam (or the demo list without a key), classifies it and stores it. */
-  async sync(userId: string) {
+  async sync(userId: string): Promise<SyncResult> {
     const account = await this.account(userId);
     if (!account) throw new ConflictException('Link Steam first');
     const lock = `steam:sync:${userId}`;
@@ -100,11 +111,14 @@ export class SteamService {
           .update(schema.steamAccounts)
           .set({ visibility: 'private', demoLibrary: false, lastSyncedAt: new Date() })
           .where(eq(schema.steamAccounts.userId, userId));
-        return { visibility: 'private' as const, games: 0 };
+        return { visibility: 'private', games: 0, deltas: [], firstSync: !account.lastSyncedAt };
       }
 
       const played = owned.filter((g) => g.playtimeMinutes > 0);
       const catalog = await this.catalog.ensure(played);
+      const previous = new Map(
+        (await this.db.select().from(schema.libraryEntries).where(eq(schema.libraryEntries.userId, userId))).map((e) => [e.appid, e]),
+      );
 
       // Achievements only matter for games between 30 minutes and 2 hours.
       const achievements = new Map<string, { unlocked: number; total: number } | null>();
@@ -112,13 +126,31 @@ export class SteamService {
         for (const d of DEMO_LIBRARY) if (d.achievementsUnlocked !== null) achievements.set(d.appid, { unlocked: d.achievementsUnlocked, total: d.achievementsTotal ?? 0 });
       } else {
         const toCheck = played.filter((g) => needsAchievementCheck(g.playtimeMinutes)).slice(0, MAX_ACHIEVEMENT_CHECKS);
-        for (const g of toCheck) achievements.set(g.appid, await this.api.getAchievementCounts(account.steamId, g.appid).catch(() => null));
+        // Finish detection (achievement threshold): long enough to be finished, not endless, and
+        // playtime changed since we last read its achievements.
+        const finishChecks = played
+          .filter((g) => {
+            const c = catalog.get(g.appid);
+            if (!c || c.endless || toCheck.includes(g)) return false;
+            if (g.playtimeMinutes < 0.6 * referenceMinutes({ genres: c.genres })) return false;
+            const prev = previous.get(g.appid);
+            return !prev || prev.achievementsTotal === null || prev.playtimeMinutes !== g.playtimeMinutes;
+          })
+          .sort((a, b) => (b.lastPlayedAt?.getTime() ?? 0) - (a.lastPlayedAt?.getTime() ?? 0))
+          .slice(0, MAX_FINISH_CHECKS);
+        for (const g of [...toCheck, ...finishChecks]) {
+          achievements.set(g.appid, await this.api.getAchievementCounts(account.steamId, g.appid).catch(() => null));
+        }
       }
 
       const rows = played
         .filter((g) => catalog.has(g.appid))
         .map((g) => {
-          const a = achievements.get(g.appid) ?? null;
+          const prev = previous.get(g.appid);
+          // Keep what we read before when this sync didn't look.
+          const a = achievements.has(g.appid)
+            ? achievements.get(g.appid)!
+            : prev?.achievementsTotal != null ? { unlocked: prev.achievementsUnlocked ?? 0, total: prev.achievementsTotal } : null;
           return {
             userId,
             appid: g.appid,
@@ -163,7 +195,10 @@ export class SteamService {
           .where(eq(schema.steamAccounts.userId, userId));
       });
       this.log.log(`Synced ${rows.length} played games for ${userId}${demo ? ' (demo library)' : ''}`);
-      return { visibility: 'public' as const, games: rows.length };
+      const deltas = rows
+        .map((r) => ({ appid: r.appid, minutes: r.playtimeMinutes - (previous.get(r.appid)?.playtimeMinutes ?? 0) }))
+        .filter((d) => d.minutes > 0);
+      return { visibility: 'public', games: rows.length, deltas, firstSync: !account.lastSyncedAt };
     } finally {
       await this.redis.del(lock);
     }

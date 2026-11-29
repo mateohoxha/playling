@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "notes": [
+    "Island decorations bought with genre materials. Costs follow growth-rules.json > island.decoration_costs: small 5, medium 15 of one material; large 40 split evenly across two materials.",
+    "Small and medium decorations take 1 tile, large ones 2 x 2. Landmarks take 2 x 2 and never cost anything.",
+    "Moving and removing is free, and removing refunds the full cost.",
+    "Theme props are free: two appear in a theme's corner as soon as a game in that theme is started.",
+    "Art: art/source/objects/<id>.png (PixelLab, 32 px for 1-tile objects and 64 px for 2 x 2)."
+  ],
+  "decorations": [
+    { "id": "flower_bed",      "name": "Flower Bed",       "size": "small",  "materials": ["petals"] },
+    { "id": "lamp_post",       "name": "Lamp Post",        "size": "small",  "materials": ["iron"] },
+    { "id": "signpost",        "name": "Signpost",         "size": "small",  "materials": ["wood"] },
+    { "id": "crystal_cluster", "name": "Crystal Cluster",  "size": "small",  "materials": ["crystal"] },
+    { "id": "stone_lantern",   "name": "Stone Lantern",    "size": "small",  "materials": ["stone"] },
+    { "id": "barrel",          "name": "Barrel",           "size": "small",  "materials": ["wood"] },
+    { "id": "rope_post",       "name": "Rope Post",        "size": "small",  "materials": ["rope"] },
+    { "id": "bouncy_ball",     "name": "Bouncy Ball",      "size": "small",  "materials": ["rubber"] },
+    { "id": "firefly_jar",     "name": "Firefly Jar",      "size": "small",  "materials": ["glass"] },
+    { "id": "brass_bell",      "name": "Brass Bell",       "size": "small",  "materials": ["brass"] },
+    { "id": "glow_mushroom",   "name": "Glow Mushroom",    "size": "small",  "materials": ["shadow_ink"] },
+    { "id": "potted_plant",    "name": "Potted Plant",     "size": "small",  "materials": ["petals"] },
+    { "id": "bench",           "name": "Bench",            "size": "medium", "materials": ["wood"] },
+    { "id": "picket_fence",    "name": "Picket Fence",     "size": "medium", "materials": ["wood"] },
+    { "id": "stone_well",      "name": "Stone Well",       "size": "medium", "materials": ["stone"] },
+    { "id": "campfire",        "name": "Campfire",         "size": "medium", "materials": ["wood"] },
+    { "id": "hay_bale",        "name": "Hay Bale",         "size": "medium", "materials": ["rope"] },
+    { "id": "mailbox",         "name": "Mailbox",          "size": "medium", "materials": ["iron"] },
+    { "id": "telescope",       "name": "Telescope",        "size": "medium", "materials": ["brass"] },
+    { "id": "birdbath",        "name": "Birdbath",         "size": "medium", "materials": ["glass"] },
+    { "id": "tombstone",       "name": "Spooky Tombstone", "size": "medium", "materials": ["shadow_ink"] },
+    { "id": "crystal_lamp",    "name": "Crystal Lamp",     "size": "medium", "materials": ["crystal"] },
+    { "id": "trampoline",      "name": "Trampoline",       "size": "medium", "materials": ["rubber"] },
+    { "id": "round_tree",      "name": "Round Tree",       "size": "medium", "materials": ["petals"] },
+    { "id": "gazebo",          "name": "Gazebo",           "size": "large",  "materials": ["wood", "petals"] },
+    { "id": "fountain",        "name": "Fountain",         "size": "large",  "materials": ["stone", "glass"] },
+    { "id": "statue",          "name": "Statue",           "size": "large",  "materials": ["stone", "brass"] },
+    { "id": "windmill",        "name": "Windmill",         "size": "large",  "materials": ["wood", "rope"] },
+    { "id": "obelisk",         "name": "Crystal Obelisk",  "size": "large",  "materials": ["crystal", "shadow_ink"] },
+    { "id": "hot_air_balloon", "name": "Hot Air Balloon",  "size": "large",  "materials": ["rope", "rubber"] },
+    { "id": "oak_tree",        "name": "Big Oak",          "size": "large",  "materials": ["wood", "iron"] }
+  ],
+  "theme_props": {
+    "western":  [ { "id": "cactus",        "name": "Cactus" },         { "id": "wagon_wheel",  "name": "Wagon Wheel" } ],
+    "fantasy":  [ { "id": "banner_pole",   "name": "Banner Pole" },    { "id": "stone_pillar", "name": "Mossy Pillar" } ],
+    "scifi":    [ { "id": "terminal",      "name": "Terminal" },       { "id": "dish",         "name": "Satellite Dish" } ],
+    "military": [ { "id": "sandbags",      "name": "Sandbags" },       { "id": "supply_crate", "name": "Supply Crate" } ],
+    "horror":   [ { "id": "dead_tree",     "name": "Dead Tree" },      { "id": "jack_o_lantern","name": "Jack-o'-lantern" } ],
+    "japan":    [ { "id": "toro",          "name": "Toro Lantern" },   { "id": "bonsai",       "name": "Bonsai" } ],
+    "cozy":     [ { "id": "beehive",       "name": "Beehive" },        { "id": "veg_patch",    "name": "Vegetable Patch" } ],
+    "postapoc": [ { "id": "rusty_barrel",  "name": "Rusty Barrel" },   { "id": "tyres",        "name": "Tyre Pile" } ],
+    "sports":   [ { "id": "goal_net",      "name": "Goal Net" },       { "id": "cone",         "name": "Training Cone" } ],
+    "space":    [ { "id": "moon_rock",     "name": "Moon Rock" },      { "id": "toy_rocket",   "name": "Toy Rocket" } ]
+  },
+  "theme_ground": {
+    "western": "desert",
+    "default": "dirt"
+  }
+}

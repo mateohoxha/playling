@@ -9,6 +9,6 @@ import { SteamService } from './steam.service.js';
 @Module({
   controllers: [SteamController],
   providers: [SteamApi, SteamOpenId, CatalogService, SteamService, LibraryService],
-  exports: [SteamService, LibraryService],
+  exports: [SteamService, LibraryService, SteamApi],
 })
 export class SteamModule {}
