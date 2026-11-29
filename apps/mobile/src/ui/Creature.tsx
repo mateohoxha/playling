@@ -1,4 +1,5 @@
 // The creature at any stage, in its palette, with its mood and worn items.
+import { GildedGlow } from './fx';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 import * as Adult from '../../assets/sprites/adult';
@@ -116,7 +117,12 @@ export function Creature({ look, mood = 'content', zoom = 1, onPress, happy = fa
     const px = scale * zoom;
     const left = ax * px - size / 2;
     const top = slot === 'hat' ? ay * px - size * 0.62 : ay * px - size / 2;
-    return <Image key={slot} source={art.src} style={[{ position: 'absolute', left, top, width: size, height: size }, pixelated]} />;
+    const img = <Image source={art.src} style={[{ width: size, height: size }, pixelated]} />;
+    return (
+      <View key={slot} style={{ position: 'absolute', left, top, width: size, height: size }}>
+        {id?.endsWith('_gilded') ? <GildedGlow size={size}>{img}</GildedGlow> : img}
+      </View>
+    );
   };
 
   const mark = MOOD_MARK[happy ? 'excited' : mood];

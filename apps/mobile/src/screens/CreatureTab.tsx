@@ -1,4 +1,5 @@
 // The creature: mood, growth, items, evolution, and the games that feed it.
+import { GildedGlow } from '../ui/fx';
 import { useEffect, useState } from 'react';
 import { Animated, Image, Modal, Pressable, StyleSheet, View } from 'react-native';
 import * as ItemArt from '../../assets/sprites/items';
@@ -167,7 +168,7 @@ function ItemsPanel({ growth, onChanged, call }: { growth: Growth; onChanged(): 
             const art = ItemArt.art[i.gilded ? `${i.id}_gilded` : i.id] ?? ItemArt.art[i.id];
             return (
               <Pressable key={i.id} onPress={() => setPicked(i)} style={[styles.itemCell, i.gilded && styles.itemGilded, wearing && styles.itemWorn]} accessibilityLabel={i.gilded ? `Gilded ${i.name}` : i.name}>
-                {art ? <Image source={art.src} style={{ width: 48, height: 48 }} /> : null}
+                {art ? (i.gilded ? <GildedGlow size={48}><Image source={art.src} style={{ width: 48, height: 48 }} /></GildedGlow> : <Image source={art.src} style={{ width: 48, height: 48 }} />) : null}
               </Pressable>
             );
           })}

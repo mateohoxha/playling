@@ -5,6 +5,7 @@ import { PixelText } from './components';
 import * as World from '../../assets/sprites/world';
 import { API_URL, type IslandObject } from '../lib/api';
 import { colors } from './theme';
+import { IslandFX, PHASES, PHASE_LABEL, usePhase, type Phase } from './fx';
 
 const MARGIN = 2; // tiles of beach and sea around the island (apps/api/src/island/ground.ts)
 const TILE_PX = 32; // art pixels per tile
@@ -23,6 +24,9 @@ export function IslandView({ size, window: w, objects, groundUrl, editing = fals
 }) {
   const { width: screen } = useWindowDimensions();
   const [zoom, setZoom] = useState(1);
+  const [timeOverride, setTimeOverride] = useState<Phase | null>(null);
+  const phase = usePhase(timeOverride);
+  const cycleTime = () => setTimeOverride((t) => (t === null ? PHASES[0] : PHASES.indexOf(t) === PHASES.length - 1 ? null : PHASES[PHASES.indexOf(t) + 1]));
   const total = size + MARGIN * 2;
   const frame = Math.min(maxWidth ?? 520, screen - 24);
   const T = Math.floor((frame / total) * zoom); // dp per tile
@@ -44,6 +48,7 @@ export function IslandView({ size, window: w, objects, groundUrl, editing = fals
   const content = (
     <View style={{ width: px, height: px }}>
       <Image source={{ uri: `${API_URL}${groundUrl}` }} style={[{ width: px, height: px, position: 'absolute' }, pixelated]} />
+      <IslandFX layer="under" total={total} margin={MARGIN} size={size} T={T} k={k} objects={objects} origin={w} phase={phase} seed={7} />
       <Pressable onPress={tap} disabled={!editing} style={{ position: 'absolute', left: MARGIN * T, top: MARGIN * T, width: size * T, height: size * T }}>
         {editing ? <Grid size={size} T={T} /> : null}
       </Pressable>
@@ -69,6 +74,7 @@ export function IslandView({ size, window: w, objects, groundUrl, editing = fals
           </Pressable>
         );
       })}
+      <IslandFX layer="over" total={total} margin={MARGIN} size={size} T={T} k={k} objects={objects} origin={w} phase={phase} seed={7} />
     </View>
   );
 
@@ -79,6 +85,9 @@ export function IslandView({ size, window: w, objects, groundUrl, editing = fals
         {content}
       </ScrollView>
       <View style={styles.zoom}>
+        <Pressable onPress={cycleTime} style={[styles.zoomBtn, timeOverride && styles.zoomOn]} accessibilityLabel={`Time of day: ${PHASE_LABEL[timeOverride ?? 'auto']}`}>
+          <PixelText bold style={{ fontSize: 13, color: timeOverride ? colors.woodDark : colors.cream }}>{PHASE_LABEL[timeOverride ?? 'auto']}</PixelText>
+        </Pressable>
         {[1, 2, 3].map((z) => (
           <Pressable key={z} onPress={() => setZoom(z)} style={[styles.zoomBtn, zoom === z && styles.zoomOn]} accessibilityLabel={`Zoom ${z}x`}>
             <PixelText bold style={{ fontSize: 13, color: zoom === z ? colors.woodDark : colors.cream }}>{z}x</PixelText>
