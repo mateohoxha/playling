@@ -1,0 +1,17 @@
+{
+  "note": "Illustrative tag lists typed from memory to test the classifier, in rough vote order. Not live Steam data; refresh from IStoreBrowseService/GetItems during the prototype.",
+  "games": [
+    { "appid": "1174180", "name": "Red Dead Redemption 2", "store_genres": ["Action", "Adventure"], "tags": ["Open World", "Story Rich", "Western", "Adventure", "Multiplayer", "Realistic", "Action", "Atmospheric", "Shooter", "Third-Person Shooter"] },
+    { "appid": "730", "name": "Counter-Strike 2", "store_genres": ["Action", "Free to Play"], "tags": ["FPS", "Shooter", "Multiplayer", "Competitive", "Action", "Team-Based", "eSports", "Tactical", "First-Person", "PvP", "Military"] },
+    { "appid": "999001", "name": "Unknown western puzzle (no override)", "store_genres": ["Casual", "Indie"], "tags": ["Indie", "Puzzle", "Western", "Pixel Graphics", "Casual", "Logic", "Cute"] },
+    { "appid": "999002", "name": "Generic cozy farm game", "store_genres": ["Simulation", "RPG", "Indie"], "tags": ["Farming Sim", "Life Sim", "Pixel Graphics", "Cozy", "Relaxing", "Indie", "RPG", "Multiplayer", "Cute", "Crafting"] },
+    { "appid": "999003", "name": "Generic survival horror", "store_genres": ["Action", "Adventure"], "tags": ["Survival Horror", "Horror", "Zombies", "Third Person", "Action", "Atmospheric", "Psychological Horror", "Singleplayer"] },
+    { "appid": "999004", "name": "Generic space trading sim", "store_genres": ["Simulation", "Strategy"], "tags": ["Space Sim", "Space", "Open World", "Sci-fi", "Simulation", "Trading", "Sandbox", "Economy"] },
+    { "appid": "999005", "name": "Generic samurai action", "store_genres": ["Action"], "tags": ["Action", "Samurai", "Souls-like", "Ninja", "Difficult", "Third Person", "Action RPG", "Singleplayer"] },
+    { "appid": "999006", "name": "Generic roguelike deckbuilder", "store_genres": ["Strategy", "Indie"], "tags": ["Roguelike Deckbuilder", "Card Battler", "Deckbuilding", "Strategy", "Roguelike", "Indie", "Turn-Based"] },
+    { "appid": "999007", "name": "Generic battle royale", "store_genres": ["Action", "Massively Multiplayer", "Free to Play"], "tags": ["Battle Royale", "Free to Play", "Multiplayer", "Shooter", "PvP", "Action", "Third-Person Shooter", "Competitive"] },
+    { "appid": "999008", "name": "Generic arcade racer", "store_genres": ["Racing", "Sports"], "tags": ["Racing", "Driving", "Arcade", "Multiplayer", "Automobile Sim", "Open World"] },
+    { "appid": "999009", "name": "Generic wasteland RPG", "store_genres": ["RPG"], "tags": ["Post-apocalyptic", "RPG", "Open World", "Exploration", "Sci-fi", "Story Rich", "First-Person", "Shooter"] },
+    { "appid": "999010", "name": "Generic WW2 strategy", "store_genres": ["Strategy"], "tags": ["Strategy", "World War II", "RTS", "War", "Military", "Tactical", "Historical"] }
+  ]
+}

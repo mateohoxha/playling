@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "notes": [
+    "Playling's 10 island themes. Themes say what a game looks like and shape the island: ground tiles, props and one landmark each.",
+    "Landmarks are generic to the theme and never copy a real game's places, names or characters.",
+    "Levels: L1 at 1 theme credit, L2 at 3, L3 at 6 (see growth-rules.json > landmarks)."
+  ],
+  "themes": [
+    { "id": "western",  "name": "Western",          "landmark": "Frontier Saloon",  "levels": ["Saloon with swinging doors", "Adds a water tower and hitching posts", "Adds a lit sign, porch band and tumbleweed props"], "ground": "Dusty sand, wooden boardwalk", "signature_item": "cowboy_hat" },
+    { "id": "fantasy",  "name": "Fantasy",          "landmark": "Little Castle",    "levels": ["Stone keep with one tower", "Adds banners and a second tower", "Adds a glowing crystal spire and moat"], "ground": "Cobblestone, wildflower grass", "signature_item": "tiny_sword" },
+    { "id": "scifi",    "name": "Sci-fi",           "landmark": "Neon Lab",         "levels": ["Metal lab with one screen", "Adds a robot arm and neon strips", "Adds a hologram dome"], "ground": "Metal plates, glowing seams", "signature_item": "robot_antenna" },
+    { "id": "military", "name": "Military",         "landmark": "Training Grounds", "levels": ["Tent and sandbag wall", "Adds a watchtower and obstacle course", "Adds a flag mast and supply depot"], "ground": "Packed dirt, crates", "signature_item": "camo_cap" },
+    { "id": "horror",   "name": "Horror",           "landmark": "Spooky Manor",     "levels": ["Crooked little house", "Adds a gated graveyard garden", "Adds a bell tower and floating lanterns"], "ground": "Dark grass, fog patches", "signature_item": "pumpkin_pail" },
+    { "id": "japan",    "name": "Japan",            "landmark": "Hillside Shrine",  "levels": ["Small gate and stone lanterns", "Adds a shrine hall and koi pond", "Adds a blossom tree and a pagoda"], "ground": "Raked gravel, moss stones", "signature_item": "fox_mask" },
+    { "id": "cozy",     "name": "Cozy",             "landmark": "Garden Cottage",   "levels": ["Cottage with a vegetable patch", "Adds a greenhouse and beehives", "Adds a windmill and a tea table"], "ground": "Soft grass, flower beds", "signature_item": "teacup" },
+    { "id": "postapoc", "name": "Post-apocalyptic", "landmark": "Scrap Bunker",     "levels": ["Bunker hatch and scrap fence", "Adds a lookout made of junk", "Adds a wind turbine and greenhouse dome"], "ground": "Cracked asphalt, weeds", "signature_item": "scrap_backpack" },
+    { "id": "sports",   "name": "Sports",           "landmark": "Mini Stadium",     "levels": ["Small pitch with goals", "Adds stands and a scoreboard", "Adds a race track loop and floodlights"], "ground": "Striped turf, track lanes", "signature_item": "foam_finger" },
+    { "id": "space",    "name": "Space",            "landmark": "Launch Pad",       "levels": ["Small rocket on a pad", "Adds a control tower", "Adds an observatory dome and a satellite dish"], "ground": "Grey regolith, landing lights", "signature_item": "bubble_helmet" }
+  ]
+}

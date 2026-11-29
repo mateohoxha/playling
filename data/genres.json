@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "notes": [
+    "Playling's own 10 genres. Genres say how a game plays and feed creature traits and island materials.",
+    "Ids are stable keys used in the database and event log. Names are display text and can change.",
+    "The plan called the last genre 'Indie and cozy'. It is renamed 'Cozy and casual' because Steam's Indie tag describes who made a game, not how it plays (see docs/steam-mapping.md)."
+  ],
+  "genres": [
+    { "id": "action",     "name": "Action",                  "trait": "agility",   "trait_name": "Agility",   "material": "iron",       "material_name": "Iron",       "visual": "Sleeker limbs, motion lines" },
+    { "id": "adventure",  "name": "Adventure",               "trait": "curiosity", "trait_name": "Curiosity", "material": "rope",       "material_name": "Rope",       "visual": "Satchel, map accessories" },
+    { "id": "rpg",        "name": "RPG",                     "trait": "wisdom",    "trait_name": "Wisdom",    "material": "crystal",    "material_name": "Crystal",    "visual": "Runes, glowing marks" },
+    { "id": "strategy",   "name": "Strategy",                "trait": "focus",     "trait_name": "Focus",     "material": "stone",      "material_name": "Stone",      "visual": "Monocle, calm posture" },
+    { "id": "shooter",    "name": "Shooter",                 "trait": "precision", "trait_name": "Precision", "material": "brass",      "material_name": "Brass",      "visual": "Visor, sharp ears" },
+    { "id": "sports",     "name": "Sports and racing",       "trait": "stamina",   "trait_name": "Stamina",   "material": "rubber",     "material_name": "Rubber",     "visual": "Sweatband, stripes" },
+    { "id": "puzzle",     "name": "Puzzle",                  "trait": "insight",   "trait_name": "Insight",   "material": "glass",      "material_name": "Glass",      "visual": "Bright eyes, small halo" },
+    { "id": "simulation", "name": "Simulation and building", "trait": "craft",     "trait_name": "Craft",     "material": "wood",       "material_name": "Wood",       "visual": "Tool belt" },
+    { "id": "horror",     "name": "Horror",                  "trait": "courage",   "trait_name": "Courage",   "material": "shadow_ink", "material_name": "Shadow ink", "visual": "Scar, dark accents" },
+    { "id": "cozy",       "name": "Cozy and casual",         "trait": "charm",     "trait_name": "Charm",     "material": "petals",     "material_name": "Petals",     "visual": "Flowers, soft colours" }
+  ]
+}
