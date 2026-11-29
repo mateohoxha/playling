@@ -1,0 +1,616 @@
+{
+  "name": "Playling sprite export v1",
+  "date": "2026-11-29 (rev 2)",
+  "notes": [
+    "All creature sheets are locked to the 25-colour creature palette (21 master colours plus mouth reds and horn creams). The saloon is locked to the 48-colour world palette.",
+    "Sheets are grids: every cell in a sheet has the same size, and a row that is smaller than the widest one is padded with transparency. Pivot: bottom centre of each cell; use the ground anchor to place it.",
+    "Anchors are [x, y] in pixels from the top left of a cell, facing south. Other directions and frames follow the body until they are set by hand.",
+    "File URLs are PixelLab downloads. Download them and keep copies in the repo; PixelLab links may change."
+  ],
+  "creature_palette": [
+    "#1F1724",
+    "#3A2B3D",
+    "#7FD2BD",
+    "#83D8B7",
+    "#83ECC7",
+    "#A7EECA",
+    "#82F3C2",
+    "#C2F5E3",
+    "#5C98A7",
+    "#68AFAC",
+    "#69ADBE",
+    "#71C3B9",
+    "#85BDCB",
+    "#97D6D2",
+    "#3C667B",
+    "#27457D",
+    "#5784A3",
+    "#6195C1",
+    "#9FBFE7",
+    "#CDA99E",
+    "#F4FCFC",
+    "#8C2F39",
+    "#C8504A",
+    "#F1D6A3",
+    "#D9AC72"
+  ],
+  "direction_order": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "sheets": [
+    {
+      "id": "upright_adult",
+      "body": "upright",
+      "stage": "adult",
+      "cell": [
+        64,
+        64
+      ],
+      "file": "https://api.pixellab.ai/mcp/images/1002ca04-d0c2-4dd0-be47-1c91888f7e39/download",
+      "preview_2x": "https://api.pixellab.ai/mcp/pixel-tools/9b667db2-e5d4-43b4-9de7-40c4425fd617/image.png",
+      "rows": [
+        {
+          "row": 0,
+          "name": "rotations",
+          "frames": 8
+        },
+        {
+          "row": 1,
+          "name": "idle",
+          "direction": "south",
+          "frames": 4
+        },
+        {
+          "row": 2,
+          "name": "walk",
+          "direction": "south",
+          "frames": 6
+        },
+        {
+          "row": 3,
+          "name": "walk",
+          "direction": "east",
+          "frames": 6
+        },
+        {
+          "row": 4,
+          "name": "walk",
+          "direction": "north",
+          "frames": 6
+        },
+        {
+          "row": 5,
+          "name": "walk",
+          "direction": "west",
+          "frames": 6
+        }
+      ],
+      "pixellab_character": "ef19dc86-316b-4bb7-8fd8-4ed29a34808b"
+    },
+    {
+      "id": "fourlegged_adult",
+      "body": "four-legged",
+      "stage": "adult",
+      "cell": [
+        64,
+        64
+      ],
+      "file": "https://api.pixellab.ai/mcp/images/79df6436-8651-4435-a515-3badb49dcb87/download",
+      "preview_2x": "https://api.pixellab.ai/mcp/pixel-tools/5e90babc-8d38-44ce-b8dd-8f07f7e851a1/image.png",
+      "rows": [
+        {
+          "row": 0,
+          "name": "rotations",
+          "frames": 8
+        },
+        {
+          "row": 1,
+          "name": "idle",
+          "direction": "south",
+          "frames": 8
+        },
+        {
+          "row": 2,
+          "name": "walk",
+          "direction": "south",
+          "frames": 6
+        },
+        {
+          "row": 3,
+          "name": "walk",
+          "direction": "east",
+          "frames": 6
+        },
+        {
+          "row": 4,
+          "name": "walk",
+          "direction": "north",
+          "frames": 6
+        },
+        {
+          "row": 5,
+          "name": "walk",
+          "direction": "west",
+          "frames": 6
+        }
+      ],
+      "pixellab_character": "49478d39-3b45-4b64-947a-95d8ac0553e2"
+    },
+    {
+      "id": "adult_emotes",
+      "stage": "adult",
+      "cell": [
+        80,
+        80
+      ],
+      "note": "Emotes are drawn on an 80 x 80 canvas with room to move. The 64 x 64 body sits bottom-centred, so add 8 to x and 16 to y to use the adult anchors.",
+      "file": "https://api.pixellab.ai/mcp/images/1d6bfba9-e647-4c5b-af79-4644ce05cfcc/download",
+      "rows": [
+        {
+          "row": 0,
+          "name": "happy",
+          "body": "upright",
+          "direction": "south",
+          "frames": 9
+        },
+        {
+          "row": 1,
+          "name": "sleepy",
+          "body": "upright",
+          "direction": "south",
+          "frames": 9
+        },
+        {
+          "row": 2,
+          "name": "happy",
+          "body": "four-legged",
+          "direction": "south",
+          "frames": 9
+        },
+        {
+          "row": 3,
+          "name": "sleepy",
+          "body": "four-legged",
+          "direction": "south",
+          "frames": 9
+        }
+      ]
+    },
+    {
+      "id": "juvenile",
+      "stage": "juvenile",
+      "cell": [
+        48,
+        48
+      ],
+      "file": "https://api.pixellab.ai/mcp/images/455ec0c1-433f-40d4-b507-484d027f88ad/download",
+      "preview_2x": "https://api.pixellab.ai/mcp/pixel-tools/987ce61c-08c7-4795-95b8-2a45ac2278c8/image.png",
+      "rows": [
+        {
+          "row": 0,
+          "name": "rotations",
+          "body": "upright",
+          "frames": 8
+        },
+        {
+          "row": 1,
+          "name": "idle",
+          "body": "upright",
+          "direction": "south",
+          "frames": 4
+        },
+        {
+          "row": 2,
+          "name": "rotations",
+          "body": "four-legged",
+          "frames": 8
+        },
+        {
+          "row": 3,
+          "name": "idle",
+          "body": "four-legged",
+          "direction": "south",
+          "frames": 8
+        }
+      ],
+      "pixellab_characters": {
+        "upright": "e1777a4a-9dc6-4eb5-be45-fa04a9c4346a",
+        "four-legged": "48694134-799f-483c-8a99-3720771ec148"
+      }
+    },
+    {
+      "id": "hatchling",
+      "stage": "hatchling",
+      "cell": [
+        32,
+        32
+      ],
+      "file": "https://api.pixellab.ai/mcp/images/efe2a6cc-a68f-4df2-89c6-31c3b5fc0bd9/download",
+      "preview_2x": "https://api.pixellab.ai/mcp/pixel-tools/8eb3e747-5652-453b-b543-7976227498d1/image.png",
+      "rows": [
+        {
+          "row": 0,
+          "name": "rotations",
+          "note": "columns 0-7 upright, columns 8-15 four-legged",
+          "frames": 16
+        },
+        {
+          "row": 1,
+          "name": "idle",
+          "body": "upright",
+          "direction": "south",
+          "frames": 4
+        },
+        {
+          "row": 2,
+          "name": "idle",
+          "body": "four-legged",
+          "direction": "south",
+          "frames": 8
+        }
+      ],
+      "pixellab_characters": {
+        "upright": "d3335f26-b334-49a5-ac3c-f5bc36ef6025",
+        "four-legged": "c73a375d-e873-43b1-a069-a7954aabffce"
+      }
+    }
+  ],
+  "anchors_south": {
+    "hatchling": {
+      "upright": {
+        "ground": [
+          16,
+          29
+        ],
+        "eyes": [
+          16,
+          15
+        ],
+        "ear_left": [
+          11,
+          6
+        ],
+        "ear_right": [
+          20,
+          6
+        ],
+        "tail": [
+          16,
+          24
+        ],
+        "hat": [
+          16,
+          5
+        ],
+        "held": [
+          23,
+          23
+        ],
+        "back": [
+          16,
+          23
+        ]
+      },
+      "four-legged": {
+        "ground": [
+          16,
+          28
+        ],
+        "eyes": [
+          16,
+          16
+        ],
+        "ear_left": [
+          11,
+          7
+        ],
+        "ear_right": [
+          20,
+          7
+        ],
+        "tail": [
+          16,
+          24
+        ],
+        "hat": [
+          16,
+          6
+        ],
+        "held": [
+          16,
+          20
+        ],
+        "back": [
+          16,
+          22
+        ]
+      }
+    },
+    "juvenile": {
+      "note": "Ground taken from the sprite's outline; the other points are estimates until parts are made for this stage.",
+      "upright": {
+        "ground": [
+          24,
+          45
+        ],
+        "eyes": [
+          23,
+          25
+        ],
+        "ear_left": [
+          16,
+          9
+        ],
+        "ear_right": [
+          30,
+          9
+        ],
+        "tail": [
+          24,
+          36
+        ],
+        "hat": [
+          23,
+          8
+        ],
+        "held": [
+          35,
+          35
+        ],
+        "back": [
+          24,
+          35
+        ]
+      },
+      "four-legged": {
+        "ground": [
+          23,
+          45
+        ],
+        "eyes": [
+          23,
+          24
+        ],
+        "ear_left": [
+          16,
+          9
+        ],
+        "ear_right": [
+          30,
+          9
+        ],
+        "tail": [
+          23,
+          36
+        ],
+        "hat": [
+          23,
+          8
+        ],
+        "held": [
+          23,
+          31
+        ],
+        "back": [
+          23,
+          33
+        ]
+      }
+    },
+    "adult": {
+      "note": "Ground and eyes taken from the sprite; the other points come from where the parts below were placed.",
+      "upright": {
+        "ground": [
+          32,
+          59
+        ],
+        "eyes": [
+          32,
+          30
+        ],
+        "ear_left": [
+          17,
+          7
+        ],
+        "ear_right": [
+          46,
+          7
+        ],
+        "tail": [
+          52,
+          44
+        ],
+        "hat": [
+          32,
+          4
+        ],
+        "held": [
+          47,
+          47
+        ],
+        "back": [
+          32,
+          46
+        ]
+      },
+      "four-legged": {
+        "ground": [
+          31,
+          59
+        ],
+        "eyes": [
+          31,
+          30
+        ],
+        "ear_left": [
+          17,
+          8
+        ],
+        "ear_right": [
+          45,
+          8
+        ],
+        "tail": [
+          31,
+          48
+        ],
+        "hat": [
+          31,
+          4
+        ],
+        "held": [
+          31,
+          40
+        ],
+        "back": [
+          31,
+          44
+        ]
+      }
+    }
+  },
+  "parts_adult_upright_south": {
+    "note": "Each part is a full 64 x 64 layer with transparency outside its box. Draw it over the body at [0,0]. The eye parts replace the face area between the eyes as well.",
+    "file": "https://api.pixellab.ai/mcp/images/e7f98eae-db01-4ead-bcd8-5f1250c43e6b/download",
+    "cell": [
+      64,
+      64
+    ],
+    "on_body_preview_2x": "https://api.pixellab.ai/mcp/pixel-tools/33d664bc-c4f6-43e0-94da-82d3523095c4/image.png",
+    "columns": [
+      {
+        "col": 0,
+        "id": "eyes_happy",
+        "layer": "eyes",
+        "box": [
+          15,
+          23,
+          48,
+          34
+        ],
+        "anchor": "eyes"
+      },
+      {
+        "col": 1,
+        "id": "face_sad",
+        "layer": "eyes",
+        "box": [
+          14,
+          20,
+          49,
+          38
+        ],
+        "anchor": "eyes",
+        "note": "Covers the eyes and the mouth, so the frown and tears are part of it."
+      },
+      {
+        "col": 2,
+        "id": "eyes_sleepy",
+        "layer": "eyes",
+        "box": [
+          15,
+          23,
+          48,
+          34
+        ],
+        "anchor": "eyes"
+      },
+      {
+        "col": 3,
+        "id": "ears_round",
+        "layer": "ears_or_horns",
+        "box": [
+          [
+            10,
+            0,
+            25,
+            13
+          ],
+          [
+            38,
+            0,
+            53,
+            13
+          ]
+        ],
+        "anchor": "ear_left / ear_right"
+      },
+      {
+        "col": 4,
+        "id": "horns_nub",
+        "layer": "ears_or_horns",
+        "box": [
+          [
+            10,
+            0,
+            25,
+            13
+          ],
+          [
+            38,
+            0,
+            53,
+            13
+          ]
+        ],
+        "anchor": "ear_left / ear_right"
+      },
+      {
+        "col": 5,
+        "id": "tail_puff",
+        "layer": "tail",
+        "box": [
+          43,
+          32,
+          62,
+          55
+        ],
+        "anchor": "tail"
+      },
+      {
+        "col": 6,
+        "id": "tail_leaf",
+        "layer": "tail",
+        "box": [
+          43,
+          32,
+          62,
+          55
+        ],
+        "anchor": "tail"
+      }
+    ],
+    "default_eyes": "the body's own eyes (neutral mood)"
+  },
+  "world": {
+    "saloon": {
+      "file": "https://api.pixellab.ai/mcp/pixel-tools/2ec3a6fe-1e62-4b4a-aa53-6a34a5f4bef2/image.png",
+      "size": [
+        64,
+        64
+      ],
+      "pivot": "bottom centre"
+    },
+    "tilesets_16px": [
+      "d3b81923-a645-4667-8121-f26dfa6372da",
+      "4032d6b5-a4d8-408a-a2c9-5af9c69543d2",
+      "d0e2dcec-0a5f-4fdf-bc7b-7fa28de969aa",
+      "fec4ccb4-7541-49ae-a307-50adc6f3ca4b",
+      "fd0e223f-ac33-4283-81e3-31d941dd80f6"
+    ],
+    "ui": {
+      "panel": {
+        "id": "1fbe8fd9-2dcd-4b35-a9a6-1161f9f72ee2",
+        "nine_slice": 7
+      },
+      "button_blank": "https://api.pixellab.ai/mcp/pixel-tools/d478b671-3a6f-487f-b66f-d2b2e4f26bdd/image.png"
+    }
+  }
+}

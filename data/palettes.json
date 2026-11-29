@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "notes": [
+    "How each DNA palette recolours the creature. Only the master's skin ramp moves; outline, eyes, blush, mouth and highlights stay as drawn.",
+    "hue is the target hue in degrees, sat multiplies saturation, light is added to lightness (0 to 1). hue_dark bends hue with lightness (shades take hue_dark, lights take hue).",
+    "First pass, set by eye from art/previews/hatchling-palettes.png. Hand-made ramps can replace any entry later."
+  ],
+  "master_palette": "mint",
+  "master_hue": 156,
+  "master_skin_ramp": ["#7FD2BD", "#83D8B7", "#83ECC7", "#A7EECA", "#82F3C2", "#C2F5E3", "#5C98A7", "#68AFAC", "#69ADBE", "#71C3B9", "#85BDCB", "#97D6D2", "#3C667B"],
+  "palettes": [
+    { "id": "mint",      "hue": 156 },
+    { "id": "sky",       "hue": 205, "sat": 1.0 },
+    { "id": "peach",     "hue": 22,  "sat": 0.95, "light": 0.02 },
+    { "id": "lilac",     "hue": 268, "sat": 0.8 },
+    { "id": "butter",    "hue": 50,  "sat": 1.05, "light": 0.03 },
+    { "id": "moss",      "hue": 92,  "sat": 0.65, "light": -0.06 },
+    { "id": "coral",     "hue": 6,   "sat": 1.1 },
+    { "id": "slate",     "hue": 215, "sat": 0.35, "light": -0.04 },
+    { "id": "sand",      "hue": 38,  "sat": 0.5 },
+    { "id": "rose",      "hue": 338, "sat": 0.9 },
+    { "id": "teal",      "hue": 182, "sat": 1.1, "light": -0.03 },
+    { "id": "cocoa",     "hue": 24,  "sat": 0.45, "light": -0.16 },
+    { "id": "ember",     "hue": 12,  "sat": 1.4, "light": -0.08, "hue_dark": 350 },
+    { "id": "storm",     "hue": 222, "sat": 0.5, "light": -0.14 },
+    { "id": "plum",      "hue": 292, "sat": 0.75, "light": -0.13 },
+    { "id": "seafoam",   "hue": 165, "sat": 0.55, "light": 0.08 },
+    { "id": "forest",    "hue": 128, "sat": 0.8, "light": -0.17 },
+    { "id": "tangerine", "hue": 30,  "sat": 1.4, "light": -0.02 },
+    { "id": "steel",     "hue": 205, "sat": 0.18, "light": -0.04 },
+    { "id": "midnight",  "hue": 236, "sat": 0.55, "light": -0.27, "hue_dark": 255 },
+    { "id": "sakura",    "hue": 335, "sat": 0.75, "light": 0.09 },
+    { "id": "aurora",    "hue": 150, "sat": 1.1, "light": -0.05, "hue_dark": 285 },
+    { "id": "obsidian",  "hue": 270, "sat": 0.15, "light": -0.36 },
+    { "id": "opal",      "hue": 200, "sat": 0.6, "light": 0.12, "hue_dark": 320 }
+  ]
+}
