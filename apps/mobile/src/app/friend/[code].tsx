@@ -9,6 +9,7 @@ import { GoldButton, Panel, PixelText, SectionTitle } from '../../ui/components'
 import { Creature, creatureBox } from '../../ui/Creature';
 import { IslandView } from '../../ui/IslandView';
 import { colors, tierColors } from '../../ui/theme';
+import { NineSlice } from '../../ui/NineSlice';
 
 const STAGE_NAME: Record<string, string> = { hatchling: 'Hatchling', juvenile: 'Juvenile', adult: 'Adult' };
 const TIER_RANK: Record<string, number> = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4 };
@@ -36,7 +37,7 @@ export default function FriendScreen() {
   const isMe = me?.creature?.code === them?.code;
 
   return (
-    <ScrollView style={{ backgroundColor: colors.night }} contentContainerStyle={[styles.page, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 32 }]}>
+    <ScrollView style={{ backgroundColor: 'transparent' }} contentContainerStyle={[styles.page, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 32 }]}>
       <Pressable onPress={back} accessibilityRole="button">
         <PixelText style={styles.link}>◂ Back</PixelText>
       </Pressable>
@@ -63,8 +64,10 @@ export default function FriendScreen() {
 
           <View style={styles.tabs}>
             {(['compare', 'island'] as const).map((t) => (
-              <Pressable key={t} onPress={() => setTab(t)} style={[styles.tab, tab === t && styles.tabOn]}>
-                <PixelText bold style={{ color: tab === t ? colors.woodDark : colors.parchment }}>{t === 'compare' ? 'Compare' : 'Visit island'}</PixelText>
+              <Pressable key={t} onPress={() => setTab(t)} style={{ flex: 1 }} accessibilityRole="tab" accessibilityState={{ selected: tab === t }}>
+                <NineSlice name={tab === t ? 'tab_on' : 'tab'} contentStyle={{ alignItems: 'center', paddingVertical: 4 }}>
+                  <PixelText bold style={{ color: tab === t ? colors.woodDark : colors.parchment }}>{t === 'compare' ? 'Compare' : 'Visit island'}</PixelText>
+                </NineSlice>
               </Pressable>
             ))}
           </View>

@@ -1,9 +1,9 @@
 // The player's games with their finish status: "I finished it" for Steam games, a finish toggle and hours for manual ones.
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { GENRES, THEMES, type LibraryGame } from '../lib/api';
 import { useSession } from '../lib/session';
-import { Chip, GoldButton, Panel, PixelText } from './components';
+import { Chip, GoldButton, Panel, PixelText, Field } from './components';
 import { colors, font } from './theme';
 
 const hours = (m: number) => `${Math.round(m / 6) / 10} h`;
@@ -128,13 +128,13 @@ export function ManualGameForm({ onDone }: { onDone(): void }) {
     <Panel>
       <PixelText bold style={{ fontSize: 18, color: colors.parchment }}>Add a game by hand</PixelText>
       <PixelText style={styles.small}>For console games or other stores. Hand-added games count fully for unlocks and give half the points.</PixelText>
-      <TextInput value={name} onChangeText={setName} placeholder="Game name" placeholderTextColor={colors.muted} style={styles.input} />
+      <Field value={name} onChangeText={setName} placeholder="Game name" placeholderTextColor={colors.muted} style={styles.input} />
       <PixelText style={styles.small}>How does it play? (pick 1 or 2)</PixelText>
       <View style={styles.chips}>{GENRES.map((g) => <Chip key={g.id} label={g.name} on={genres.includes(g.id)} onPress={() => toggle(g.id)} />)}</View>
       <PixelText style={styles.small}>What does it look like?</PixelText>
       <View style={styles.chips}>{THEMES.map((t) => <Chip key={t.id} label={t.name} on={theme === t.id} onPress={() => setTheme(t.id)} />)}</View>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-        <TextInput value={h} onChangeText={setH} placeholder="Hours" keyboardType="number-pad" placeholderTextColor={colors.muted} style={[styles.input, { flex: 1 }]} />
+        <Field value={h} onChangeText={setH} placeholder="Hours" keyboardType="number-pad" placeholderTextColor={colors.muted} style={[styles.input, { flex: 1 }]} />
         <Chip label={finished ? '✓ Finished' : 'Finished?'} on={finished} onPress={() => setFinished((f) => !f)} />
       </View>
       {error ? <PixelText style={{ color: colors.cream, backgroundColor: colors.danger, padding: 8 }}>{error}</PixelText> : null}

@@ -136,7 +136,7 @@ export function Home() {
 
   const hatched = !!me.creature && !!me.growth;
   return (
-    <View style={{ flex: 1, backgroundColor: colors.night }}>
+    <View style={{ flex: 1 }}>
       <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={[styles.page, { paddingTop: insets.top + 16, paddingBottom: (hatched ? 90 : 32) + insets.bottom }]}>
         <View style={styles.topBar}>
           <PixelText bold style={styles.logo}>Playling</PixelText>

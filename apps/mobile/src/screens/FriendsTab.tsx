@@ -2,11 +2,11 @@
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { findCode, type Friend, type Me } from '../lib/api';
 import { useSession } from '../lib/session';
-import { GoldButton, Panel, PixelText, SectionTitle } from '../ui/components';
+import { GoldButton, Panel, PixelText, SectionTitle, Field } from '../ui/components';
 import { Creature, creatureBox } from '../ui/Creature';
 import { ShareCard, shareLink, useShareCard } from '../ui/ShareCard';
 import { colors, font, tierColors } from '../ui/theme';
@@ -65,7 +65,7 @@ export function FriendsTab({ me }: { me: Me }) {
       <Panel>
         <SectionTitle>Add by code</SectionTitle>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TextInput
+          <Field
             value={code}
             onChangeText={setCode}
             placeholder="KITO-7F3A or a link"

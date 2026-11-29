@@ -14,7 +14,7 @@ export default function Scan() {
   const done = useRef(false);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.night }}>
+    <View style={{ flex: 1 }}>
       {permission?.granted ? (
         <CameraView
           style={StyleSheet.absoluteFill}

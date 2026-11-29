@@ -2,10 +2,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as World from '../../assets/sprites/world';
-import { Icon } from '../ui/NineSlice';
+import { Icon, NineSlice } from '../ui/NineSlice';
 import { MATERIAL_NAMES, THEMES, type Island, type IslandObject } from '../lib/api';
 import { useSession } from '../lib/session';
-import { Bar, GoldButton, Panel, PixelText, SectionTitle } from '../ui/components';
+import { Bar, Chip, GoldButton, Panel, PixelText, SectionTitle } from '../ui/components';
 import { IslandView } from '../ui/IslandView';
 import { colors } from '../ui/theme';
 
@@ -134,12 +134,14 @@ function Catalog({ island, placing, onPick }: { island: Island; placing: string 
               key={d.id}
               disabled={!d.affordable}
               onPress={() => onPick(d.id)}
-              style={[styles.deco, placing === d.id && { borderColor: colors.gold }, !d.affordable && { opacity: 0.45 }]}
+              style={[{ width: 96 }, !d.affordable && { opacity: 0.45 }]}
               accessibilityLabel={`${d.name}, ${costText(d.cost)}`}
             >
-              {art ? <Image source={art.src} style={{ width: 56, height: 56 * (art.h / art.w) }} resizeMode="contain" /> : null}
-              <PixelText numberOfLines={1} style={styles.decoName}>{d.name}</PixelText>
-              <PixelText numberOfLines={2} style={styles.decoCost}>{costText(d.cost)}</PixelText>
+              <NineSlice name={placing === d.id ? 'slot_selected' : 'slot'} contentStyle={styles.decoInner}>
+                {art ? <Image source={art.src} style={{ width: 56, height: 56 * Math.min(1.4, art.h / art.w) }} resizeMode="contain" /> : null}
+                <PixelText numberOfLines={1} style={styles.decoName}>{d.name}</PixelText>
+                <PixelText numberOfLines={2} style={styles.decoCost}>{costText(d.cost)}</PixelText>
+              </NineSlice>
             </Pressable>
           );
         })}
@@ -198,9 +200,7 @@ function Landmarks({ island, onWildcard }: { island: Island; onWildcard(theme: s
           {assigning ? (
             <View style={styles.chips}>
               {THEMES.filter((t) => t.id !== 'wildcard').map((t) => (
-                <Pressable key={t.id} onPress={() => { onWildcard(t.id); setAssigning(false); }} style={styles.chip}>
-                  <PixelText style={styles.small}>{t.name}</PixelText>
-                </Pressable>
+                <Chip key={t.id} label={t.name} onPress={() => { onWildcard(t.id); setAssigning(false); }} />
               ))}
             </View>
           ) : (
@@ -218,6 +218,7 @@ const styles = StyleSheet.create({
   tiny: { fontSize: 12, color: colors.muted },
   hint: { color: colors.goldLight, fontSize: 15, textAlign: 'center' },
   msg: { color: colors.cream, fontSize: 14, textAlign: 'center' },
+  decoInner: { alignItems: 'center', gap: 4 },
   deco: { width: 92, padding: 6, gap: 4, alignItems: 'center', backgroundColor: colors.woodDark, borderWidth: 2, borderColor: colors.woodDark },
   decoName: { fontSize: 12, color: colors.cream },
   decoCost: { fontSize: 11, color: colors.parchment, textAlign: 'center' },
