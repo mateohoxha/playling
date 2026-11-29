@@ -52,7 +52,11 @@ export function findEyes(img) {
   return groups.slice(0, 2).map((g) => {
     const xs = g.map((p) => p[0]), ys = g.map((p) => p[1]);
     return [Math.min(...xs) - 1, Math.min(...ys) - 1, Math.max(...xs) + 1, Math.max(...ys) + 1];
-  }).sort((a, b) => a[0] - b[0]);
+  }).sort((a, b) => a[0] - b[0]).map((b, _, all) => {
+    // Both eyes share the same rows (a ring left open on one side would cut a box short).
+    if (all.length < 2) return b;
+    return [b[0], Math.min(all[0][1], all[1][1]), b[2], Math.max(all[0][3], all[1][3])];
+  });
 }
 
 export function hdBody(img) {
