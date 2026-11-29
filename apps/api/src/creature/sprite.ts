@@ -141,7 +141,10 @@ export function patternTone(name: string, x: number, y: number, b: Box, cell: nu
 const parts = JSON.parse(readFileSync(join(artDir, 'parts/index.json'), 'utf8')) as {
   eyes: Record<Stage, Record<Body, { L: number[]; R: number[] }>>;
   parts: Record<Stage, Record<Body, string[]>>;
+  /** Spots where the body's own eyes sit, wiped to skin in every frame before an eye layer is drawn. */
+  eyeErase?: { colours: string[]; skin: string; boxes: Partial<Record<Stage, Record<Body, number[][]>>> };
 };
+const ERASE_COLOURS = new Set(parts.eyeErase?.colours ?? []);
 const sheetCache = new Map<string, Png>();
 const sheet = (file: string) => {
   let s = sheetCache.get(file);
@@ -237,7 +240,17 @@ export function renderSprite(genes: SpriteGenes, stage: Stage, mood: Mood = 'nor
         if (to) [c.data[i], c.data[i + 1], c.data[i + 2]] = rgb(to);
       }
     }
-    if (eyes) over(c, eyes, 0, dy);
+    if (eyes) {
+      // The body's eyes move a pixel between frames; wipe them so none of the round eyes peek out.
+      for (const [x0, y0, x1, y1] of parts.eyeErase?.boxes[stage]?.[body] ?? []) {
+        for (let y = y0 + dy; y <= y1 + dy; y++) for (let x = x0; x <= x1; x++) {
+          if (x < 0 || y < 0 || x >= cell || y >= cell) continue;
+          const i = (y * cell + x) * 4;
+          if (c.data[i + 3] && ERASE_COLOURS.has(hex(c.data[i], c.data[i + 1], c.data[i + 2]))) [c.data[i], c.data[i + 1], c.data[i + 2]] = rgb(parts.eyeErase!.skin);
+        }
+      }
+      over(c, eyes, 0, dy);
+    }
     if (ears) over(c, ears, 0, dy);
     // Recolour the skin ramp, then scale up with nearest neighbour.
     for (let y = 0; y < cell; y++) for (let x = 0; x < cell; x++) {

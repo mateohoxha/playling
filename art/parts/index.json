@@ -92,6 +92,50 @@
    }
   }
  },
+ "eyeErase": {
+  "colours": [
+   "#1F1724",
+   "#3A2B3D",
+   "#27457D",
+   "#3C667B",
+   "#5784A3",
+   "#5C98A7",
+   "#F4FCFC"
+  ],
+  "skin": "#83D8B7",
+  "boxes": {
+   "hatchling": {
+    "upright": [
+     [
+      10,
+      8,
+      14,
+      12
+     ],
+     [
+      18,
+      8,
+      23,
+      12
+     ]
+    ],
+    "fourlegged": [
+     [
+      10,
+      9,
+      14,
+      13
+     ],
+     [
+      18,
+      9,
+      23,
+      13
+     ]
+    ]
+   }
+  }
+ },
  "parts": {
   "adult": {
    "upright": [
@@ -172,6 +216,7 @@
     "eyes_odd",
     "eyes_sleepy",
     "eyes_sparkle",
+    "eyes_wide",
     "tail_curly",
     "tail_flame",
     "tail_fluffy",
@@ -199,6 +244,7 @@
     "eyes_odd",
     "eyes_sleepy",
     "eyes_sparkle",
+    "eyes_wide",
     "tail_curly",
     "tail_flame",
     "tail_fluffy",
