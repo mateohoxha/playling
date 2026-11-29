@@ -160,7 +160,31 @@ function gild(src) {
 }
 const genreItemIds = new Set(Object.values(JSON.parse(readFileSync(join(root, 'data/items.json'), 'utf8')).genre_items).flat().map((i) => i.id));
 
+/**
+ * Adds a contact shadow: a flat, hard-edged ellipse of dark ink under the object's feet, on the
+ * transparent pixels only (same rule in tools/build-sprites.mjs and apps/api/src/island/ground.ts).
+ */
+function withShadow(src) {
+  const img = new PNG({ width: src.width, height: src.height });
+  src.data.copy(img.data);
+  const W = src.width, H = src.height, op = (x, y) => src.data[(y * W + x) * 4 + 3] > 16;
+  let maxY = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (op(x, y)) maxY = y;
+  if (maxY < 0) return img;
+  let x0 = W, x1 = -1;
+  for (let y = Math.max(0, maxY - 2); y <= maxY; y++) for (let x = 0; x < W; x++) if (op(x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+  const cx = (x0 + x1) / 2, rx = (x1 - x0) / 2 + 1.5, ry = Math.min(3, Math.max(1.5, rx * 0.3));
+  for (let y = Math.max(0, Math.floor(maxY - ry)); y <= Math.min(H - 1, Math.ceil(maxY + ry)); y++)
+    for (let x = Math.max(0, Math.floor(cx - rx)); x <= Math.min(W - 1, Math.ceil(cx + rx)); x++) {
+      if (op(x, y) || ((x - cx) / rx) ** 2 + ((y - maxY) / ry) ** 2 > 1) continue;
+      const i = (y * W + x) * 4;
+      img.data[i] = 0x1f; img.data[i + 1] = 0x17; img.data[i + 2] = 0x24; img.data[i + 3] = 72;
+    }
+  return img;
+}
+
 // Items and island objects (PixelLab, art/source/objects), scaled x3 so phones never smooth them.
+// Island objects get a contact shadow; carried items don't.
 const OBJ_SCALE = 3;
 const objDir = join(root, 'art/source/objects');
 const listPng = (dir) => readdirSync(dir).filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4)).sort();
@@ -168,7 +192,8 @@ for (const [name, dir] of [['items', join(objDir, 'items')], ['world', objDir]])
   const names = listPng(dir);
   const lines = [`export const SCALE = ${OBJ_SCALE};`, 'export const art: Record<string, { src: number; w: number; h: number }> = {'];
   for (const n of names) {
-    const img = PNG.sync.read(readFileSync(join(dir, `${n}.png`)));
+    const raw = PNG.sync.read(readFileSync(join(dir, `${n}.png`)));
+    const img = name === 'world' ? withShadow(raw) : raw;
     write(join(out, name, `${n}.png`), scale(img, OBJ_SCALE));
     lines.push(`  ${n}: { src: require('./${n}.png'), w: ${img.width}, h: ${img.height} },`);
     if (name === 'items' && genreItemIds.has(n)) {
