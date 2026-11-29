@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as World from '../../assets/sprites/world';
+import { Icon } from '../ui/NineSlice';
 import { MATERIAL_NAMES, THEMES, type Island, type IslandObject } from '../lib/api';
 import { useSession } from '../lib/session';
 import { Bar, GoldButton, Panel, PixelText, SectionTitle } from '../ui/components';
@@ -157,6 +158,7 @@ function Materials({ island }: { island: Island }) {
       <View style={styles.matGrid}>
         {entries.map(([m, earned]) => (
           <View key={m} style={styles.mat}>
+            <Icon name={`mat_${m}`} size={32} />
             <PixelText style={styles.small}>{MATERIAL_NAMES[m] ?? m}</PixelText>
             <PixelText bold style={{ color: island.materials.free[m] > 0 ? colors.goldLight : colors.muted }}>
               {island.materials.free[m]}<PixelText style={styles.tiny}> / {earned}</PixelText>

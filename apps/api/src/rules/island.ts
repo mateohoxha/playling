@@ -5,7 +5,15 @@ import { decorations, growthRules } from './data.js';
 
 export const MAX = growthRules.island.max_size_v1;
 
-export interface Placed { id?: string; kind: 'landmark' | 'decoration' | 'prop'; ref: string; x: number; y: number }
+export interface Placed {
+  id?: string;
+  kind: 'landmark' | 'decoration' | 'prop';
+  ref: string;
+  x: number;
+  y: number;
+  /** Landmarks only: the level to draw (levels 2 and 3 have their own art). */
+  level?: number;
+}
 
 export const windowFor = (size: number) => {
   const offset = (MAX - size) / 2;

@@ -128,7 +128,8 @@ function objectImage(name: string): Png | null {
   }
   return objectCache.get(name)!;
 }
-export const objectArtName = (o: Pick<Placed, 'kind' | 'ref'>) => (o.kind === 'landmark' ? `landmark_${o.ref}` : o.ref);
+export const objectArtName = (o: Pick<Placed, 'kind' | 'ref' | 'level'>) =>
+  o.kind === 'landmark' ? `landmark_${o.ref}${o.level && o.level > 1 ? `_${Math.min(3, o.level)}` : ''}` : o.ref;
 
 export function renderIsland(size: number, objects: Placed[]): Buffer {
   const ground = PNG.sync.read(renderGround(size, objects.filter((o) => o.kind === 'landmark')));

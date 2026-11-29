@@ -9,6 +9,7 @@ import { GoldButton, Panel, PixelText } from '../ui/components';
 import { Egg } from '../ui/Egg';
 import { GamesList, ManualGameForm } from '../ui/GamesList';
 import { colors } from '../ui/theme';
+import { Icon, NineSlice } from '../ui/NineSlice';
 import { CreatureTab } from './CreatureTab';
 import { FriendsTab } from './FriendsTab';
 import { IslandTab } from './IslandTab';
@@ -173,11 +174,14 @@ export function Home() {
             <Pressable
               key={t.id}
               onPress={() => { setTab(t.id); scroll.current?.scrollTo({ y: 0, animated: false }); }}
-              style={[styles.tabBtn, tab === t.id && styles.tabOn]}
+              style={{ flex: 1 }}
               accessibilityRole="tab"
               accessibilityState={{ selected: tab === t.id }}
             >
-              <PixelText bold style={{ color: tab === t.id ? colors.woodDark : colors.parchment, fontSize: 16 }}>{t.label}</PixelText>
+              <NineSlice name={tab === t.id ? 'tab_on' : 'tab'} contentStyle={styles.tabContent}>
+                <Icon name={`tab_${t.id}`} size={32} />
+                <PixelText bold style={{ color: tab === t.id ? colors.woodDark : colors.parchment, fontSize: 14 }}>{t.label}</PixelText>
+              </NineSlice>
             </Pressable>
           ))}
         </View>
@@ -282,6 +286,5 @@ const styles = StyleSheet.create({
   avatar: { width: 40, height: 40, borderWidth: 2, borderColor: colors.woodLight },
   muted: { color: colors.muted, fontSize: 13 },
   tabBar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingTop: 8, backgroundColor: colors.woodDark, borderTopWidth: 3, borderTopColor: colors.woodLight },
-  tabBtn: { flex: 1, alignItems: 'center', paddingVertical: 10, borderWidth: 2, borderColor: colors.woodLight, backgroundColor: colors.wood },
-  tabOn: { backgroundColor: colors.gold, borderColor: colors.goldDark },
+  tabContent: { alignItems: 'center', gap: 2 },
 });

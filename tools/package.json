@@ -6,7 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "sprites": "node build-sprites.mjs",
-    "parts": "node build-parts.mjs"
+    "parts": "node build-parts.mjs",
+    "ui": "node build-ui.mjs"
   },
   "keywords": [],
   "author": "",
