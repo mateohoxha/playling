@@ -194,8 +194,10 @@ for (const [name, dir] of [['items', join(objDir, 'items')], ['world', objDir]])
     // Island objects: HD isometric art (art/source/objects-hd) when it exists, else the 16-bit art
     // doubled. Sizes are in HD art pixels (the island's own), so both kinds line up.
     const hdFile = join(root, 'art/source/objects-hd', `${n}.png`);
+    const itemHd = join(root, 'art/source/items-hd', `${n}.png`);
     const hdArt = name === 'world' && existsSync(hdFile) ? PNG.sync.read(readFileSync(hdFile)) : null;
-    const img = name === 'world' ? withShadow(hdArt ?? raw) : raw;
+    // Items: HD art (art/source/items-hd) when it exists; they are drawn at a fixed size on the creature.
+    const img = name === 'world' ? withShadow(hdArt ?? raw) : existsSync(itemHd) ? PNG.sync.read(readFileSync(itemHd)) : raw;
     const k = name === 'world' && !hdArt ? 2 : 1;
     write(join(out, name, `${n}.png`), scale(img, OBJ_SCALE * k));
     lines.push(`  ${n}: { src: require('./${n}.png'), w: ${img.width * k}, h: ${img.height * k} },`);
