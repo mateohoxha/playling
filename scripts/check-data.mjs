@@ -154,5 +154,24 @@ for (const [name, p] of Object.entries(players)) {
   console.log(`${name}\n   ${r.stage}, ${r.finishes} finishes, ${r.genres} genres, ${r.hours} h played -> ${r.total} trait points (${r.fromHours} from hours). Top: ${r.top.join(', ')}`);
 }
 
+// ---------- Credits achievements ----------
+const creditsData = load('data/credits.json');
+for (const [appid, g] of Object.entries(creditsData.games)) {
+  if (!g.achievements?.length) fail(`credits ${appid}: no achievements`);
+  for (const a of g.achievements ?? []) if (typeof a.percent !== 'number') fail(`credits ${appid} ${a.api}: run node scripts/refresh-credits.mjs`);
+}
+console.log(`\n== Credits achievements: ${Object.keys(creditsData.games).length} games curated ==`);
+
+// ---------- Live tag check (node scripts/check-data.mjs --live) ----------
+if (process.argv.includes('--live')) {
+  const res = await fetch('https://api.steampowered.com/IStoreService/GetTagList/v1/?language=english');
+  const live = new Set((await res.json()).response.tags.map((t) => t.name.trim()));
+  const ours = new Set([...Object.keys(map.genre_tags), ...Object.keys(map.theme_tags), ...map.ignored_tags, ...Object.keys(map.endless_detection.tag_points)]);
+  const unknown = [...ours].filter((t) => !live.has(t));
+  const unmapped = [...live].filter((t) => !ours.has(t));
+  console.log(`\n== Live Steam tags: ${live.size}; ours not on Steam: ${unknown.length}; Steam tags we don't map: ${unmapped.length} ==`);
+  if (unknown.length) fail(`tags not on Steam: ${unknown.join(', ')}`);
+}
+
 if (errors.length) { console.error('\nERRORS:\n - ' + errors.join('\n - ')); process.exit(1); }
 console.log('\nAll data checks passed.');

@@ -78,7 +78,10 @@ export function GamesList({ onChanged, startOpen = false }: { onChanged(): void;
             </View>
             <View style={{ alignItems: 'flex-end', justifyContent: 'center' }}>
               {g.status === 'finished' ? (
-                <PixelText style={[styles.status, { color: colors.mint }]}>Finished{g.finishSource ? `\n${SOURCE[g.finishSource] ?? ''}` : ''}</PixelText>
+                <PixelText style={[styles.status, { color: g.credits?.gilded ? colors.goldLight : colors.mint }]}>
+                  {g.credits?.gilded ? 'Finished ✦' : 'Finished'}
+                  {g.credits ? `\n${g.credits.name}\n${g.credits.percent}% of players` : g.finishSource ? `\n${SOURCE[g.finishSource] ?? ''}` : ''}
+                </PixelText>
               ) : g.status === 'pending' ? (
                 <PixelText style={[styles.status, { color: colors.goldLight }]}>Waiting{g.pending?.minutesNeeded ? `\n${hours(g.pending.minutesNeeded)} to go` : ''}</PixelText>
               ) : g.status === 'can_claim' ? (

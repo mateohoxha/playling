@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Image, Platform } from 'react-native';
 
 const egg = require('../../assets/sprites/egg.png');
-const W = 20 * 6, H = 24 * 6; // tools/build-sprites.mjs draws it at 20 x 24 and scales by 6
+const cracked = require('../../assets/sprites/egg_cracked.png');
+const W = 32 * 5, H = 32 * 5; // PixelLab art on a 32 x 32 canvas, scaled by 5 in tools/build-sprites.mjs
 
-/** The egg. `shaking` makes it wobble harder, as it does just before hatching. */
+/** The egg. `shaking` makes it wobble harder and crack, as it does just before hatching. */
 export function Egg({ shaking = false }: { shaking?: boolean }) {
   const [t] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -22,8 +23,8 @@ export function Egg({ shaking = false }: { shaking?: boolean }) {
   }, [shaking, t]);
   const rotate = t.interpolate({ inputRange: [-1, 1], outputRange: ['-12deg', '12deg'] });
   return (
-    <Animated.View style={{ transform: [{ translateY: H / 2 }, { rotate }, { translateY: -H / 2 }] }}>
-      <Image source={egg} style={[{ width: W, height: H }, Platform.OS === 'web' ? ({ imageRendering: 'pixelated' } as object) : null]} />
+    <Animated.View style={{ transform: [{ translateY: H * 0.4 }, { rotate }, { translateY: -H * 0.4 }] }}>
+      <Image source={shaking ? cracked : egg} style={[{ width: W, height: H }, Platform.OS === 'web' ? ({ imageRendering: 'pixelated' } as object) : null]} />
     </Animated.View>
   );
 }

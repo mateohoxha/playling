@@ -27,7 +27,7 @@ export const ShareCard = forwardRef<ComponentRef<typeof View>, { creature: Creat
       {headline ? <PixelText bold style={styles.headline}>{headline}</PixelText> : null}
       <View style={styles.row}>
         <View style={styles.portrait}>
-          <Creature look={{ stage: creature.stage, genes: creature.genes, equipped: creature.equipped }} mood={growth.mood.id} zoom={zoom} />
+          <Creature look={{ code: creature.code, stage: creature.stage, genes: creature.genes, equipped: creature.equipped }} mood={growth.mood.id} zoom={zoom} />
         </View>
         <View style={{ flex: 1, gap: 4 }}>
           <PixelText bold style={styles.code}>{creature.code}</PixelText>

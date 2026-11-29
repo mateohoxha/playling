@@ -46,7 +46,7 @@ export interface TagMap {
   theme_tags: Record<string, Record<string, number>>;
   store_genres: Record<string, string | null>;
   endless_detection: { tag_points: Record<string, number>; threshold: number };
-  app_overrides: Record<string, { name: string; genres: string[]; theme: string | null; endless: boolean }>;
+  app_overrides: Record<string, { name: string; genres?: string[]; theme?: string | null; endless?: boolean }>;
 }
 type Milestones = { m1: number; m2: number; m3: number; m4: number };
 export interface GrowthRules {
@@ -105,6 +105,14 @@ export const tagMap = load<TagMap>('steam-tag-map.json');
 export const growthRules = load<GrowthRules>('growth-rules.json');
 export const items = load<ItemsData>('items.json');
 export const decorations = load<DecorationsData>('decorations.json');
+export interface CreditsGame {
+  name: string;
+  evidence: 'description' | 'hidden';
+  note?: string;
+  achievements: Array<{ api: string; name?: string; percent?: number }>;
+}
+export interface CreditsData { gilded_max_percent: number; games: Record<string, CreditsGame> }
+export const credits = load<CreditsData>('credits.json');
 export const allItems: Item[] = [...Object.values(items.genre_items).flat(), ...Object.values(items.theme_items)];
 
 /** Gene names in a fixed order. New genes go at the end. */

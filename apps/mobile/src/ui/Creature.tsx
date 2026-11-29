@@ -6,7 +6,7 @@ import * as Emotes from '../../assets/sprites/emotes';
 import { hatchlingSheets, HATCHLING_SCALE } from '../../assets/sprites/hatchling';
 import * as Items from '../../assets/sprites/items';
 import * as Juvenile from '../../assets/sprites/juvenile';
-import type { Creature as CreatureT, Equipped, MoodId } from '../lib/api';
+import { API_URL, type Creature as CreatureT, type Equipped, type MoodId } from '../lib/api';
 import { PixelText } from './components';
 import { Sprite } from './Sprite';
 import { colors } from './theme';
@@ -35,7 +35,13 @@ const IDLE_FRAMES: Record<Stage, Record<Body, number>> = {
 };
 const MOOD_MARK: Partial<Record<MoodId, string>> = { excited: '!', curious: '?', cozy: '♥', sleepy: 'z z' };
 
+/** Bump when art/parts or the server renderer changes, so phones fetch the new sheets. */
+const SPRITE_VERSION = 1;
+const FULL_FRAMES: Record<Body, number> = { upright: 4, fourlegged: 8 };
+
 export interface CreatureLook {
+  /** With a code, the server draws the creature with all its parts (pattern, eyes, ears, tail). */
+  code?: string;
   stage: Stage;
   genes: Pick<CreatureT['genes'], 'body' | 'palette'>;
   equipped?: Equipped;
@@ -60,8 +66,31 @@ export function Creature({ look, mood = 'content', zoom = 1, onPress, happy = fa
   const sleepy = mood === 'sleepy' && !happy;
   const fps = (body === 'upright' ? 4 : 8) * (sleepy ? 0.5 : mood === 'excited' ? 1.5 : 1);
 
+  // The server's sheet has every part; the static palette sheet shows until it loads (and offline).
+  const [ready, setReady] = useState<string | null>(null);
+  const faceMood = happy || mood === 'excited' ? 'happy' : sleepy ? 'asleep' : 'normal';
+  const remote = look.code
+    ? `${API_URL}/public/creatures/${encodeURIComponent(look.code)}/sprite.png?stage=${stage}&mood=${faceMood}&v=${SPRITE_VERSION}`
+    : null;
+  const remoteSprite = remote ? (
+    <View style={[StyleSheet.absoluteFill, { opacity: ready === remote ? 1 : 0 }]}>
+      <Sprite
+        source={{ uri: remote }}
+        cell={box}
+        sheetWidth={FULL_FRAMES[body] * box}
+        sheetHeight={box}
+        row={0}
+        frames={FULL_FRAMES[body]}
+        fps={fps}
+        onLoad={() => setReady(remote)}
+      />
+    </View>
+  ) : null;
+
   let sprite;
-  if (stage === 'adult' && (happy || mood === 'excited' || sleepy)) {
+  if (remote && ready === remote) {
+    sprite = <View style={{ width: box, height: box }} />;
+  } else if (stage === 'adult' && (happy || mood === 'excited' || sleepy)) {
     // The Adult has drawn emotes: happy (row 0) and sleepy (row 1), 80 px cells.
     const [w, h] = Emotes.SIZES[body];
     const ec = Emotes.CELL * Emotes.SCALE * zoom;
@@ -95,6 +124,7 @@ export function Creature({ look, mood = 'content', zoom = 1, onPress, happy = fa
     <View style={{ width: box, height: box }}>
       {item('back')}
       {sprite}
+      {remoteSprite}
       {item('held')}
       {item('hat')}
       {mark && zoom >= 0.6 ? <MoodBubble mark={mark} sleepy={sleepy} zoom={zoom} /> : null}

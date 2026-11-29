@@ -6,8 +6,7 @@
 //   eyes, blush, mouth and highlights stay as drawn.
 // - Scale: sheets are scaled up with nearest neighbour so the app never has
 //   to smooth pixel art.
-// - Egg: a small egg drawn here in the creature palette, until a PixelLab one
-//   replaces it.
+// - Egg: PixelLab art (art/source/egg.png and egg_cracked.png), scaled x5.
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -82,34 +81,6 @@ function scale(src, k) {
   return img;
 }
 
-function drawEgg() {
-  // 20 x 24 egg: outline, cream shell, mint spots, soft shade on the right.
-  const W = 20, H = 24, img = new PNG({ width: W, height: H });
-  const put = (x, y, c) => {
-    const n = parseInt(c.slice(1), 16), i = (y * W + x) * 4;
-    img.data[i] = n >> 16; img.data[i + 1] = (n >> 8) & 255; img.data[i + 2] = n & 255; img.data[i + 3] = 255;
-  };
-  const inside = (x, y) => {
-    const cx = 9.5, cy = 13.5, rx = 8.6, ry = y < cy ? 11.2 : 9.3; // pointier on top
-    const w = rx * (y < cy ? 0.82 + 0.18 * ((y - (cy - ry)) / ry) : 1);
-    return ((x - cx) / w) ** 2 + ((y - cy) / ry) ** 2 <= 1;
-  };
-  const spots = [[6, 8], [7, 8], [6, 9], [12, 12], [13, 12], [12, 13], [13, 13], [5, 16], [6, 16], [10, 19], [11, 19], [14, 17]];
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++) {
-      if (!inside(x, y)) continue;
-      const edge = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1);
-      if (edge) { put(x, y, '#1F1724'); continue; }
-      let c = '#F4FCFC';
-      if (x >= 13 || y >= 19) c = '#C2F5E3';
-      if ((x >= 15 && y >= 8) || (y >= 20 && x >= 10)) c = '#97D6D2';
-      if (spots.some(([sx, sy]) => sx === x && sy === y)) c = x >= 12 ? '#71C3B9' : '#83D8B7';
-      if ((x === 5 && y >= 5 && y <= 6) || (x === 4 && y >= 7 && y <= 9)) c = '#FFFFFF';
-      put(x, y, c);
-    }
-  return img;
-}
-
 const write = (p, img) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, PNG.sync.write(img)); };
 
 /** Copies a rectangle out of a sheet (rows of equal cells). */
@@ -142,7 +113,8 @@ for (const [n, pal] of palettes.palettes.entries()) {
     }
   }
 }
-write(join(out, 'egg.png'), scale(drawEgg(), SCALE));
+// Egg (PixelLab, 32 x 32 with its contact shadow) and its cracked look for the moment before hatching.
+for (const f of ['egg', 'egg_cracked']) write(join(out, `${f}.png`), scale(PNG.sync.read(readFileSync(join(root, 'art/source', `${f}.png`))), 5));
 
 // Juvenile and Adult: idle rows per body, plus the Adult's happy and sleepy emotes, in every palette.
 // Scales: Hatchling 32 px x 6, Juvenile 48 px x 5, Adult 64 px x 4, so the creature looks bigger as it grows.
@@ -167,6 +139,27 @@ for (const [stage, def] of Object.entries(STAGES)) {
   idx(join(out, stage), lines.join('\n'));
 }
 
+// Gilded items: a gold ramp by lightness, outline kept, brightest pixels lifted to a shine.
+// Only genre items can be gilded (docs/growth-rules.md section 10), stored as <id>_gilded.
+const GOLD = ['#4A2C0E', '#7A4F17', '#9C6A1E', '#C98F2E', '#E8B04A', '#F6D67A', '#FFF3C4'].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+function gild(src) {
+  const img = new PNG({ width: src.width, height: src.height });
+  src.data.copy(img.data);
+  const lum = (i) => (0.299 * src.data[i] + 0.587 * src.data[i + 1] + 0.114 * src.data[i + 2]) / 255;
+  let lo = 1, hi = 0;
+  for (let i = 0; i < src.data.length; i += 4) if (src.data[i + 3] && lum(i) > 0.16) { lo = Math.min(lo, lum(i)); hi = Math.max(hi, lum(i)); }
+  for (let i = 0; i < src.data.length; i += 4) {
+    if (!src.data[i + 3]) continue;
+    const l = lum(i);
+    if (l <= 0.16) continue; // outline
+    const t = hi > lo ? (l - lo) / (hi - lo) : 0.5;
+    const c = GOLD[Math.min(GOLD.length - 1, 1 + Math.floor(t * (GOLD.length - 1)))];
+    img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2];
+  }
+  return img;
+}
+const genreItemIds = new Set(Object.values(JSON.parse(readFileSync(join(root, 'data/items.json'), 'utf8')).genre_items).flat().map((i) => i.id));
+
 // Items and island objects (PixelLab, art/source/objects), scaled x3 so phones never smooth them.
 const OBJ_SCALE = 3;
 const objDir = join(root, 'art/source/objects');
@@ -178,6 +171,10 @@ for (const [name, dir] of [['items', join(objDir, 'items')], ['world', objDir]])
     const img = PNG.sync.read(readFileSync(join(dir, `${n}.png`)));
     write(join(out, name, `${n}.png`), scale(img, OBJ_SCALE));
     lines.push(`  ${n}: { src: require('./${n}.png'), w: ${img.width}, h: ${img.height} },`);
+    if (name === 'items' && genreItemIds.has(n)) {
+      write(join(out, name, `${n}_gilded.png`), scale(gild(img), OBJ_SCALE));
+      lines.push(`  ${n}_gilded: { src: require('./${n}_gilded.png'), w: ${img.width}, h: ${img.height} },`);
+    }
   }
   lines.push('};');
   idx(join(out, name), lines.join('\n'));

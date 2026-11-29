@@ -6,7 +6,7 @@ import { z } from 'zod';
 import type { User } from '../auth/users.repository.js';
 import { schema, type Database } from '../db/database.js';
 import { allItems, genres, themes } from '../rules/data.js';
-import { slotsFor, type StageId } from '../rules/growth.js';
+import { slotsFor, wornId, type StageId } from '../rules/growth.js';
 import { LibraryService } from '../steam/library.service.js';
 import { SteamModule } from '../steam/steam.module.js';
 import { SteamService } from '../steam/steam.service.js';
@@ -101,8 +101,9 @@ export class GrowthController {
       if (!item) throw new BadRequestException('Unknown item');
       if (item.slot !== body.slot) throw new BadRequestException(`${item.name} goes in the ${item.slot} slot`);
       const view = await this.growth.view(user.id);
-      if (!view.items.some((i) => i.id === item.id)) throw new BadRequestException("You haven't earned that item yet");
-      equipped[body.slot] = item.id;
+      const earned = view.items.find((i) => i.id === item.id);
+      if (!earned) throw new BadRequestException("You haven't earned that item yet");
+      equipped[body.slot] = wornId(earned);
       const slots = slotsFor(c.stage as StageId);
       if (Object.keys(equipped).length > slots) {
         throw new ConflictException({ message: `A ${c.stage} can wear ${slots} item${slots === 1 ? '' : 's'}. Take one off first.`, reason: 'no_free_slot' });

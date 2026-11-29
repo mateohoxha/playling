@@ -77,7 +77,7 @@ export class IslandService {
       rings: g.rings,
       window: w,
       groundUrl: `/public/islands/${code}/ground.png?v=${groundKey}`,
-      snapshotUrl: `/public/islands/${code}/island.png?v=${this.snapshotKey(g.islandSize, this.drawn(objects, new Set(g.landmarks.filter((l) => l.level > 0).map((l) => l.theme))))}`,
+      snapshotUrl: `/public/islands/${code}/island.png?v=${this.snapshotKey(g.islandSize, this.drawn(objects, new Map(g.landmarks.filter((l) => l.level > 0).map((l) => [l.theme, l.level] as const))))}`,
       objects: objects.map((o) => this.present(o, level)),
       materials: { earned: g.materials, free },
       catalog: decorations.decorations.map((d) => {
@@ -97,7 +97,7 @@ export class IslandService {
     return {
       id: o.id, kind: o.kind, ref: o.ref, x: o.x, y: o.y,
       footprint: footprint(o),
-      art: objectArtName(o),
+      art: objectArtName({ ...o, level: l?.level }),
       name: o.kind === 'landmark' ? (l?.landmark ?? o.ref) : o.kind === 'decoration' ? (decoration(o.ref)?.name ?? o.ref) : propName(o.ref),
       level: l?.level ?? null,
       refund: o.kind === 'decoration' ? costOf(o.ref) : null,
@@ -109,11 +109,13 @@ export class IslandService {
     return createHash('sha1').update(`${size}|${lm}`).digest('hex').slice(0, 12);
   }
   /** Landmarks below level 1 show as a signposted plot. */
-  private drawn(objects: Placed[], built: Set<string>): Placed[] {
-    return objects.map((o) => (o.kind === 'landmark' && !built.has(o.ref) ? { ...o, kind: 'prop', ref: 'signpost', y: o.y + 1 } : o));
+  private drawn(objects: Placed[], built: Map<string, number>): Placed[] {
+    return objects.map((o) =>
+      o.kind !== 'landmark' ? o : built.has(o.ref) ? { ...o, level: built.get(o.ref) } : { ...o, kind: 'prop', ref: 'signpost', y: o.y + 1 },
+    );
   }
   private snapshotKey(size: number, objects: Placed[]) {
-    const all = objects.map((o) => `${o.kind}${o.ref}${o.x},${o.y}`).sort().join(';');
+    const all = objects.map((o) => `${o.kind}${o.ref}${o.level ?? ''}${o.x},${o.y}`).sort().join(';');
     return createHash('sha1').update(`${size}|${all}`).digest('hex').slice(0, 12);
   }
 
@@ -179,7 +181,7 @@ export class IslandService {
     const g = await this.growth.view(userId);
     const objects = await this.objects(userId);
     const level = new Map(g.landmarks.map((l) => [l.theme, l]));
-    return { size: g.islandSize, window: windowFor(g.islandSize), objects: objects.map((o) => this.present(o, level)), landmarks: g.landmarks.filter((l) => l.level > 0), groundKey: this.groundKey(g.islandSize, objects), snapshotKey: this.snapshotKey(g.islandSize, this.drawn(objects, new Set(g.landmarks.filter((l) => l.level > 0).map((l) => l.theme)))) };
+    return { size: g.islandSize, window: windowFor(g.islandSize), objects: objects.map((o) => this.present(o, level)), landmarks: g.landmarks.filter((l) => l.level > 0), groundKey: this.groundKey(g.islandSize, objects), snapshotKey: this.snapshotKey(g.islandSize, this.drawn(objects, new Map(g.landmarks.filter((l) => l.level > 0).map((l) => [l.theme, l.level] as const)))) };
   }
 
   async groundPng(userId: string) {
@@ -191,7 +193,7 @@ export class IslandService {
 
   async snapshotPng(userId: string) {
     const g = await this.growth.view(userId);
-    const objects = this.drawn(await this.objects(userId), new Set(g.landmarks.filter((l) => l.level > 0).map((l) => l.theme)));
+    const objects = this.drawn(await this.objects(userId), new Map(g.landmarks.filter((l) => l.level > 0).map((l) => [l.theme, l.level] as const)));
     return this.cache.get(`s:${this.snapshotKey(g.islandSize, objects)}`, () => renderIsland(g.islandSize, objects));
   }
 }

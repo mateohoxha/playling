@@ -1,6 +1,6 @@
 // Growth: turns a player's games into an event log, and folds the log into creature and island state.
 // See docs/growth-rules.md sections 4 to 11. Pure functions, so they are easy to test and replay.
-import { genres as genreList, growthRules as R, items as itemData, themes } from './data.js';
+import { credits, genres as genreList, growthRules as R, items as itemData, themes } from './data.js';
 
 export type EventKind = 'started' | 'new_genre' | 'finish' | 'milestone' | 'playtime';
 export type StageId = 'egg' | 'hatchling' | 'juvenile' | 'adult';
@@ -20,7 +20,15 @@ export interface GrowthEvent {
   history: boolean;
   /** False when a limit held the reward back (it still counts for genres played). */
   rewarded: boolean;
-  data: { minutes?: number; milestone?: string; day?: string };
+  data: {
+    minutes?: number;
+    milestone?: string;
+    day?: string;
+    /** Verified finishes: the curated credits achievement that proved it. */
+    achievement?: string;
+    /** Verified finish through a credits achievement fewer than 10% of players have: gilds an item. */
+    gilded?: boolean;
+  };
   occurredAt: Date;
 }
 
@@ -39,7 +47,27 @@ export interface GameInput {
   markedFinished?: boolean;
   /** Steam games only: the player tapped "I finished it". */
   claimed?: boolean;
+  /** Steam games only: the curated credits achievement (data/credits.json) the player has unlocked. */
+  creditsAchievement?: string | null;
 }
+
+/** The curated credits achievement, if `api` is one for this game, with its global unlock share. */
+export function creditsFor(appid: string, api: string | null | undefined): { api: string; name: string; percent: number } | null {
+  if (!api) return null;
+  const a = credits.games[appid]?.achievements.find((x) => x.api === api);
+  return a ? { api, name: a.name ?? api, percent: a.percent ?? 100 } : null;
+}
+
+/** Which curated credits achievement (if any) is among a player's unlocked ones. */
+export function unlockedCredits(appid: string, unlocked: string[]): string | null {
+  const game = credits.games[appid];
+  if (!game) return null;
+  const have = new Set(unlocked);
+  // Prefer the rarest one the player has, so a harder ending can gild an item.
+  const found = game.achievements.filter((a) => have.has(a.api)).sort((a, b) => (a.percent ?? 100) - (b.percent ?? 100));
+  return found[0]?.api ?? null;
+}
+export const hasCuratedCredits = (appid: string) => !!credits.games[appid];
 
 export interface PendingFinish {
   appid: string;
@@ -121,14 +149,21 @@ export function detect(games: GameInput[], ctx: DetectContext): { events: Growth
     }
 
     if (has(`finish:${g.appid}`)) continue;
-    const finish = (source: string) =>
-      add({ key: `finish:${g.appid}`, kind: 'finish', appid: g.appid, genres: g.genres, theme: g.theme, source, weight: R.sources[source].weight });
+    const finish = (source: string, data: GrowthEvent['data'] = {}) =>
+      add({ key: `finish:${g.appid}`, kind: 'finish', appid: g.appid, genres: g.genres, theme: g.theme, source, weight: R.sources[source].weight, data });
 
     if (g.manual) {
       if (!g.markedFinished) continue;
       const recentManual = all().filter((e) => e.kind === 'finish' && e.source === 'manual_finish' && !e.history && within(e, 7)).length;
       if (history || recentManual < R.manual_limits.max_manual_finishes_per_7_days) finish('manual_finish');
       else pending.push({ appid: g.appid, reason: 'manual_limit' });
+      continue;
+    }
+
+    // Curated credits achievement first: a verified finish at full weight.
+    const credit = creditsFor(g.appid, g.creditsAchievement);
+    if (credit) {
+      finish('steam_verified_finish', { achievement: credit.api, gilded: credit.percent < credits.gilded_max_percent });
       continue;
     }
 
@@ -149,7 +184,18 @@ export function detect(games: GameInput[], ctx: DetectContext): { events: Growth
 // Folding the log into state
 
 export interface TraitState { trait: string; name: string; genre: string; points: number; tier: number; nextTierAt: number | null }
-export interface ItemAward { id: string; name: string; slot: 'hat' | 'held' | 'back'; genre: string | null; theme: string | null; earnedBy: string | null }
+export interface ItemAward {
+  id: string;
+  name: string;
+  slot: 'hat' | 'held' | 'back';
+  genre: string | null;
+  theme: string | null;
+  earnedBy: string | null;
+  /** Gold variant, from a verified finish through a rare credits achievement. */
+  gilded: boolean;
+  /** The game whose finish gilded it. */
+  gildedBy: string | null;
+}
 export interface LandmarkState { theme: string; name: string; landmark: string; credits: number; level: number; nextLevelAt: number | null; corner: boolean }
 
 export interface GrowthState {
@@ -302,7 +348,10 @@ export function slotsFor(stage: StageId): number {
   return s?.slots ?? 0;
 }
 
-/** Genre items on the 1st, 3rd and 6th finish in a genre (primary only); a theme item on the first finish in a theme. */
+/**
+ * Genre items on the 1st, 3rd and 6th finish in a genre (primary only); a theme item on the first finish in a theme.
+ * A gilded finish (verified, rare credits achievement) gilds the earliest earned, not yet gilded item of its genre.
+ */
 function awardItems(units: GrowthEvent[], _all: GrowthEvent[]): ItemAward[] {
   const out: ItemAward[] = [];
   const perGenre: Record<string, number> = {};
@@ -314,13 +363,30 @@ function awardItems(units: GrowthEvent[], _all: GrowthEvent[]): ItemAward[] {
       perGenre[g] = (perGenre[g] ?? 0) + 1;
       const idx = at.indexOf(perGenre[g]);
       const item = itemData.genre_items[g]?.[idx];
-      if (idx >= 0 && item) out.push({ ...item, genre: g, theme: null, earnedBy: e.appid });
+      if (idx >= 0 && item) out.push({ ...item, genre: g, theme: null, earnedBy: e.appid, gilded: false, gildedBy: null });
+      if (e.kind === 'finish' && e.data.gilded) {
+        const target = out.find((i) => i.genre === g && !i.gilded);
+        if (target) Object.assign(target, { gilded: true, gildedBy: e.appid });
+      }
     }
     if (e.theme && e.theme !== 'wildcard' && !themesSeen.has(e.theme)) {
       themesSeen.add(e.theme);
       const item = itemData.theme_items[e.theme];
-      if (item) out.push({ ...item, genre: null, theme: e.theme, earnedBy: e.appid });
+      if (item) out.push({ ...item, genre: null, theme: e.theme, earnedBy: e.appid, gilded: false, gildedBy: null });
     }
+  }
+  return out;
+}
+
+/** What `equipped` stores for a worn item: the gilded variant's art id when the item is gilded. */
+export const wornId = (item: Pick<ItemAward, 'id' | 'gilded'>) => (item.gilded ? `${item.id}_gilded` : item.id);
+/** Equipped ids brought up to date with the items' gilding (an item can be gilded after it was put on). */
+export function withGilding(equipped: Partial<Record<string, string>>, items: ItemAward[]) {
+  const out: Record<string, string> = {};
+  for (const [slot, id] of Object.entries(equipped)) {
+    if (!id) continue;
+    const item = items.find((i) => i.id === id.replace(/_gilded$/, ''));
+    out[slot] = item ? wornId(item) : id;
   }
   return out;
 }

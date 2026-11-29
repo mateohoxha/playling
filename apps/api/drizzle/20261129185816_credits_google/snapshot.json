@@ -1,0 +1,140 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f4e571b9-2cae-417d-87b4-08cd2574d491",
+  "prevIds": [
+    "6f331f24-76a4-4045-9248-bdba1308a4f9"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "library_entries",
+        "credits_achievement"
+      ],
+      "writes": [
+        "s|col|public.library_entries.credits_achievement",
+        "n|col|public.library_entries.credits_achievement",
+        "e|col|public.library_entries.credits_achievement"
+      ],
+      "reads": [
+        "n|tbl|public.library_entries",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "google_sub"
+      ],
+      "writes": [
+        "s|col|public.users.google_sub",
+        "n|col|public.users.google_sub",
+        "e|col|public.users.google_sub"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "password_hash"
+      ],
+      "writes": [
+        "s|colprop|public.users.password_hash.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.password_hash"
+      ],
+      "sqlHash": "f270f2b5471b1686"
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|uq|public.users.users_google_sub_key",
+        "n|uq|public.users.users_google_sub_key",
+        "e|uq|public.users.users_google_sub_key",
+        "n|con|public.users.users_google_sub_key",
+        "n|rel|public.users_google_sub_key"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.google_sub"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_entries",
+        "name": "credits_achievement",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "google_sub",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "users_google_sub_key",
+        "nameExplicit": false,
+        "columns": [
+          "google_sub"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"users\",\"password_hash\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

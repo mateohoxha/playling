@@ -6,6 +6,7 @@ import { schema, type Database } from '../db/database.js';
 import { allItems, genres as genreList, themes } from '../rules/data.js';
 import {
   claimMinutes,
+  creditsFor,
   detect,
   fold,
   landmarks,
@@ -18,6 +19,7 @@ import {
   type GrowthEvent,
   type PendingFinish,
   type StageId,
+  withGilding,
 } from '../rules/growth.js';
 import type { SyncResult } from '../steam/steam.service.js';
 
@@ -42,6 +44,8 @@ export interface LibraryGameView {
   /** finished | pending | can_claim | playing (endless) | not_started */
   status: 'finished' | 'pending' | 'can_claim' | 'playing' | 'not_started';
   finishSource: string | null;
+  /** Verified finishes: the credits achievement's name and how many Steam players have it. */
+  credits: { name: string; percent: number; gilded: boolean } | null;
   pending: PendingFinish | null;
   milestones: Array<{ id: string; hours: number; reached: boolean }>;
 }
@@ -77,7 +81,7 @@ export class GrowthService {
         appid: game.appid, name: game.name, genres: game.genres, theme: game.theme, endless: game.endless,
         playtimeMinutes: entry.playtimeMinutes, started: entry.started,
         achievementsUnlocked: entry.achievementsUnlocked, achievementsTotal: entry.achievementsTotal,
-        manual: false, claimed: claims.has(game.appid),
+        manual: false, claimed: claims.has(game.appid), creditsAchievement: entry.creditsAchievement,
       })),
       ...manual.map((m) => ({
         appid: `m:${m.id}`, name: m.name, genres: m.genres, theme: m.theme, endless: false,
@@ -144,6 +148,10 @@ export class GrowthService {
 
     const state = fold([...existing.values(), ...events]);
     if (creature) {
+      const equipped = withGilding(creature.equipped, state.items);
+      if (JSON.stringify(equipped) !== JSON.stringify(creature.equipped)) {
+        await this.db.update(schema.creatures).set({ equipped }).where(eq(schema.creatures.id, creature.id));
+      }
       const stage = laterStage(creature.stage as StageId, state.eligibleStage);
       if (stage !== creature.stage) {
         await this.db
@@ -231,6 +239,10 @@ export class GrowthService {
           endless: g.endless,
           status: g.endless ? 'playing' : fin ? 'finished' : p ? 'pending' : g.started ? 'can_claim' : 'not_started',
           finishSource: fin?.source ?? null,
+          credits: (() => {
+            const c = creditsFor(g.appid, fin?.data.achievement);
+            return c ? { name: c.name, percent: c.percent, gilded: !!fin?.data.gilded } : null;
+          })(),
           pending: p,
           milestones: g.endless
             ? Object.entries(MILESTONE_HOURS).map(([id, hours]) => ({ id, hours, reached: keys.has(`milestone:${g.appid}:${id}`) }))
