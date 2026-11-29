@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "notes": [
+    "40 earned items: 3 per genre (30) plus 1 signature item per theme (10). Matches the plan's v1 target of about 40.",
+    "Slots: hat, held, back. A creature wears one item per slot it has unlocked (Hatchling 1 slot, Juvenile 2, Adult 3).",
+    "Earned items can never be bought. Paid cosmetics live in a separate catalogue and are labelled 'cosmetic'.",
+    "Gilded variants: a gold palette swap of a genre item, earned for a verified finish of a game whose credits achievement fewer than 10% of its Steam players have. No new art beyond a palette."
+  ],
+  "award_rules": {
+    "genre_items": "Finishes in a genre award that genre's items in order: item 1 on the 1st finish, item 2 on the 3rd, item 3 on the 6th. A finish counts for its primary genre only.",
+    "theme_items": "The first finish in a theme awards that theme's signature item, on top of any genre item.",
+    "endless_games": "An endless game's 30-hour milestone counts as a finish for items.",
+    "duplicates": "A finish that would award an item already owned gives 10 bonus materials of that genre instead.",
+    "manual_games": "Manual finishes award items the same way, but never gilded variants."
+  },
+  "genre_items": {
+    "action":     [ { "id": "dash_goggles",   "name": "Dash Goggles",    "slot": "hat"  }, { "id": "wind_scarf",     "name": "Wind Scarf",      "slot": "back" }, { "id": "spark_baton",   "name": "Spark Baton",    "slot": "held" } ],
+    "adventure":  [ { "id": "explorer_satchel","name": "Explorer Satchel","slot": "back" }, { "id": "rolled_map",     "name": "Rolled Map",      "slot": "held" }, { "id": "pith_helmet",   "name": "Pith Helmet",    "slot": "hat"  } ],
+    "rpg":        [ { "id": "spell_tome",     "name": "Spell Tome",      "slot": "held" }, { "id": "tiny_cape",      "name": "Tiny Cape",       "slot": "back" }, { "id": "wizard_hat",    "name": "Wizard Hat",     "slot": "hat"  } ],
+    "strategy":   [ { "id": "monocle",        "name": "Monocle",         "slot": "hat"  }, { "id": "chess_knight",   "name": "Chess Knight",    "slot": "held" }, { "id": "command_banner","name": "Command Banner", "slot": "back" } ],
+    "shooter":    [ { "id": "visor",          "name": "Visor",           "slot": "hat"  }, { "id": "dart_blaster",   "name": "Foam Dart Blaster","slot": "held" }, { "id": "jetpack",      "name": "Toy Jetpack",    "slot": "back" } ],
+    "sports":     [ { "id": "sweatband",      "name": "Sweatband",       "slot": "hat"  }, { "id": "number_bib",     "name": "Number Bib",      "slot": "back" }, { "id": "trophy_cup",    "name": "Trophy Cup",     "slot": "held" } ],
+    "puzzle":     [ { "id": "puzzle_cube",    "name": "Puzzle Cube",     "slot": "held" }, { "id": "thinking_cap",   "name": "Thinking Cap",    "slot": "hat"  }, { "id": "wind_up_key",   "name": "Wind-up Key",    "slot": "back" } ],
+    "simulation": [ { "id": "tiny_hammer",    "name": "Tiny Hammer",     "slot": "held" }, { "id": "tool_belt",      "name": "Tool Belt",       "slot": "back" }, { "id": "hard_hat",      "name": "Hard Hat",       "slot": "hat"  } ],
+    "horror":     [ { "id": "candle_lantern", "name": "Candle Lantern",  "slot": "held" }, { "id": "stitched_beanie","name": "Stitched Beanie", "slot": "hat"  }, { "id": "bat_wings",     "name": "Bat Wings",      "slot": "back" } ],
+    "cozy":       [ { "id": "flower_crown",   "name": "Flower Crown",    "slot": "hat"  }, { "id": "watering_can",   "name": "Watering Can",    "slot": "held" }, { "id": "blanket_cape",  "name": "Blanket Cape",   "slot": "back" } ]
+  },
+  "theme_items": {
+    "western":  { "id": "cowboy_hat",     "name": "Cowboy Hat",     "slot": "hat"  },
+    "fantasy":  { "id": "tiny_sword",     "name": "Tiny Sword",     "slot": "held" },
+    "scifi":    { "id": "robot_antenna",  "name": "Robot Antenna",  "slot": "hat"  },
+    "military": { "id": "camo_cap",       "name": "Camo Cap",       "slot": "hat"  },
+    "horror":   { "id": "pumpkin_pail",   "name": "Pumpkin Pail",   "slot": "held" },
+    "japan":    { "id": "fox_mask",       "name": "Fox Mask",       "slot": "hat"  },
+    "cozy":     { "id": "teacup",         "name": "Teacup",         "slot": "held" },
+    "postapoc": { "id": "scrap_backpack", "name": "Scrap Backpack", "slot": "back" },
+    "sports":   { "id": "foam_finger",    "name": "Foam Finger",    "slot": "held" },
+    "space":    { "id": "bubble_helmet",  "name": "Bubble Helmet",  "slot": "hat"  }
+  }
+}
