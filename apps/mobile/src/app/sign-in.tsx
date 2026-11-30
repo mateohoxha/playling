@@ -2,7 +2,8 @@ import * as Linking from 'expo-linking';
 import { Redirect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { API_URL, request } from '../lib/api';
 import { useSession } from '../lib/session';
 import { GoldButton, Panel, PixelText, Field } from '../ui/components';
@@ -16,6 +17,7 @@ const GOOGLE_ERRORS: Record<string, string> = {
 
 export default function SignIn() {
   const { token, signIn, signInWithGoogleCode } = useSession();
+  const insets = useSafeAreaInsets();
   const [google, setGoogle] = useState(false);
   useEffect(() => {
     request<{ google: boolean }>('/auth/providers').then((p) => setGoogle(p.google)).catch(() => undefined);
@@ -58,13 +60,15 @@ export default function SignIn() {
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.page}>
-      <View style={styles.inner}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.page, { paddingLeft: Math.max(insets.left, 20), paddingRight: Math.max(insets.right, 20) }]}>
+      <View style={styles.intro}>
         <PixelText bold style={styles.logo}>Playling</PixelText>
         <PixelText style={styles.tagline}>A tiny creature that grows from the games you play.</PixelText>
-        <View style={{ alignItems: 'center', marginVertical: 8 }}>
+        <View style={{ alignItems: 'center', marginTop: 8 }}>
           <Egg />
         </View>
+      </View>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.inner, { paddingTop: Math.max(insets.top, 16), paddingBottom: Math.max(insets.bottom, 16) }]} keyboardShouldPersistTaps="handled">
         <Panel>
           {google ? (
             <>
@@ -99,14 +103,15 @@ export default function SignIn() {
             <PixelText style={styles.switch}>{mode === 'register' ? 'I already have an account' : 'Create a new account'}</PixelText>
           </Pressable>
         </Panel>
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, justifyContent: 'center' },
-  inner: { padding: 20, gap: 12, maxWidth: 520, width: '100%', alignSelf: 'center' },
+  page: { flex: 1, flexDirection: 'row', gap: 24 },
+  intro: { flex: 0.8, justifyContent: 'center', gap: 8 },
+  inner: { flexGrow: 1, justifyContent: 'center', gap: 12, maxWidth: 480, width: '100%', alignSelf: 'center' },
   logo: { fontSize: 40, color: colors.gold, textAlign: 'center' },
   tagline: { textAlign: 'center', color: colors.parchment },
   title: { fontSize: 20, color: colors.parchment },

@@ -1,15 +1,18 @@
 // A friend's Playling: compare creatures and visit their island (view only).
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type Friend, type Profile } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import { GoldButton, Panel, PixelText, SectionTitle } from '../../ui/components';
 import { Creature, creatureBox } from '../../ui/Creature';
-import { IslandView } from '../../ui/IslandView';
-import { colors, tierColors } from '../../ui/theme';
+import { PHASES, PHASE_LABEL, usePhase, type Phase } from '../../ui/fx';
+import { HudButton, HudChip, PortraitBadge, SidePanel } from '../../ui/hud';
 import { NineSlice } from '../../ui/NineSlice';
+import { freeSpot, IslandView, type Actor } from '../../ui/IslandView';
+import { actorPx } from '../../screens/Game';
+import { colors, tierColors } from '../../ui/theme';
 
 const STAGE_NAME: Record<string, string> = { hatchling: 'Hatchling', juvenile: 'Juvenile', adult: 'Adult' };
 const TIER_RANK: Record<string, number> = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4 };
@@ -22,7 +25,7 @@ export default function FriendScreen() {
   const [mine, setMine] = useState<Profile | null>(null);
   const [saved, setSaved] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<'compare' | 'island'>('compare');
+  const [tab, setTab] = useState<'compare' | 'island'>('island');
 
   useEffect(() => {
     call<Profile>(`/public/creatures/${code}`).then(setThem).catch((e) => setError((e as Error).message));
@@ -35,60 +38,90 @@ export default function FriendScreen() {
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const isMe = me?.creature?.code === them?.code;
+  const viewport = useWindowDimensions();
+  const [zoom, setZoom] = useState(1);
+  const [timeOverride, setTimeOverride] = useState<Phase | null>(null);
+  const phase = usePhase(timeOverride);
+  const cycleTime = () => setTimeOverride((t) => (t === null ? PHASES[0] : PHASES.indexOf(t) === PHASES.length - 1 ? null : PHASES[PHASES.indexOf(t) + 1]));
+  const edge = { top: Math.max(insets.top, 10), bottom: Math.max(insets.bottom, 10), left: Math.max(insets.left, 12), right: Math.max(insets.right, 12) };
 
+  if (!them) {
+    return (
+      <View style={styles.center}>
+        <PixelText style={styles.small}>{error ?? `Finding ${code}…`}</PixelText>
+        <GoldButton kind="plain" label="Back" onPress={back} />
+      </View>
+    );
+  }
+
+  // A visit: their island fills the screen, view only, with their Playling standing on it.
+  const spot = freeSpot(them.island.size, them.island.window, them.island.objects);
+  const actor: Actor = {
+    ...spot,
+    size: (k) => ({ width: actorPx(them.stage, k), height: actorPx(them.stage, k) }),
+    render: (k) => <Creature look={them} mood={them.mood.id} zoom={actorPx(them.stage, k) / creatureBox(them.stage)} />,
+  };
   return (
-    <ScrollView style={{ backgroundColor: 'transparent' }} contentContainerStyle={[styles.page, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 32 }]}>
-      <Pressable onPress={back} accessibilityRole="button">
-        <PixelText style={styles.link}>◂ Back</PixelText>
-      </Pressable>
-      {error ? <PixelText style={{ color: colors.goldLight }}>{error}</PixelText> : null}
-      {!them ? (
-        !error && <PixelText style={styles.small}>Finding {code}…</PixelText>
-      ) : (
-        <>
+    <View style={{ flex: 1 }}>
+      <IslandView
+        size={them.island.size}
+        window={them.island.window}
+        objects={them.island.objects}
+        groundUrl={them.island.groundUrl}
+        viewport={viewport}
+        zoom={zoom}
+        phase={phase}
+        actor={actor}
+        inset={{ top: 6, bottom: 6, left: edge.left + 8, right: edge.right + 66 }}
+      />
+      <View style={[styles.abs, { top: edge.top, left: edge.left }]}>
+        <PortraitBadge
+          portrait={<Creature look={them} mood={them.mood.id} zoom={60 / creatureBox(them.stage)} />}
+          code={them.code}
+          subtitle={`${STAGE_NAME[them.stage]} · ${them.rarity.tierName}`}
+          onPress={() => setTab('compare')}
+        />
+      </View>
+      <View style={[styles.column, { right: edge.right }]}>
+        <HudButton icon="back" label="Back" onPress={back} />
+        <HudButton icon="tab_creature" label="Compare" active={tab === 'compare'} onPress={() => setTab('compare')} />
+        {!isMe && token && me?.creature ? (
+          saved ? (
+            <HudButton icon="check" label="Saved" active onPress={async () => { await call(`/friends/${them.code}`, { method: 'DELETE' }); setSaved(false); }} />
+          ) : (
+            <HudButton icon="plus" label="Save" gold onPress={async () => { await call('/friends', { method: 'POST', body: { code: them.code } }); setSaved(true); }} />
+          )
+        ) : null}
+      </View>
+      <View style={[styles.abs, styles.toolbar, { left: edge.left, bottom: edge.bottom }]}>
+        <HudChip icon="time" text={PHASE_LABEL[timeOverride ?? 'auto']} on={!!timeOverride} label={`Time of day: ${PHASE_LABEL[timeOverride ?? 'auto']}`} onPress={cycleTime} />
+        <HudChip icon="search" text={`${zoom}x`} on={zoom > 1} label={`Zoom ${zoom}x`} onPress={() => setZoom(zoom === 3 ? 1 : zoom + 1)} />
+        <NineSlice name="panel_parchment"><PixelText style={{ fontSize: 14, color: colors.woodDark }}>Visiting · view only</PixelText></NineSlice>
+      </View>
+
+      {tab === 'compare' ? (
+        <SidePanel title={isMe ? 'Your Playling' : 'Visiting a friend'} icon="tab_friends" onClose={() => setTab('island')}>
           <View style={styles.hero}>
-            <Creature look={them} mood={them.mood.id} />
-            <PixelText code style={styles.code}>{them.code}</PixelText>
-            <PixelText style={styles.small}>
-              {them.hatchLabel} · {STAGE_NAME[them.stage]} · <Text style={{ color: tierColors[them.rarity.tier] }}>{them.rarity.tierName}</Text>
-            </PixelText>
-            <PixelText style={styles.muted}>“{them.mood.line}”</PixelText>
-          </View>
-          {!isMe && token && me?.creature ? (
-            saved ? (
-              <GoldButton kind="plain" label="Saved ✓ · tap to remove" onPress={async () => { await call(`/friends/${them.code}`, { method: 'DELETE' }); setSaved(false); }} />
-            ) : (
-              <GoldButton label="Save friend" onPress={async () => { await call('/friends', { method: 'POST', body: { code: them.code } }); setSaved(true); }} />
-            )
-          ) : null}
-
-          <View style={styles.tabs}>
-            {(['compare', 'island'] as const).map((t) => (
-              <Pressable key={t} onPress={() => setTab(t)} style={{ flex: 1 }} accessibilityRole="tab" accessibilityState={{ selected: tab === t }}>
-                <NineSlice name={tab === t ? 'tab_on' : 'tab'} contentStyle={{ alignItems: 'center', paddingVertical: 4 }}>
-                  <PixelText bold style={{ color: tab === t ? colors.woodDark : colors.parchment }}>{t === 'compare' ? 'Compare' : 'Visit island'}</PixelText>
-                </NineSlice>
-              </Pressable>
-            ))}
-          </View>
-
-          {tab === 'compare' ? <Compare mine={isMe ? null : mine} them={them} /> : (
-            <View style={{ gap: 10 }}>
-              <IslandView size={them.island.size} window={them.island.window} objects={them.island.objects} groundUrl={them.island.groundUrl} />
-              <PixelText style={styles.muted}>
-                {them.island.size} × {them.island.size} island. Use 2x or 3x to look closer. Visits are view only.
+            <Creature look={them} mood={them.mood.id} zoom={120 / creatureBox(them.stage)} />
+            <View style={{ flex: 1, gap: 4 }}>
+              <PixelText code style={styles.code}>{them.code}</PixelText>
+              <PixelText style={styles.small}>
+                {them.hatchLabel} · {STAGE_NAME[them.stage]} · <Text style={{ color: tierColors[them.rarity.tier] }}>{them.rarity.tierName}</Text>
               </PixelText>
-              {them.landmarks.length ? (
-                <Panel>
-                  <SectionTitle>Landmarks</SectionTitle>
-                  {them.landmarks.map((l) => <PixelText key={l.theme} style={styles.small}>{l.landmark} · level {l.level}</PixelText>)}
-                </Panel>
-              ) : null}
+              <PixelText style={styles.muted}>“{them.mood.line}”</PixelText>
             </View>
-          )}
-        </>
-      )}
-    </ScrollView>
+          </View>
+          <Compare mine={isMe ? null : mine} them={them} />
+          {them.landmarks.length ? (
+            <Panel>
+              <SectionTitle>Landmarks</SectionTitle>
+              {them.landmarks.map((l) => <PixelText key={l.theme} style={styles.small}>{l.landmark} · level {l.level}</PixelText>)}
+            </Panel>
+          ) : null}
+          <GoldButton kind="plain" label="Look round their island" onPress={() => setTab('island')} />
+        </SidePanel>
+      ) : null}
+    </View>
   );
 }
 
@@ -147,15 +180,14 @@ function Row({ label, a, b, win = 0 }: { label: string; a: string | number; b?: 
 }
 
 const styles = StyleSheet.create({
-  page: { paddingHorizontal: 16, gap: 16, maxWidth: 520, width: '100%', alignSelf: 'center' },
-  link: { color: colors.parchment, fontSize: 16 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
+  abs: { position: 'absolute' },
+  column: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center', gap: 6 },
+  toolbar: { flexDirection: 'row', gap: 6, alignItems: 'center' },
   small: { fontSize: 14, color: colors.parchment },
-  muted: { fontSize: 13, color: colors.muted, textAlign: 'center' },
-  hero: { alignItems: 'center', gap: 4 },
+  muted: { fontSize: 13, color: colors.muted },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   code: { fontSize: 26, color: colors.parchment, letterSpacing: 1 },
-  tabs: { flexDirection: 'row', gap: 8 },
-  tab: { flex: 1, padding: 10, alignItems: 'center', borderWidth: 2, borderColor: colors.woodLight },
-  tabOn: { backgroundColor: colors.gold, borderColor: colors.goldDark },
   compareHead: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center' },
   side: { alignItems: 'center', gap: 4 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: colors.woodDark },

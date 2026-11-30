@@ -1,4 +1,5 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, type TextInputProps, type TextProps, type ViewProps } from 'react-native';
+import { createContext, useContext } from 'react';
+import { ActivityIndicator, View, Pressable, StyleSheet, Text, TextInput, type TextInputProps, type TextProps, type ViewProps } from 'react-native';
 import { NineSlice } from './NineSlice';
 import { colors, DISPLAY_SIZE, font, MIN_BODY_SIZE } from './theme';
 
@@ -15,8 +16,19 @@ export function PixelText({ style, bold, code, ...props }: TextProps & { bold?: 
   return <Text {...props} style={[flat, { fontFamily: family }, code && { letterSpacing: 1 }, fix]} />;
 }
 
-/** A wooden panel from the UI kit (pixel frame, bevel and drop shadow). */
+/** True inside a HUD side panel, where sections drop their own wood frame (no wood-in-wood). */
+export const InSheet = createContext(false);
+
+/** A wooden panel from the UI kit (pixel frame, bevel and drop shadow). Inside a side panel it is a plain section. */
 export function Panel({ style, children, ...props }: ViewProps) {
+  const flat = useContext(InSheet);
+  if (flat) {
+    return (
+      <View style={[styles.section, style]} {...props}>
+        {children}
+      </View>
+    );
+  }
   return (
     <NineSlice name="panel_wood" style={style} contentStyle={styles.panelContent} {...props}>
       {children}
@@ -57,6 +69,7 @@ export function GoldButton({ label, onPress, disabled, busy, kind = 'gold' }: {
 const styles = StyleSheet.create({
   text: { fontFamily: font.regular, color: colors.cream, fontSize: 16 },
   panelContent: { padding: 4, gap: 12 },
+  section: { gap: 12, paddingHorizontal: 4, paddingBottom: 16, borderBottomWidth: 2, borderBottomColor: 'rgba(138,86,52,0.45)' },
   buttonContent: { paddingVertical: 2, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', minHeight: 22 },
   buttonText: { color: colors.woodDark, fontSize: 18, letterSpacing: 0.5 },
 });

@@ -1,60 +1,40 @@
-// The creature: mood, growth, items, evolution, and the games that feed it.
+// The Playling's panels: mood, growth, traits, its card, the wardrobe, and the evolution celebration.
 import { GildedGlow } from '../ui/fx';
 import { NineSlice } from '../ui/NineSlice';
-import { useEffect, useState } from 'react';
-import { Animated, Image, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Animated, Image, Modal, Pressable, StyleSheet, View, type ModalProps } from 'react-native';
 import * as ItemArt from '../../assets/sprites/items';
 import type { Growth, Item, Me, Slot } from '../lib/api';
 import { useSession } from '../lib/session';
 import { Bar, GoldButton, Panel, PixelText, SectionTitle } from '../ui/components';
-import { Creature, useHop } from '../ui/Creature';
+import { Creature, creatureBox, useHop } from '../ui/Creature';
 import { CreatureCard } from '../ui/CreatureCard';
-import { GamesList } from '../ui/GamesList';
 import { ShareCard, useShareCard } from '../ui/ShareCard';
 import { colors } from '../ui/theme';
 
 const STAGE_NAME: Record<string, string> = { hatchling: 'Hatchling', juvenile: 'Juvenile', adult: 'Adult' };
 const SLOT_NAME: Record<Slot, string> = { hat: 'Hat', held: 'Held', back: 'Back' };
 const TOTAL_ITEMS = 40;
+/** iOS modals default to portrait; the app is landscape only. */
+const LANDSCAPE: ModalProps['supportedOrientations'] = ['landscape', 'landscape-left', 'landscape-right'];
 
-export function CreatureTab({ me, celebrate, onChanged }: { me: Me; celebrate: boolean; onChanged(): void }) {
+/** The Playling panel: how it feels, what it needs to grow, its traits, its card and what happened lately. */
+export function PlaylingSheet({ me, happy, onPet }: { me: Me; happy: boolean; onPet(): void }) {
   const creature = me.creature!;
   const growth = me.growth!;
-  const { call } = useSession();
-  // Waking a sleepy Playling (or petting it) plays the happy emote; it stays awake for this visit.
-  const [awake, setAwake] = useState(false);
-  const [happy, setHappy] = useState(celebrate);
   const { style: hopStyle, hop } = useHop();
-  const mood = awake && growth.mood.id === 'sleepy' ? 'content' : growth.mood.id;
-
-  useEffect(() => {
-    if (!happy) return;
-    const t = setTimeout(() => setHappy(false), 2600);
-    return () => clearTimeout(t);
-  }, [happy]);
-
-  const pet = () => {
-    hop();
-    setHappy(true);
-    if (growth.mood.id === 'sleepy') setAwake(true);
-  };
-
-  const evolved = growth.stage !== 'egg' && growth.stage !== growth.stageSeen && !celebrate;
-
   return (
-    <View style={{ gap: 20 }}>
-      {celebrate ? <PixelText bold style={styles.hatched}>A Playling hatched!</PixelText> : null}
-      <View style={styles.stage}>
+    <>
+      <View style={styles.hero}>
         <Animated.View style={hopStyle}>
-          <Creature look={creature} mood={mood} happy={happy} onPress={pet} />
+          <Creature look={creature} mood={growth.mood.id} happy={happy} zoom={150 / creatureBox(creature.stage)} onPress={() => { hop(); onPet(); }} />
         </Animated.View>
-        <View style={styles.shadow} />
-      </View>
-      <View style={styles.speech}>
-        <PixelText style={styles.speechText}>
-          {awake && growth.mood.id === 'sleepy' ? 'Oh! Hi! I was having the nicest nap.' : growth.mood.line}
-        </PixelText>
-        <PixelText style={styles.stageLabel}>{STAGE_NAME[creature.stage]} · feeling {mood}</PixelText>
+        <View style={{ flex: 1, gap: 6 }}>
+          <NineSlice name="panel_parchment">
+            <PixelText style={styles.speechText}>{growth.mood.line}</PixelText>
+          </NineSlice>
+          <PixelText style={styles.stageLabel}>{STAGE_NAME[creature.stage]} · feeling {growth.mood.id}</PixelText>
+        </View>
       </View>
 
       {growth.pending.length ? (
@@ -71,13 +51,23 @@ export function CreatureTab({ me, celebrate, onChanged }: { me: Me; celebrate: b
 
       <EvolutionPanel growth={growth} />
       <TraitsPanel growth={growth} />
-      <ItemsPanel growth={growth} onChanged={onChanged} call={call} />
       <CreatureCard creature={creature} />
       {growth.recent.length ? <Recent growth={growth} /> : null}
-      <GamesList onChanged={onChanged} />
+    </>
+  );
+}
 
-      {evolved ? <EvolutionModal me={me} onClose={async () => { await call('/creature/evolution/seen', { method: 'POST' }); onChanged(); }} /> : null}
-    </View>
+/** The wardrobe: a preview of the Playling wearing its items, and every item earned. */
+export function ItemsSheet({ me, onChanged }: { me: Me; onChanged(): void }) {
+  const { call } = useSession();
+  const creature = me.creature!;
+  return (
+    <>
+      <View style={styles.preview}>
+        <Creature look={creature} mood={me.growth!.mood.id} zoom={130 / creatureBox(creature.stage)} />
+      </View>
+      <ItemsPanel growth={me.growth!} onChanged={onChanged} call={call} />
+    </>
   );
 }
 
@@ -208,16 +198,18 @@ function Recent({ growth }: { growth: Growth }) {
   );
 }
 
-function EvolutionModal({ me, onClose }: { me: Me; onClose(): Promise<void> }) {
+export function EvolutionModal({ me, onClose }: { me: Me; onClose(): Promise<void> }) {
   const { ref, share } = useShareCard();
   const [busy, setBusy] = useState(false);
   return (
-    <Modal transparent animationType="fade">
+    <Modal transparent animationType="fade" supportedOrientations={LANDSCAPE}>
       <View style={styles.modalBg}>
-        <View style={{ gap: 16, alignItems: 'center', padding: 20 }}>
-          <PixelText bold style={styles.evolvedTitle}>Your Playling evolved!</PixelText>
-          <ShareCard ref={ref} creature={me.creature!} growth={me.growth!} headline={`Now a ${STAGE_NAME[me.creature!.stage]}`} />
-          <View style={{ flexDirection: 'row', gap: 12 }}>
+        <View style={{ flexDirection: 'row', gap: 28, alignItems: 'center', padding: 20 }}>
+          <View style={{ width: 360 }}>
+            <ShareCard ref={ref} creature={me.creature!} growth={me.growth!} headline={`Now a ${STAGE_NAME[me.creature!.stage]}`} />
+          </View>
+          <View style={{ gap: 16, width: 220 }}>
+            <PixelText bold style={styles.evolvedTitle}>Your Playling evolved!</PixelText>
             <GoldButton label="Share" onPress={() => share(me.creature!.code)} />
             <GoldButton kind="plain" label="Yay!" busy={busy} onPress={async () => { setBusy(true); await onClose(); setBusy(false); }} />
           </View>
@@ -228,11 +220,9 @@ function EvolutionModal({ me, onClose }: { me: Me; onClose(): Promise<void> }) {
 }
 
 const styles = StyleSheet.create({
-  hatched: { textAlign: 'center', fontSize: 22, color: colors.gold, marginBottom: -12 },
-  stage: { height: 280, alignItems: 'center', justifyContent: 'flex-end' },
-  shadow: { width: 120, height: 14, borderRadius: 7, backgroundColor: colors.nightSoft, marginTop: -18, zIndex: -1 },
-  speech: { alignItems: 'center', gap: 4, marginTop: -8 },
-  speechText: { color: colors.cream, fontSize: 16, textAlign: 'center' },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  preview: { alignItems: 'center' },
+  speechText: { color: colors.woodDark, fontSize: 16 },
   stageLabel: { color: colors.muted, fontSize: 13 },
   pending: { borderWidth: 2, borderColor: colors.goldDark, padding: 10, gap: 4 },
   body: { fontSize: 16, color: colors.cream, lineHeight: 22 },
