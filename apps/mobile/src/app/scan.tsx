@@ -33,8 +33,8 @@ export default function Scan() {
           <GoldButton label="Allow camera" onPress={request} />
         </View>
       )}
-      <View style={[styles.frame, { top: insets.top + 120 }]} pointerEvents="none" />
-      <Pressable onPress={() => router.back()} style={[styles.close, { top: insets.top + 12 }]} accessibilityRole="button">
+      <View style={styles.frameWrap} pointerEvents="none"><View style={styles.frame} /></View>
+      <Pressable onPress={() => router.back()} style={[styles.close, { top: Math.max(insets.top, 12), left: Math.max(insets.left, 16) }]} accessibilityRole="button">
         <PixelText bold style={{ color: colors.cream, fontSize: 16 }}>✕ Close</PixelText>
       </Pressable>
     </View>
@@ -44,6 +44,7 @@ export default function Scan() {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 },
   text: { color: colors.cream, fontSize: 16, textAlign: 'center' },
-  frame: { position: 'absolute', alignSelf: 'center', width: 240, height: 240, borderWidth: 4, borderColor: colors.gold },
-  close: { position: 'absolute', left: 16, padding: 10, backgroundColor: 'rgba(31,23,36,0.7)' },
+  frameWrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  frame: { width: 240, height: 240, borderWidth: 4, borderColor: colors.gold },
+  close: { position: 'absolute', padding: 10, backgroundColor: 'rgba(31,23,36,0.7)' },
 });

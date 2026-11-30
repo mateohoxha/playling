@@ -78,6 +78,11 @@ layered on top in the app.
   look alike.
 - **Colours** come from the style ramps in `tools/build-ui.mjs` (ink, wood, stone, ember, gold,
   grass).
+- **Layout:** landscape only. The island fills the screen as the home screen, with the Playling standing
+  on it. A game HUD sits on top (`src/ui/hud.tsx`): portrait badge top left, a column of wooden
+  buttons on the right that open side panels sliding in from the right, and settings, time of day,
+  zoom and Decorate bottom left. Decorate is a build mode on the island with a tray along the
+  bottom. Inside side panels, sections drop their wood frame so wood never sits on wood.
 - **Share page** (`/c/:code`): the same kit, inlined as CSS border-images from `art/source/ui-web`.
 
 ## 7. Making new art
