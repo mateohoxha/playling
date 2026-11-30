@@ -18,7 +18,7 @@ import { freeSpot, IslandView, type Actor } from '../ui/IslandView';
 import { NineSlice } from '../ui/NineSlice';
 import { colors } from '../ui/theme';
 import { FriendsTab } from './FriendsTab';
-import { DecorTray, SelectedCard, StatsSheet, type Mode } from './IslandSheets';
+import { DecorTray, RemoveBubble, StatsSheet, type Mode } from './IslandSheets';
 import { EvolutionModal, ItemsSheet, PlaylingSheet } from './PlaylingSheets';
 
 type PanelId = 'playling' | 'items' | 'games' | 'friends' | 'stats' | 'settings';
@@ -136,23 +136,22 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
   const onTile = async (x: number, y: number) => {
     if (mode.kind === 'place') {
       if (await run(() => call<Island>('/island/objects', { method: 'POST', body: { ref: mode.ref, x, y } }))) setMode({ kind: 'edit' });
-    } else if (mode.kind === 'move') {
-      if (await run(() => call<Island>(`/island/objects/${mode.id}`, { method: 'PATCH', body: { x, y } }))) {
-        setMode({ kind: 'edit' });
-        setSelected(null);
-      }
     } else {
       setSelected(null);
     }
   };
   const onObject = (o: IslandObject) => {
-    if (mode.kind === 'move' || mode.kind === 'place') return;
-    setSelected(o);
+    if (mode.kind === 'place') return;
+    setSelected((cur) => (cur?.id === o.id ? null : o));
+  };
+  // Hold an object and drag it: it lands where you let go.
+  const onMoveObject = (o: IslandObject, x: number, y: number) => {
+    setSelected(null);
+    return run(() => call<Island>(`/island/objects/${o.id}`, { method: 'PATCH', body: { x, y } }));
   };
   const hint =
     mode.kind === 'place' ? `Tap a free spot for the ${island?.catalog.find((c) => c.id === mode.ref)?.name}.`
-    : mode.kind === 'move' ? `Tap where the ${selected?.name} should go.`
-    : mode.kind === 'edit' ? 'Tap something to move it, or pick a decoration below.'
+    : mode.kind === 'edit' ? 'Hold and drag to move. Tap to remove.'
     : null;
 
   // The evolution bar in the badge: the average of the next stage's requirements.
@@ -164,7 +163,7 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
   const trayH = 112;
   const inset = editing
     ? { top: 56, bottom: trayH + edge.bottom + 6, left: edge.left, right: edge.right }
-    : { top: 6, bottom: 6, left: edge.left + 8, right: edge.middleRight + BUTTON + 8 };
+    : { top: 6, bottom: 6, left: edge.left + 8, right: edge.right + BUTTON + 8 };
   const current = PANELS.find((p) => p.id === panel);
 
   return (
@@ -181,6 +180,7 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
           selectedId={selected?.id}
           onTile={onTile}
           onObject={mode.kind === 'edit' ? onObject : undefined}
+          onMoveObject={mode.kind === 'edit' ? onMoveObject : undefined}
           actor={actor}
           inset={inset}
         />
@@ -200,7 +200,7 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
             />
           </View>
 
-          <View style={[styles.column, { right: edge.middleRight }]}>
+          <View style={[styles.column, { right: edge.right }]}>
             {PANELS.map((p) => (
               <HudButton key={p.id} icon={p.icon} label={p.label} active={panel === p.id} onPress={() => setPanel(p.id)} />
             ))}
@@ -220,10 +220,9 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
           </View>
           {selected && mode.kind === 'edit' ? (
             <View style={[styles.abs, { top: edge.top + 54, left: edge.left }]}>
-              <SelectedCard
+              <RemoveBubble
                 selected={selected}
                 busy={busy}
-                onMove={() => setMode({ kind: 'move', id: selected.id })}
                 onRemove={async () => { if (await run(() => call<Island>(`/island/objects/${selected.id}`, { method: 'DELETE' }))) setSelected(null); }}
                 onClose={() => setSelected(null)}
               />

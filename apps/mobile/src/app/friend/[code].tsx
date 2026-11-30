@@ -68,7 +68,7 @@ export default function FriendScreen() {
         viewport={viewport}
         phase={phase}
         actor={actor}
-        inset={{ top: 6, bottom: 6, left: edge.left + 8, right: edge.middleRight + 60 }}
+        inset={{ top: 6, bottom: 6, left: edge.left + 8, right: edge.right + 60 }}
       />
       <View style={[styles.abs, { top: edge.top, left: edge.left }]}>
         <PortraitBadge
@@ -78,7 +78,7 @@ export default function FriendScreen() {
           onPress={() => setTab('compare')}
         />
       </View>
-      <View style={[styles.column, { right: edge.middleRight }]}>
+      <View style={[styles.column, { right: edge.right }]}>
         <HudButton icon="back" label="Back" onPress={back} />
         <HudButton icon="tab_creature" label="Compare" active={tab === 'compare'} onPress={() => setTab('compare')} />
         {!isMe && token && me?.creature ? (

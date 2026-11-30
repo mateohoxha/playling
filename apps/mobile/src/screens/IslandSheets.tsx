@@ -99,23 +99,30 @@ export function DecorTray({ island, placing, onPick }: { island: Island; placing
   );
 }
 
-/** Build mode: what you tapped, with Move and Remove. */
-export function SelectedCard({ selected, busy, onMove, onRemove, onClose }: { selected: IslandObject; busy: boolean; onMove(): void; onRemove(): void; onClose(): void }) {
+/** Build mode: a small bubble for the object you tapped, with Remove (landmarks always stay). */
+export function RemoveBubble({ selected, busy, onRemove, onClose }: { selected: IslandObject; busy: boolean; onRemove(): void; onClose(): void }) {
+  const fixed = selected.kind === 'landmark';
   return (
-    <Panel style={{ width: 280 }}>
-      <SectionTitle>{selected.name}</SectionTitle>
-      <PixelText style={styles.small}>
-        {selected.kind === 'landmark'
-          ? (selected.level ?? 0) > 0 ? `Landmark, level ${selected.level}. Landmarks are trophies: they never cost anything and always stay.` : 'This corner gets its landmark when you finish a game in this theme.'
-          : selected.kind === 'prop' ? 'A free prop from this theme. Moving and removing are free.'
-          : `Removing gives back ${costText(selected.refund ?? {})}.`}
-      </PixelText>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <View style={{ flex: 1 }}><GoldButton kind="plain" label="Move" onPress={onMove} /></View>
-        {selected.kind !== 'landmark' ? <View style={{ flex: 1 }}><GoldButton kind="danger" label="Remove" busy={busy} onPress={onRemove} /></View> : null}
-        <View style={{ flex: 1 }}><GoldButton kind="plain" label="Close" onPress={onClose} /></View>
+    <NineSlice name="button_wood" contentStyle={styles.bubble}>
+      <View style={{ maxWidth: 170 }}>
+        <PixelText bold numberOfLines={1} style={{ fontSize: 14, color: colors.parchment }}>{selected.name}</PixelText>
+        <PixelText numberOfLines={1} style={{ fontSize: 13, color: colors.cream }}>
+          {fixed ? 'Landmarks always stay' : selected.kind === 'prop' ? 'Free to remove' : `Refunds ${costText(selected.refund ?? {})}`}
+        </PixelText>
       </View>
-    </Panel>
+      {!fixed ? (
+        <Pressable onPress={onRemove} disabled={busy} accessibilityRole="button" accessibilityLabel={`Remove ${selected.name}`} hitSlop={6}>
+          {({ pressed }) => (
+            <NineSlice name={pressed ? 'button_ember_pressed' : 'button_ember'} style={{ width: 40, height: 40 }} contentStyle={styles.iconBtn}>
+              <Icon name="trash" size={24} />
+            </NineSlice>
+          )}
+        </Pressable>
+      ) : null}
+      <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={6}>
+        <Icon name="close" size={24} />
+      </Pressable>
+    </NineSlice>
   );
 }
 
@@ -182,6 +189,8 @@ function Landmarks({ island, onWildcard }: { island: Island; onWildcard(theme: s
 
 const styles = StyleSheet.create({
   statRow: { flexDirection: 'row', gap: 6 },
+  bubble: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  iconBtn: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   tray: { flex: 1, flexDirection: 'row', gap: 6, alignItems: 'flex-end' },
   matList: { flex: 1, gap: 2 },
   small: { fontSize: 14, color: colors.parchment },

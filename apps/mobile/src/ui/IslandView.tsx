@@ -15,7 +15,7 @@ import * as World from '../../assets/sprites/world';
 import { API_URL, type IslandObject } from '../lib/api';
 import { IslandFX, LIGHT_ART, lightStrength, ScreenGrade, type Phase } from './fx';
 import { LitObjects, type Light, type LitSprite } from './lighting';
-import { isoArtSize, isoCell, isoDiamond, isoPoint, MARGIN } from './iso';
+import { ISO_H, ISO_W, isoArtSize, isoCell, isoDiamond, isoPoint, MARGIN, TOP_PAD } from './iso';
 import { colors } from './theme';
 
 const pixelated = Platform.OS === 'web' ? ({ imageRendering: 'pixelated' } as object) : null;
@@ -37,7 +37,7 @@ export interface Actor {
 const MAX_ZOOM = 4;
 
 /** Screen geometry the camera needs on the UI thread. */
-type Geo = { vw: number; vh: number; l: number; r: number; t: number; b: number; W1: number; H1: number };
+type Geo = { vw: number; vh: number; l: number; r: number; t: number; b: number; W1: number; H1: number; fit: number; N: number; x0: number; y0: number; size: number };
 
 /**
  * Where the island picture's top-left corner may sit at zoom z. While the island is smaller than the
@@ -55,7 +55,10 @@ function clampCam(z: number, x: number, y: number, g: Geo) {
 
 type Buf = 'a' | 'b';
 
-export function IslandView({ size, window: w, objects, groundUrl, viewport, phase, editing = false, selectedId, onTile, onObject, actor, inset }: {
+/** An object being carried in build mode: where it would land. */
+export type Drag = { id: string; x: number; y: number };
+
+export function IslandView({ size, window: w, objects, groundUrl, viewport, phase, editing = false, selectedId, onTile, onObject, onMoveObject, actor, inset }: {
   size: number;
   window: { x0: number; y0: number };
   objects: IslandObject[];
@@ -67,6 +70,8 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
   selectedId?: string | null;
   onTile?(x: number, y: number): void;
   onObject?(o: IslandObject): void;
+  /** Build mode: hold an object, drag it and let go to move it there. Resolves when the move is saved or refused. */
+  onMoveObject?(o: IslandObject, x: number, y: number): Promise<unknown>;
   actor?: Actor | null;
   /** Space kept clear round the island for the HUD, in points. */
   inset?: { top: number; bottom: number; left: number; right: number };
@@ -76,7 +81,7 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
   const vw = viewport.width, vh = viewport.height;
   // At zoom 1 the whole island fits between the HUD edges.
   const fit = Math.min((vw - pad.left - pad.right) / artW, (vh - pad.top - pad.bottom) / artH);
-  const geoNow: Geo = { vw, vh, l: pad.left, r: pad.right, t: pad.top, b: pad.bottom, W1: artW * fit, H1: artH * fit };
+  const geoNow: Geo = { vw, vh, l: pad.left, r: pad.right, t: pad.top, b: pad.bottom, W1: artW * fit, H1: artH * fit, fit, N, x0: w.x0, y0: w.y0, size };
 
   // The camera lives on the UI thread: absolute zoom and where the picture's top-left corner is.
   const geo = useSharedValue(geoNow);
@@ -136,6 +141,27 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
     });
   }, [swap, frontB, zA, zB, settle]);
 
+  // Build mode: hold an object to pick it up, drag, let go to drop it. Hit boxes are each object's
+  // sprite rectangle in art pixels, nearest first, so the thing you see under your finger is the one.
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const boxes = useMemo(() => objects.map((o) => {
+    const built = o.kind !== 'landmark' || (o.level ?? 0) > 0, art = World.art[built ? o.art : 'signpost'];
+    if (!art) return null;
+    const f = o.footprint, front = isoPoint(N, o.x - w.x0 + MARGIN + f, o.y - w.y0 + MARGIN + f);
+    return { id: o.id, ox: o.x, oy: o.y, f, x0: front.x - art.w / 2, y0: front.y - art.h - f * 2, x1: front.x + art.w / 2, y1: front.y - f * 2, depth: o.x + o.y + 2 * f };
+  }).filter((b) => b !== null).sort((a, b) => b.depth - a.depth), [objects, N, w.x0, w.y0]);
+  const hitBoxes = useSharedValue(boxes);
+  useEffect(() => {
+    hitBoxes.set(boxes);
+  }, [boxes, hitBoxes]);
+  const carry = useSharedValue({ id: '', f: 1, ox: 0, oy: 0, cx: 0, cy: 0, x: 0, y: 0 });
+  const drop = (id: string, x: number, y: number) => {
+    const o = objects.find((ob) => ob.id === id);
+    if (!o || !onMoveObject || (o.x === x && o.y === y)) return setDrag(null);
+    // Keep showing it at the new spot until the island comes back from the server.
+    onMoveObject(o, x, y).finally(() => setDrag(null));
+  };
+
   // Gesture bookkeeping on the UI thread (objects captured by worklets are frozen, so these are shared values).
   const active = useSharedValue(0);
   const pinchStart = useSharedValue({ z: 1, x: 0, y: 0, fx: 0, fy: 0 });
@@ -184,8 +210,57 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
         active.set(n);
         if (n === 0) scheduleOnRN(settle);
       });
-    return Gesture.Simultaneous(pinch, pan);
-  }, [zoom, camX, camY, geo, settle, active, pinchStart, panStart]);
+    /** Screen point -> island cell and art pixel (worklet copy of ./iso's isoCell). */
+    const cellAt = (sx: number, sy: number) => {
+      'worklet';
+      const g = geo.get(), k = g.fit * zoom.get();
+      const ax = (sx - camX.get()) / k, ay = (sy - camY.get()) / k;
+      const a = (ax - (g.N * ISO_W) / 2) / (ISO_W / 2), b = (ay - TOP_PAD) / (ISO_H / 2);
+      return { ax, ay, x: Math.floor((a + b) / 2) - MARGIN + g.x0, y: Math.floor((b - a) / 2) - MARGIN + g.y0 };
+    };
+    const move = Gesture.Pan()
+      .enabled(editing && !!onMoveObject)
+      .activateAfterLongPress(350)
+      .onStart((e) => {
+        'worklet';
+        const c = cellAt(e.x, e.y);
+        const hit = hitBoxes.get().find((b) => c.ax >= b.x0 && c.ax <= b.x1 && c.ay >= b.y0 && c.ay <= b.y1);
+        if (!hit) {
+          carry.set({ ...carry.get(), id: '' });
+          return;
+        }
+        carry.set({ id: hit.id, f: hit.f, ox: hit.ox, oy: hit.oy, cx: c.x, cy: c.y, x: hit.ox, y: hit.oy });
+        scheduleOnRN(setDrag, { id: hit.id, x: hit.ox, y: hit.oy });
+      })
+      .onUpdate((e) => {
+        'worklet';
+        const cr = carry.get();
+        if (!cr.id) return;
+        const c = cellAt(e.x, e.y), g = geo.get();
+        // Moves by as many cells as the finger did, kept inside the buildable square.
+        const x = Math.min(g.x0 + g.size - cr.f, Math.max(g.x0, cr.ox + c.x - cr.cx));
+        const y = Math.min(g.y0 + g.size - cr.f, Math.max(g.y0, cr.oy + c.y - cr.cy));
+        if (x === cr.x && y === cr.y) return;
+        carry.set({ ...cr, x, y });
+        scheduleOnRN(setDrag, { id: cr.id, x, y });
+      })
+      .onEnd(() => {
+        'worklet';
+        const cr = carry.get();
+        if (cr.id) scheduleOnRN(drop, cr.id, cr.x, cr.y);
+        carry.set({ ...cr, id: '' });
+      })
+      .onFinalize((_e, success) => {
+        'worklet';
+        if (!success && carry.get().id) {
+          carry.set({ ...carry.get(), id: '' });
+          scheduleOnRN(setDrag, null);
+        }
+      });
+    // Holding (move) and dragging the view (pan) race: whichever starts first wins.
+    return Gesture.Simultaneous(pinch, Gesture.Race(move, pan));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zoom, camX, camY, geo, settle, active, pinchStart, panStart, editing, onMoveObject, objects, hitBoxes, carry]);
 
   // Web: the mouse wheel zooms round the pointer (handy on a computer, where there's no pinch).
   const root = useRef<ComponentRef<typeof View>>(null);
@@ -218,7 +293,7 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
     transform: [{ translateX: camX.get() }, { translateY: camY.get() }, { scale: zoom.get() / zB.get() }],
   }));
 
-  const layerProps = { N, size, w, objects, groundUrl, phase, editing, selectedId, onTile, onObject, actor, artW, artH, k1: fit };
+  const layerProps = { N, size, w, objects, groundUrl, phase, editing, selectedId, onTile, onObject, actor, artW, artH, k1: fit, drag };
   return (
     <GestureDetector gesture={gesture}>
       <View ref={root} style={[StyleSheet.absoluteFill, styles.root]}>
@@ -243,7 +318,7 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
 }
 
 /** One copy of the island picture with everything on it, laid out at k points per art pixel. */
-function IslandLayer({ N, size, w, objects, groundUrl, phase, editing, selectedId, onTile, onObject, actor, artW, artH, k, k1, onReady }: {
+function IslandLayer({ N, size, w, objects, groundUrl, phase, editing, selectedId, onTile, onObject, actor, artW, artH, k, k1, drag, onReady }: {
   N: number;
   size: number;
   w: { x0: number; y0: number };
@@ -259,6 +334,7 @@ function IslandLayer({ N, size, w, objects, groundUrl, phase, editing, selectedI
   artH: number;
   k: number;
   k1: number;
+  drag: Drag | null;
   onReady(): void;
 }) {
   const pxW = artW * k, pxH = artH * k;
@@ -274,12 +350,14 @@ function IslandLayer({ N, size, w, objects, groundUrl, phase, editing, selectedI
     if (x >= w.x0 && y >= w.y0 && x < w.x0 + size && y < w.y0 + size) onTile(x, y);
   };
 
-  const selected = objects.find((o) => o.id === selectedId);
-  const fx = { N, size, k, objects, origin: w, phase, toScreen, width: pxW, height: pxH, seed: 7 };
+  // A carried object is drawn where it would land, slightly see-through, with its footprint lit.
+  const shown = drag ? objects.map((o) => (o.id === drag.id ? { ...o, x: drag.x, y: drag.y } : o)) : objects;
+  const selected = shown.find((o) => o.id === (drag?.id ?? selectedId));
+  const fx = { N, size, k, objects: shown, origin: w, phase, toScreen, width: pxW, height: pxH, seed: 7 };
   // Back to front: things nearer the bottom corner cover the ones behind. The actor joins the sort.
   type Entry = { depth: number; x: number; node: ReactNode };
   const entries: Entry[] = [];
-  const placed = objects.map((o) => {
+  const placed = shown.map((o) => {
     const built = o.kind !== 'landmark' || (o.level ?? 0) > 0, name = built ? o.art : 'signpost', art = World.art[name];
     if (!art) return null;
     const f = o.footprint, u = o.x - w.x0 + MARGIN, v = o.y - w.y0 + MARGIN, front = toScreen(u + f, v + f);
@@ -299,7 +377,7 @@ function IslandLayer({ N, size, w, objects, groundUrl, phase, editing, selectedI
           accessibilityLabel={p.o.name}
           style={{ position: 'absolute', left: p.x, top: p.y, width: p.w, height: p.h }}
         >
-          <Image source={p.art.src} style={[{ width: p.w, height: p.h }, pixelated]} />
+          <Image source={p.art.src} style={[{ width: p.w, height: p.h, opacity: p.o.id === drag?.id ? 0.8 : 1 }, pixelated]} />
         </Pressable>
       ),
     });

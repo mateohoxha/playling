@@ -1,9 +1,8 @@
 // The game HUD drawn over the full-screen island: wooden buttons, the Playling's portrait badge, and
 // side panels that slide in from the right so the island stays in view. Same UI kit as the rest
 // of the app (tools/build-ui.mjs).
-import * as ScreenOrientation from 'expo-screen-orientation';
-import { useEffect, useState, type ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import type { ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, FadeOut, SlideInRight, SlideOutRight } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { InSheet, PixelText } from './components';
@@ -49,35 +48,14 @@ export function HudChip({ icon, text, onPress, on, label }: { icon?: string; tex
   );
 }
 
-/**
- * The HUD's distance from each screen edge. In landscape iOS reports the same safe inset on both
- * sides, but only one side has the camera cut-out; the other only has a rounded corner. Things in the
- * middle of the edges can sit close to that side.
- */
-/** Gap between the right-hand button column and a plain screen edge. */
-const MIDDLE = 22;
-
+/** The HUD's distance from each screen edge: the safe area, and at least 8-12 points. */
 export function useHudEdges() {
   const insets = useSafeAreaInsets();
-  const [notch, setNotch] = useState<'left' | 'right' | null>(null);
-  useEffect(() => {
-    if (Platform.OS !== 'ios') return;
-    // Interface landscape-left has the top of the phone (the cut-out) on the right, and vice versa.
-    const side = (o: ScreenOrientation.Orientation) =>
-      o === ScreenOrientation.Orientation.LANDSCAPE_LEFT ? 'right' : o === ScreenOrientation.Orientation.LANDSCAPE_RIGHT ? 'left' : null;
-    ScreenOrientation.getOrientationAsync().then((o) => setNotch(side(o))).catch(() => undefined);
-    const sub = ScreenOrientation.addOrientationChangeListener((e) => setNotch(side(e.orientationInfo.orientation)));
-    return () => ScreenOrientation.removeOrientationChangeListener(sub);
-  }, []);
-  const near = 12;
   return {
     top: Math.max(insets.top, 8),
     bottom: Math.max(insets.bottom, 8),
-    // Corners stay inside the safe area; the middle of the plain side can come in close.
-    left: Math.max(insets.left, near),
-    right: Math.max(insets.right, near),
-    middleLeft: notch === 'left' ? Math.max(insets.left, near) : MIDDLE,
-    middleRight: notch === 'right' ? Math.max(insets.right, near) : MIDDLE,
+    left: Math.max(insets.left, 12),
+    right: Math.max(insets.right, 12),
   };
 }
 
