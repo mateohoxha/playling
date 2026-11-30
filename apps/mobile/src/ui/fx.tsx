@@ -87,8 +87,10 @@ const MARGIN = 2; // cells of beach and sea round the island (./iso)
  * coordinates to points). `under` goes between the ground and the objects (water and grass); the
  * rest goes on top.
  */
-export function IslandFX({ layer, N, size, k, objects, origin, phase, seed, toScreen, width, height }: {
+export function IslandFX({ layer, N, size, k, objects, origin, phase, seed, toScreen, width, height, sun = true }: {
   layer: 'under' | 'over';
+  /** Draw the sunlight gradient here (off when the screen draws it over everything, see ScreenGrade). */
+  sun?: boolean;
   N: number; size: number; k: number;
   objects: FxObject[]; origin: { x0: number; y0: number }; phase: Phase; seed: number;
   toScreen: Proj; width: number; height: number;
@@ -111,9 +113,25 @@ export function IslandFX({ layer, N, size, k, objects, origin, phase, seed, toSc
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { width, height }]}>
       {g.wash ? <View style={[StyleSheet.absoluteFill, { backgroundColor: g.wash }, blend('multiply')]} /> : null}
       {g.warm ? <View style={[StyleSheet.absoluteFill, { backgroundColor: g.warm }, blend('soft-light')]} /> : null}
-      {g.sun ? <SunLight w={width} h={height} colour={g.sun[0]} strength={g.sun[1]} /> : null}
+      {sun && g.sun ? <SunLight w={width} h={height} colour={g.sun[0]} strength={g.sun[1]} /> : null}
       {g.lights > 0 ? <LightPools objects={lights} origin={origin} tile={tile} strength={g.lights} toScreen={toScreen} /> : null}
       <Particles phase={phase} objects={objects} origin={origin} size={size} tile={tile} unit={unit} seed={seed} toScreen={toScreen} />
+    </View>
+  );
+}
+
+/**
+ * The time-of-day grade for the whole screen round a zoomable island: `under` tints the open sea
+ * behind the island picture exactly as the picture tints its own sea, so the edge never shows;
+ * `over` is the sunlight gradient, fixed to the screen rather than the picture.
+ */
+export function ScreenGrade({ layer, phase, width, height }: { layer: 'under' | 'over'; phase: Phase; width: number; height: number }) {
+  const g = GRADE[phase];
+  if (layer === 'over') return g.sun ? <View pointerEvents="none" style={StyleSheet.absoluteFill}><SunLight w={width} h={height} colour={g.sun[0]} strength={g.sun[1]} /></View> : null;
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {g.wash ? <View style={[StyleSheet.absoluteFill, { backgroundColor: g.wash }, blend('multiply')]} /> : null}
+      {g.warm ? <View style={[StyleSheet.absoluteFill, { backgroundColor: g.warm }, blend('soft-light')]} /> : null}
     </View>
   );
 }

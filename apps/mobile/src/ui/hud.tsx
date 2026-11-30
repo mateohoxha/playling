@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, FadeOut, SlideInRight, SlideOutRight } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bar, InSheet, PixelText } from './components';
+import { InSheet, PixelText } from './components';
 import { Icon, NineSlice } from './NineSlice';
 import { colors } from './theme';
 
@@ -20,7 +20,7 @@ export function HudButton({ icon, label, onPress, active, gold, size = 52 }: {
 }) {
   const base = gold || active ? 'button_gold' : 'button_wood';
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!active }} hitSlop={4} style={{ alignItems: 'center', width: size + 12 }}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!active }} hitSlop={4} style={{ alignItems: 'center', width: size }}>
       {({ pressed }) => (
         <>
           <NineSlice name={pressed ? (`${base}_pressed` as const) : base} style={{ width: size, height: size }} contentStyle={styles.hudInner}>
@@ -48,35 +48,51 @@ export function HudChip({ icon, text, onPress, on, label }: { icon?: string; tex
   );
 }
 
-/** The portrait badge in the top-left corner: who this is, how they feel, and how close the next stage is. */
-export function PortraitBadge({ portrait, title, code, subtitle, progress, progressLabel, onPress }: {
-  portrait: ReactNode;
+/** The HUD's distance from each screen edge: the safe area, and at least 8-12 points. */
+export function useHudEdges() {
+  const insets = useSafeAreaInsets();
+  return {
+    top: Math.max(insets.top, 8),
+    bottom: Math.max(insets.bottom, 8),
+    left: Math.max(insets.left, 12),
+    right: Math.max(insets.right, 12),
+  };
+}
+
+/** The compact portrait badge in the top-left corner: who this is, how they feel, how close the next stage is. */
+export function PortraitBadge({ portrait, title, code, subtitle, progress, onPress }: {
+  /** Draws the creature so its box is `box` points square; the badge centres it in its window. */
+  portrait(box: number): ReactNode;
   title?: string;
   code?: string;
   subtitle: string;
   progress?: number;
-  progressLabel?: string;
   onPress?(): void;
 }) {
+  const inner = PORTRAIT - 4, box = inner * 1.15; // a touch bigger than the window, so the body (not the empty canvas) fills it
   return (
     <Pressable onPress={onPress} disabled={!onPress} accessibilityRole="button" accessibilityLabel={`${code ?? title}, ${subtitle}`}>
-      <NineSlice name="panel_wood" contentStyle={styles.badgeInner}>
-        <NineSlice name="slot" contentStyle={styles.portrait}>{portrait}</NineSlice>
-        <View style={{ gap: 3, width: 150 }}>
-          {code ? <PixelText code numberOfLines={1} style={styles.badgeCode}>{code}</PixelText> : null}
-          {title ? <PixelText bold numberOfLines={1} style={styles.badgeTitle}>{title}</PixelText> : null}
-          <PixelText numberOfLines={1} style={styles.badgeSub}>{subtitle}</PixelText>
-          {progress !== undefined ? (
-            <View style={{ gap: 2 }}>
-              <Bar value={progress} max={1} color={progress >= 1 ? colors.mint : colors.gold} />
-              {progressLabel ? <PixelText numberOfLines={1} style={styles.badgeTiny}>{progressLabel}</PixelText> : null}
-            </View>
-          ) : null}
-        </View>
-      </NineSlice>
+      {({ pressed }) => (
+        <NineSlice name={pressed ? 'button_wood_pressed' : 'button_wood'} contentStyle={styles.badgeInner}>
+          <View style={styles.portrait}>
+            <View style={{ position: 'absolute', left: (inner - box) / 2, top: (inner - box) / 2 }}>{portrait(box)}</View>
+          </View>
+          <View style={{ gap: 2, width: 128 }}>
+            {code ? <PixelText code numberOfLines={1} style={styles.badgeCode}>{code}</PixelText> : null}
+            {title ? <PixelText bold numberOfLines={1} style={styles.badgeCode}>{title}</PixelText> : null}
+            <PixelText numberOfLines={1} style={styles.badgeSub}>{subtitle}</PixelText>
+            {progress !== undefined ? (
+              <View style={styles.miniTrack}>
+                <View style={[styles.miniFill, { width: `${Math.round(Math.min(1, progress) * 100)}%`, backgroundColor: progress >= 1 ? colors.mint : colors.gold }]} />
+              </View>
+            ) : null}
+          </View>
+        </NineSlice>
+      )}
     </Pressable>
   );
 }
+const PORTRAIT = 44;
 
 /** A side panel that slides in from the right over the island; tapping the island side closes it. */
 export function SidePanel({ title, icon, onClose, children, wide }: {
@@ -137,12 +153,12 @@ const styles = StyleSheet.create({
   hudInner: { flex: 1, alignItems: 'center', justifyContent: 'center', marginTop: -2 },
   hudLabel: { fontSize: 12, lineHeight: 14, color: colors.cream, letterSpacing: 0.3, marginTop: -1, textShadowColor: colors.night, textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 0 },
   chipInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 30 },
-  badgeInner: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  portrait: { width: 64, height: 64, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' },
-  badgeCode: { fontSize: 17, color: colors.parchment },
-  badgeTitle: { fontSize: 17, color: colors.parchment },
+  badgeInner: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  portrait: { width: PORTRAIT, height: PORTRAIT, overflow: 'hidden', backgroundColor: colors.nightSoft, borderWidth: 2, borderColor: colors.woodDark, borderRadius: 4 },
+  badgeCode: { fontSize: 15, color: colors.parchment },
   badgeSub: { fontSize: 13, color: colors.cream },
-  badgeTiny: { fontSize: 13, color: colors.muted },
+  miniTrack: { height: 6, borderRadius: 3, backgroundColor: colors.night, overflow: 'hidden', marginTop: 2 },
+  miniFill: { height: '100%', borderRadius: 3 },
   scrim: { backgroundColor: 'rgba(31,23,36,0.35)' },
   sheet: { position: 'absolute', right: 0, top: 0, bottom: 0, paddingLeft: 0 },
   sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },

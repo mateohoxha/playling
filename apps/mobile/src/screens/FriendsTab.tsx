@@ -39,7 +39,7 @@ export function FriendsTab({ me }: { me: Me }) {
     <View style={{ gap: 20 }}>
       <Panel>
         <SectionTitle>Your Playling’s card</SectionTitle>
-        <ShareCard ref={ref} creature={creature} growth={me.growth!} />
+        <ShareCard ref={ref} creature={creature} growth={me.growth!} fill />
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1 }}><GoldButton label="Share" onPress={() => share(creature.code)} /></View>
           <View style={{ flex: 1 }}>
