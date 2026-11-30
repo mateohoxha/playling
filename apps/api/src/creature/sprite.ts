@@ -211,13 +211,15 @@ function eyesLayer(stage: Stage, body: Body, eyes: string | undefined, mood: Moo
   return null;
 }
 
-/** The creature's idle row: one frame per column, cell x scale pixels each. */
-export function renderSprite(genes: SpriteGenes, stage: Stage, mood: Mood = 'normal'): Buffer {
+interface Ctx {
+  stage: Stage; body: Body; cell: number; baseBox: Box & { top: number };
+  tail: Png | null; ears: Png | null; eyes: Png | null; pattern: string | null;
+  inEyes(x: number, y: number): boolean;
+}
+function context(genes: SpriteGenes, stage: Stage, mood: Mood): Ctx {
   const body: Body = genes.body === 'fourlegged' ? 'fourlegged' : 'upright';
-  const { cell, scale, frames } = STAGES[stage];
-  const n = frames[body];
-  const pal = palettes.palettes.find((p) => p.id === genes.palette) ?? palettes.palettes[0];
-  const base = frame(stage, body, 0), baseBox = silhouette(base);
+  const { cell } = STAGES[stage];
+  const baseBox = silhouette(frame(stage, body, 0));
   const tail = genes.tail && genes.tail !== 'none' && genes.tail !== 'nub' ? part(stage, body, `tail_${genes.tail}`) : null;
   const ears = genes.ears_horns && genes.ears_horns !== 'none' ? part(stage, body, `ears_${genes.ears_horns}`) : null;
   const eyeName = eyesLayer(stage, body, genes.eyes, mood);
@@ -225,51 +227,84 @@ export function renderSprite(genes: SpriteGenes, stage: Stage, mood: Mood = 'nor
   const eyeBoxes = parts.eyes[stage][body];
   const inEyes = (x: number, y: number) => [eyeBoxes.L, eyeBoxes.R].some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
   const pattern = genes.pattern && genes.pattern !== 'none' ? genes.pattern : null;
+  return { stage, body, cell, baseBox, tail, ears, eyes, pattern, inEyes };
+}
 
-  const out = new PNG({ width: n * cell * scale, height: cell * scale });
-  for (let f = 0; f < n; f++) {
-    const fr = frame(stage, body, f);
-    const dy = silhouette(fr).top - baseBox.top; // parts follow the body's bob
-    const c = new PNG({ width: cell, height: cell });
-    over(c, fr, 0, 0);
-    if (tail) under(c, tail, 0, dy); // tails sit behind the body
-    if (pattern) {
-      for (let y = 0; y < cell; y++) for (let x = 0; x < cell; x++) {
-        const i = (y * cell + x) * 4;
-        if (!c.data[i + 3] || inEyes(x, y - dy)) continue;
-        const h = hex(c.data[i], c.data[i + 1], c.data[i + 2]);
-        if (!PATTERN_ON.has(h)) continue;
-        const tone = patternTone(pattern, x, y - dy, baseBox, cell);
-        const to = tone === 'dark' ? DARKER[h] : tone === 'light' ? (h.startsWith('#') && ['#68BD98', '#8AD5A8', '#B0E8BE', '#D6F6DA', '#F0FCEB'].includes(h) ? '#F0FCEB' : LIGHTER) : tone === 'blush' ? BLUSH : null;
-        if (to) [c.data[i], c.data[i + 1], c.data[i + 2]] = rgb(to);
-      }
-    }
-    if (eyes) {
-      // The body's eyes move a pixel between frames; wipe them so none of the round eyes peek out.
-      for (const [x0, y0, x1, y1] of parts.eyeErase?.boxes[stage]?.[body] ?? []) {
-        for (let y = y0 + dy; y <= y1 + dy; y++) for (let x = x0; x <= x1; x++) {
-          if (x < 0 || y < 0 || x >= cell || y >= cell) continue;
-          const i = (y * cell + x) * 4;
-          if (c.data[i + 3] && ERASE_COLOURS.has(hex(c.data[i], c.data[i + 1], c.data[i + 2]))) [c.data[i], c.data[i + 1], c.data[i + 2]] = rgb(parts.eyeErase!.skin);
-        }
-      }
-      over(c, eyes, 0, dy);
-    }
-    if (ears) over(c, ears, 0, dy);
-    // Recolour the skin ramp, then scale up with nearest neighbour.
+/**
+ * One idle frame with every part, in the master's colours and at art size. `tail: false` leaves the
+ * tail out (the animator draws it as its own layer, see ./anim.ts).
+ */
+function composeFrame(ctx: Ctx, f: number, { tail = true } = {}): Png {
+  const { stage, body, cell, baseBox, pattern, eyes, ears, inEyes } = ctx;
+  const fr = frame(stage, body, f);
+  const dy = silhouette(fr).top - baseBox.top; // parts follow the body's bob
+  const c = new PNG({ width: cell, height: cell });
+  over(c, fr, 0, 0);
+  if (tail && ctx.tail) under(c, ctx.tail, 0, dy); // tails sit behind the body
+  if (pattern) {
     for (let y = 0; y < cell; y++) for (let x = 0; x < cell; x++) {
       const i = (y * cell + x) * 4;
+      if (!c.data[i + 3] || inEyes(x, y - dy)) continue;
+      const h = hex(c.data[i], c.data[i + 1], c.data[i + 2]);
+      if (!PATTERN_ON.has(h)) continue;
+      const tone = patternTone(pattern, x, y - dy, baseBox, cell);
+      const to = tone === 'dark' ? DARKER[h] : tone === 'light' ? (['#68BD98', '#8AD5A8', '#B0E8BE', '#D6F6DA', '#F0FCEB'].includes(h) ? '#F0FCEB' : LIGHTER) : tone === 'blush' ? BLUSH : null;
+      if (to) [c.data[i], c.data[i + 1], c.data[i + 2]] = rgb(to);
+    }
+  }
+  if (eyes) {
+    // The body's eyes move a pixel between frames; wipe them so none of the round eyes peek out.
+    for (const [x0, y0, x1, y1] of parts.eyeErase?.boxes[stage]?.[body] ?? []) {
+      for (let y = y0 + dy; y <= y1 + dy; y++) for (let x = x0; x <= x1; x++) {
+        if (x < 0 || y < 0 || x >= cell || y >= cell) continue;
+        const i = (y * cell + x) * 4;
+        if (c.data[i + 3] && ERASE_COLOURS.has(hex(c.data[i], c.data[i + 1], c.data[i + 2]))) [c.data[i], c.data[i + 1], c.data[i + 2]] = rgb(parts.eyeErase!.skin);
+      }
+    }
+    over(c, eyes, 0, dy);
+  }
+  if (ears) over(c, ears, 0, dy);
+  return c;
+}
+
+/** Frames side by side, the skin ramp recoloured to the palette, scaled up with nearest neighbour. */
+function finishRow(frames: Png[], palette: string, scale: number): Buffer {
+  return PNG.sync.write(finishRowPng(frames, palette, scale), { deflateLevel: 6 });
+}
+function finishRowPng(frames: Png[], palette: string, scale: number): Png {
+  const pal = palettes.palettes.find((p) => p.id === palette) ?? palettes.palettes[0];
+  const cw = frames[0].width, ch = frames[0].height;
+  const out = new PNG({ width: frames.length * cw * scale, height: ch * scale });
+  frames.forEach((c, f) => {
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      const i = (y * cw + x) * 4;
       if (!c.data[i + 3]) continue;
       let px: RGB = [c.data[i], c.data[i + 1], c.data[i + 2]];
       if (SKIN.has(hex(...px))) px = swap(px, pal);
       for (let sy = 0; sy < scale; sy++) for (let sx = 0; sx < scale; sx++) {
-        const o = ((y * scale + sy) * out.width + (f * cell + x) * scale + sx) * 4;
+        const o = ((y * scale + sy) * out.width + (f * cw + x) * scale + sx) * 4;
         out.data[o] = px[0]; out.data[o + 1] = px[1]; out.data[o + 2] = px[2]; out.data[o + 3] = 255;
       }
     }
-  }
-  return PNG.sync.write(out, { deflateLevel: 6 });
+  });
+  return out;
 }
+
+/** The creature's idle row: one frame per column, cell x scale pixels each. */
+export function renderSprite(genes: SpriteGenes, stage: Stage, mood: Mood = 'normal'): Buffer {
+  const ctx = context(genes, stage, mood);
+  const n = STAGES[stage].frames[ctx.body];
+  return finishRow(Array.from({ length: n }, (_, f) => composeFrame(ctx, f)), genes.palette, STAGES[stage].scale);
+}
+
+/** What the animator needs: the bare body, the creature without its tail, and the tail alone. */
+export function animLayers(genes: SpriteGenes, stage: Stage, mood: Mood) {
+  const ctx = context(genes, stage, mood);
+  const body = frame(stage, ctx.body, 0);
+  const tail = ctx.tail ? (() => { const t = new PNG({ width: ctx.cell, height: ctx.cell }); over(t, ctx.tail!, 0, 0); return t; })() : null;
+  return { body, main: composeFrame(ctx, 0, { tail: false }), tail, bodyKind: ctx.body, cell: ctx.cell };
+}
+export { finishRow, finishRowPng, type Png };
 
 const cache = new Map<string, Buffer>();
 /** renderSprite with a small in-memory cache (genes never change, so entries never go stale). */

@@ -1,3 +1,5 @@
+import { usePrefs } from '../lib/prefs';
+import { feel } from '../lib/sound';
 import { createContext, useContext } from 'react';
 import { ActivityIndicator, View, Pressable, StyleSheet, Text, TextInput, type TextInputProps, type TextProps, type ViewProps } from 'react-native';
 import { NineSlice } from './NineSlice';
@@ -11,7 +13,11 @@ export function PixelText({ style, bold, code, ...props }: TextProps & { bold?: 
   const flat = StyleSheet.flatten([styles.text, style]) ?? {};
   const size = flat.fontSize ?? 16;
   // Creature codes are typed by people, so they use the body face (the pixel B/8 and 5/S look alike).
-  const family = code ? font.strong : bold ? font.bold : size >= DISPLAY_SIZE ? font.display : flat.fontFamily ?? font.regular;
+  // The cleaner-font setting (Settings > Accessibility) swaps the pixel face for the rounded one everywhere.
+  const { cleanFont } = usePrefs();
+  const family = cleanFont
+    ? (code || bold || size >= DISPLAY_SIZE ? font.strong : flat.fontFamily && flat.fontFamily !== font.bold && flat.fontFamily !== font.display ? flat.fontFamily : font.regular)
+    : code ? font.strong : bold ? font.bold : size >= DISPLAY_SIZE ? font.display : flat.fontFamily ?? font.regular;
   const fix = !bold && !code && family === font.regular && size < MIN_BODY_SIZE ? { fontSize: MIN_BODY_SIZE } : null;
   return <Text {...props} style={[flat, { fontFamily: family }, code && { letterSpacing: 1 }, fix]} />;
 }
@@ -48,7 +54,7 @@ export function GoldButton({ label, onPress, disabled, busy, kind = 'gold' }: {
   const off = disabled || busy;
   const text = kind === 'gold' ? colors.woodDark : colors.cream;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={off} onPress={onPress} style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={off} onPress={() => { feel('tap', 'tap'); onPress(); }} style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.97 : 1 }] })}>
       {({ pressed }) => (
         <NineSlice
           name={off ? 'button_disabled' : pressed ? (`${base}_pressed` as const) : base}
@@ -89,7 +95,7 @@ export function Bar({ value, max, color = colors.gold }: { value: number; max: n
 /** A small pressable tag, for choices like genres or themes. */
 export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPress?(): void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!on }}>
+    <Pressable onPress={onPress && (() => { feel('tap', 'tap'); onPress(); })} accessibilityRole="button" accessibilityState={{ selected: !!on }}>
       <NineSlice name={on ? 'chip_on' : 'chip'} contentStyle={{ paddingHorizontal: 2 }}>
         <PixelText style={{ fontSize: 14, color: on ? colors.woodDark : colors.parchment }}>{label}</PixelText>
       </NineSlice>

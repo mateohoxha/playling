@@ -45,9 +45,13 @@ layered on top in the app.
 - **Parts** (ears, tails, eyes) are separate layers in `art/parts`, painted directly on each HD body
   with PixelLab inpaint (`tools/hd-parts-inpaint.mjs`). Parts never cover the eyes, and eye layers
   replace the whole eye area.
-- **Animation (current):** a code-made breathing idle (`tools/hd-sheets.mjs`) and code-made Adult
-  happy and sleepy emotes using the HD closed-eye layers. Planned: hand-animated frames (see
-  "Next" below).
+- **Animation:** a code-made breathing idle (`tools/hd-sheets.mjs`), plus walk, hop (happy) and sleep
+  rows for every stage and body, drawn by the API on the finished creature (`apps/api/src/creature/anim.ts`,
+  `sprite.png?anim=walk|hop|sleep`): the legs (where the silhouette splits into feet) step on their own,
+  the body sways and bobs over them, the tail wags as its own layer, and worn items ride on the body.
+  Working on the finished creature keeps every palette, pattern and part lined up in every frame.
+  PixelLab's image animation was tried on the bare bodies and rejected: it closed the eyes at random and
+  moved the head, so ears, eyes and tails could not be laid on top. Previews: `art/previews/anim-*.gif`.
 
 ## 4. Island
 
@@ -76,6 +80,17 @@ layered on top in the app.
   landmarks (petals, leaves, dust, sparks, embers).
 - **Gilded items** pulse with a gold glow and twinkle.
 - Effects stay subtle: they support the art and never hide it.
+
+## 5b. Sound and feel
+
+- **Music and sound effects** are made with PixelLab's audio tools on Playling's PixelLab account:
+  a cozy chiptune day loop and a night lullaby (`make_music_loop`, the loop section cut out so it repeats
+  cleanly), and 14 short effects (tap, panel open and close, place, remove, happy chirp, wake-up yawn,
+  equip, unlock, evolve, hatch, gentle error, materials gained, footsteps). Files in
+  `apps/mobile/assets/sound`, levelled with ffmpeg; played through `src/lib/sound.ts` (expo-audio).
+- **Haptics:** light taps on buttons, a medium thud on placing, success on unlocks (expo-haptics).
+- **Settings:** music, sound effects, vibration, and a cleaner-font switch (Accessibility) that shows
+  every text in Nunito instead of the pixel face (`src/lib/prefs.ts`).
 
 ## 6. UI
 
@@ -106,6 +121,5 @@ layered on top in the app.
 
 ## 8. Next
 
-- **Hand-animated creatures:** PixelLab-animated idle (blink, ear and tail wiggle), happy hop and
-  sleepy loops for every stage and body, replacing the code-made breathing and emotes. About
-  300–500 generations.
+- Hand-drawn idle details (blink, ear twitch) could replace the code-made breathing later; the puppet
+  rig in `anim.ts` takes per-frame layers if that art is ever made.

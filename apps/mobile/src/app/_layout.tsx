@@ -9,12 +9,15 @@ import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { preloadArt } from '../lib/preload';
+import { prefsReady } from '../lib/prefs';
+import { preloadSounds } from '../lib/sound';
 import { SessionProvider, useSession } from '../lib/session';
 import { ScreenBackground } from '../ui/ScreenBackground';
 
 SplashScreen.preventAutoHideAsync();
 // Start fetching the art straight away, while the session and fonts load behind the splash.
-const artReady = preloadArt();
+const artReady = Promise.all([preloadArt(), prefsReady]);
+preloadSounds();
 // Playling is a landscape game. app.json locks builds; this also locks Expo Go, which rotates freely.
 if (Platform.OS !== 'web') ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE).catch(() => undefined);
 

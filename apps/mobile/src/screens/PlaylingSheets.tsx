@@ -1,7 +1,8 @@
 // The Playling's panels: mood, growth, traits, its card, the wardrobe, and the evolution celebration.
+import { feel } from '../lib/sound';
 import { GildedGlow } from '../ui/fx';
 import { NineSlice } from '../ui/NineSlice';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Modal, Pressable, StyleSheet, View, type ModalProps } from 'react-native';
 import * as ItemArt from '../../assets/sprites/items';
 import type { Growth, Item, Me, Slot } from '../lib/api';
@@ -141,6 +142,7 @@ function ItemsPanel({ growth, onChanged, call }: { growth: Growth; onChanged(): 
     const wearing = growth.equipped[item.slot]?.replace(/_gilded$/, '') === item.id;
     try {
       await call('/creature/equip', { method: 'POST', body: { slot: item.slot, itemId: wearing ? null : item.id } });
+      if (!wearing) feel('equip', 'light');
       onChanged();
       setPicked(null);
     } catch (e) {
@@ -202,6 +204,7 @@ function Recent({ growth }: { growth: Growth }) {
 export function EvolutionModal({ me, onClose }: { me: Me; onClose(): Promise<void> }) {
   const { ref, share } = useShareCard();
   const [busy, setBusy] = useState(false);
+  useEffect(() => feel('evolve', 'success'), []);
   return (
     <Modal transparent animationType="fade" supportedOrientations={LANDSCAPE}>
       <View style={styles.modalBg}>

@@ -77,7 +77,7 @@ export function themeSpot(theme: string): { x: number; y: number } {
 /** Cost of a decoration, split across its materials: small 5, medium 15, large 40 over two. */
 export function costOf(id: string): Record<string, number> {
   const d = decoration(id);
-  if (!d) return {};
+  if (!d || d.shop) return {};
   const amount = growthRules.island.decoration_costs[d.size].amount;
   const each = Math.ceil(amount / d.materials.length);
   return Object.fromEntries(d.materials.map((m) => [m, each]));

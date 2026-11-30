@@ -6,18 +6,21 @@
 //   bottom left   settings, time of day and Decorate (build mode); pinch to zoom, drag to pan
 //   build mode    hint on top, Done top right, decorations tray along the bottom (tip the first time)
 //   after a sync  the materials each game earned, flying into the Decorate button
-import { useCallback, useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View, useWindowDimensions, type LayoutRectangle } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Animated, Easing, Platform, Pressable, StyleSheet, View, useWindowDimensions, type LayoutRectangle } from 'react-native';
 import Reanimated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import type { Island, IslandObject, Me, SyncEarned } from '../lib/api';
 import { getFlag, setFlag } from '../lib/flags';
+import { setPref, usePrefs } from '../lib/prefs';
+import { feel, useMusic } from '../lib/sound';
 import { useSession } from '../lib/session';
 import { GoldButton, Panel, PixelText, SectionTitle } from '../ui/components';
-import { Creature, creatureBox, useHop } from '../ui/Creature';
+import { Creature, creatureBox, type CreatureAnim } from '../ui/Creature';
 import { PHASES, PHASE_LABEL, usePhase, type Phase } from '../ui/fx';
 import { GamesList } from '../ui/GamesList';
 import { HudButton, HudChip, PortraitBadge, SidePanel, Toast, useHudEdges } from '../ui/hud';
-import { freeSpot, IslandView, type Actor } from '../ui/IslandView';
+import { ACTOR_SHADOW, actorShadowBox, freeSpot, IslandView, takenCells, type Actor } from '../ui/IslandView';
+import { ISO_H, ISO_W } from '../ui/iso';
 import { NineSlice } from '../ui/NineSlice';
 import { colors } from '../ui/theme';
 import { FriendsTab } from './FriendsTab';
@@ -86,14 +89,16 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
     return () => clearTimeout(t);
   }, [msg]);
 
-  async function run(fn: () => Promise<Island>, done?: string) {
+  async function run(fn: () => Promise<Island>, done?: string, sound?: 'place' | 'remove') {
     setBusy(true);
     setMsg(null);
     try {
       setIsland(await fn());
       if (done) setMsg(done);
+      if (sound) feel(sound, sound === 'place' ? 'medium' : 'light');
       return true;
     } catch (e) {
+      feel('nope', 'warning');
       setMsg((e as Error).message);
       return false;
     } finally {
@@ -106,7 +111,6 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
   const [happy, setHappy] = useState(celebrate);
   const [talking, setTalking] = useState(celebrate);
   const [hello, setHello] = useState(celebrate); // the first line after hatching
-  const { style: hopStyle, hop } = useHop();
   const mood = awake && growth.mood.id === 'sleepy' ? 'content' : growth.mood.id;
   const line = hello ? 'Hello! I just hatched!' : awake && growth.mood.id === 'sleepy' ? 'Oh! Hi! I was having the nicest nap.' : growth.mood.line;
   useEffect(() => {
@@ -120,9 +124,11 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
     return () => clearTimeout(t);
   }, [talking]);
   const pet = () => {
-    hop();
+    stopWalk();
     setHappy(true);
     setTalking(true);
+    if (growth.mood.id === 'sleepy' && !awake) feel('wake', 'medium');
+    else feel('happy', 'light');
     if (growth.mood.id === 'sleepy') setAwake(true);
   };
 
@@ -171,24 +177,79 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
   const editing = mode.kind !== 'view';
   const evolved = growth.stage !== 'egg' && growth.stage !== growth.stageSeen && !celebrate;
 
-  const spot = island ? freeSpot(island.size, island.window, island.objects) : null;
-  const actor: Actor | null = spot && !editing ? {
-    ...spot,
+  // Music: the day loop, and the lullaby once the sun is down.
+  useMusic(true, phase === 'dusk' || phase === 'night');
+
+  // Wandering: the Playling strolls between free cells and rests in between; a sleepy one naps where
+  // it is. The walk itself is a native animation from `pos` towards `walk.to`; pos jumps at the end.
+  const home = island ? freeSpot(island.size, island.window, island.objects) : null;
+  const taken = useMemo(() => (island ? takenCells(island.objects) : null), [island]);
+  const [stood, setPos] = useState<{ x: number; y: number } | null>(null);
+  // Where it last stopped, unless something now stands there (then home, the free spot nearest the middle).
+  const pos = stood && taken && !taken.has(`${Math.round(stood.x)},${Math.round(stood.y)}`) ? stood : home;
+  const [walk, setWalk] = useState<{ to: { x: number; y: number }; du: number; dv: number } | null>(null);
+  const [stroll] = useState(() => new Animated.Value(0));
+  const sleeping = mood === 'sleepy';
+  const resting = editing || talking || happy || sleeping || !!panel || !island;
+  const stopWalk = () => {
+    if (!walk) return;
+    stroll.stopAnimation((v) => {
+      if (pos) setPos({ x: pos.x + walk.du * v, y: pos.y + walk.dv * v });
+      setWalk(null);
+      stroll.setValue(0);
+    });
+  };
+  useEffect(() => {
+    if (resting || walk || !pos || !island || !taken) return;
+    const t = setTimeout(() => {
+      const to = wanderTarget(pos, island.size, island.window, taken);
+      if (!to) return;
+      const du = to.x - pos.x, dv = to.y - pos.y, dist = Math.hypot(du, dv);
+      setWalk({ to, du, dv });
+      stroll.setValue(0);
+      Animated.timing(stroll, { toValue: 1, duration: (dist / 1.1) * 1000, easing: Easing.linear, useNativeDriver: Platform.OS !== 'web' }).start(({ finished }) => {
+        if (!finished) return;
+        setPos(to);
+        setWalk(null);
+        stroll.setValue(0);
+      });
+    }, 2500 + Math.random() * 4500);
+    return () => clearTimeout(t);
+    // Restart the rest timer only when where it stands changes, not on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resting, walk, pos?.x, pos?.y, island, taken, stroll]);
+  useEffect(() => {
+    if (resting && walk) stopWalk();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resting]);
+
+  const anim: CreatureAnim | undefined = happy ? 'hop' : walk ? 'walk' : sleeping ? 'sleep' : undefined;
+  // On screen a step of +u goes right and down, +v goes left and down: walking right on screen faces right.
+  const flip = !!walk && walk.du - walk.dv > 0;
+  const actor: Actor | null = pos && !editing ? {
+    ...pos,
     size: (k, k1) => ({ width: actorPx(creature.stage, k, k1), height: actorPx(creature.stage, k, k1) }),
-    render: (k, k1) => (
-      <Pressable onPress={pet} accessibilityRole="button" accessibilityLabel={mood === 'sleepy' ? 'Wake your Playling' : 'Pet your Playling'} hitSlop={12}>
-        <Animated.View style={hopStyle}>
-          <Creature look={creature} mood={mood} happy={happy} zoom={actorPx(creature.stage, k, k1) / creatureBox(creature.stage)} />
+    render: (k, k1) => {
+      const sx = walk ? ((walk.du - walk.dv) * ISO_W) / 2 * k : 0, sy = walk ? ((walk.du + walk.dv) * ISO_H) / 2 * k : 0;
+      const move = walk ? { transform: [{ translateX: Animated.multiply(stroll, sx) }, { translateY: Animated.multiply(stroll, sy) }] } : null;
+      const a = actorPx(creature.stage, k, k1);
+      return (
+        <Animated.View style={move}>
+          <View pointerEvents="none" style={{ position: 'absolute', backgroundColor: ACTOR_SHADOW, ...actorShadowBox(a, a, k) }} />
+          <Pressable onPress={pet} accessibilityRole="button" accessibilityLabel={mood === 'sleepy' ? 'Wake your Playling' : 'Pet your Playling'} hitSlop={12}>
+            <Creature look={creature} mood={mood} happy={happy} anim={anim} flip={flip} zoom={actorPx(creature.stage, k, k1) / creatureBox(creature.stage)} />
+          </Pressable>
         </Animated.View>
-      </Pressable>
-    ),
+      );
+    },
     overlay: talking ? <Speech text={line} /> : null,
+    ownShadow: true,
   } : null;
 
   const onTile = async (x: number, y: number) => {
     if (mode.kind === 'place') {
       const body = { kind: mode.landmark ? 'landmark' : 'decoration', ref: mode.ref, x, y };
-      if (await run(() => call<Island>('/island/objects', { method: 'POST', body }), mode.landmark ? `${island?.landmarkTray.find((l) => l.theme === mode.ref)?.name} is on your island!` : undefined)) setMode({ kind: 'edit' });
+      if (await run(() => call<Island>('/island/objects', { method: 'POST', body }), mode.landmark ? `${island?.landmarkTray.find((l) => l.theme === mode.ref)?.name} is on your island!` : undefined, 'place')) setMode({ kind: 'edit' });
     } else {
       setSelected(null);
     }
@@ -200,7 +261,7 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
   // Hold an object and drag it: it lands where you let go.
   const onMoveObject = (o: IslandObject, x: number, y: number) => {
     setSelected(null);
-    return run(() => call<Island>(`/island/objects/${o.id}`, { method: 'PATCH', body: { x, y } }));
+    return run(() => call<Island>(`/island/objects/${o.id}`, { method: 'PATCH', body: { x, y } }), undefined, 'place');
   };
   const hint =
     mode.kind === 'place' ? `Tap a free spot for the ${mode.landmark ? island?.landmarkTray.find((l) => l.theme === mode.ref)?.name : island?.catalog.find((c) => c.id === mode.ref)?.name}.`
@@ -238,7 +299,7 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
             <RemoveBubble
               selected={selected}
               busy={busy}
-              onRemove={async () => { if (await run(() => call<Island>(`/island/objects/${selected.id}`, { method: 'DELETE' }), selected.kind === 'landmark' ? `${selected.name} is back in your tray.` : undefined)) setSelected(null); }}
+              onRemove={async () => { if (await run(() => call<Island>(`/island/objects/${selected.id}`, { method: 'DELETE' }), selected.kind === 'landmark' ? `${selected.name} is back in your tray.` : undefined, 'remove')) setSelected(null); }}
               onClose={() => setSelected(null)}
             />
           ) : null}
@@ -325,6 +386,22 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
   );
 }
 
+/**
+ * Somewhere to stroll to: a random free cell 2 to 4 cells away along a clear straight line, or null.
+ */
+function wanderTarget(from: { x: number; y: number }, size: number, w: { x0: number; y0: number }, taken: Set<string>) {
+  const fx = Math.round(from.x), fy = Math.round(from.y);
+  const free = (x: number, y: number) => x >= w.x0 && y >= w.y0 && x < w.x0 + size && y < w.y0 + size && !taken.has(`${x},${y}`);
+  for (let tries = 0; tries < 24; tries++) {
+    const dx = Math.round((Math.random() * 2 - 1) * 4), dy = Math.round((Math.random() * 2 - 1) * 4);
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 2 || !free(fx + dx, fy + dy)) continue;
+    let clear = true;
+    for (let t = 0.1; t < 1 && clear; t += 0.1) clear = free(Math.round(from.x + (fx + dx - from.x) * t), Math.round(from.y + (fy + dy - from.y) * t));
+    if (clear) return { x: fx + dx, y: fy + dy };
+  }
+  return null;
+}
+
 /** A speech bubble over the Playling's head. */
 function Speech({ text }: { text: string }) {
   return (
@@ -355,6 +432,7 @@ function Settings({ me, syncBusy, onSync, onSignOut }: { me: Me; syncBusy: boole
           <PixelText style={styles.muted}>No Steam account linked. Games added by hand still grow your Playling.</PixelText>
         )}
       </Panel>
+      <SoundSettings />
       <Panel>
         <SectionTitle>Account</SectionTitle>
         <PixelText style={styles.muted}>{me.user.email}</PixelText>
@@ -364,7 +442,36 @@ function Settings({ me, syncBusy, onSync, onSignOut }: { me: Me; syncBusy: boole
   );
 }
 
+/** Music, sounds, vibration, and the cleaner font for people who find the pixel font hard to read. */
+function SoundSettings() {
+  const p = usePrefs();
+  const row = (label: string, note: string, on: boolean, flip: () => void) => (
+    <View style={styles.prefRow}>
+      <View style={{ flex: 1 }}>
+        <PixelText>{label}</PixelText>
+        <PixelText style={styles.muted}>{note}</PixelText>
+      </View>
+      <HudChip text={on ? 'On' : 'Off'} on={on} label={`${label}: ${on ? 'on' : 'off'}`} onPress={flip} />
+    </View>
+  );
+  return (
+    <>
+      <Panel>
+        <SectionTitle>Sound</SectionTitle>
+        {row('Music', 'Cozy island tunes, a lullaby at night', p.music, () => setPref('music', !p.music))}
+        {row('Sound effects', 'Taps, pops and happy chirps', p.sounds, () => setPref('sounds', !p.sounds))}
+        {row('Vibration', 'Light taps on your phone', p.haptics, () => setPref('haptics', !p.haptics))}
+      </Panel>
+      <Panel>
+        <SectionTitle>Accessibility</SectionTitle>
+        {row('Cleaner font', 'Every text in a rounded, easy-to-read font instead of the pixel font', p.cleanFont, () => setPref('cleanFont', !p.cleanFont))}
+      </Panel>
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
+  prefRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   abs: { position: 'absolute' },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   column: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center', gap: 4 },

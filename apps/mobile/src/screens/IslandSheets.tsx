@@ -76,17 +76,20 @@ export function DecorTray({ island, placing, onPick, startTab = null }: { island
   const landmarks = island.landmarkTray;
   const known = (m: string) => (island.materials.earned[m] ?? 0) > 0;
   const mats = Object.keys(MATERIAL_NAMES).filter(known);
-  const visible = island.catalog.filter((d) => d.materials.every(known));
-  const active = tab === LANDMARKS ? (landmarks.length ? LANDMARKS : null) : tab && mats.includes(tab) ? tab : null;
-  const locked = (active === LANDMARKS ? [] : island.catalog)
+  // Shop decorations live on their own tab until the shop opens.
+  const shopItems = island.catalog.filter((d) => d.shop);
+  const catalog = island.catalog.filter((d) => !d.shop);
+  const visible = catalog.filter((d) => d.materials.every(known));
+  const active = tab === LANDMARKS ? (landmarks.length ? LANDMARKS : null) : tab === SHOP ? SHOP : tab && mats.includes(tab) ? tab : null;
+  const locked = (active === LANDMARKS || active === SHOP ? [] : catalog)
     .filter((d) => !d.materials.every(known) && (!active || d.materials.includes(active)))
     .sort((a, b) => a.materials.filter((m) => !known(m)).length - b.materials.filter((m) => !known(m)).length || sizeRank[a.size] - sizeRank[b.size]);
-  const shown = (active === LANDMARKS ? [] : visible)
+  const shown = (active === LANDMARKS || active === SHOP ? [] : visible)
     .filter((d) => !active || d.materials.includes(active))
     .sort((a, b) => Number(b.affordable) - Number(a.affordable) || sizeRank[a.size] - sizeRank[b.size]);
   return (
     <View style={styles.tray}>
-      {mats.length || landmarks.length ? (
+      {mats.length || landmarks.length || shopItems.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={styles.tabs}>
           <TrayTab label="All decorations" on={!active} onPress={() => setTab(null)}>
             <PixelText bold style={[styles.tabText, !active && styles.tabTextOn]}>All</PixelText>
@@ -103,13 +106,20 @@ export function DecorTray({ island, placing, onPick, startTab = null }: { island
               <PixelText bold style={[styles.tabText, active === m && styles.tabTextOn]}>{island.materials.free[m] ?? 0}</PixelText>
             </TrayTab>
           ))}
+          {shopItems.length ? (
+            <TrayTab label={`Shop, ${shopItems.length} decorations coming soon`} on={active === SHOP} onPress={() => setTab(SHOP)}>
+              <Icon name="gift" size={20} />
+              <PixelText bold style={[styles.tabText, active === SHOP && styles.tabTextOn]}>Shop</PixelText>
+            </TrayTab>
+          ) : null}
         </ScrollView>
       ) : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={styles.tiles}>
         {(!active || active === LANDMARKS) ? landmarks.map((l) => (
           <LandmarkTile key={l.theme} l={l} selected={placing === l.theme} onPick={() => onPick(l.theme, true)} />
         )) : null}
-        {!mats.length && active !== LANDMARKS ? (
+        {active === SHOP ? shopItems.map((d) => <ShopTile key={d.id} d={d} />) : null}
+        {!mats.length && active !== LANDMARKS && active !== SHOP ? (
           <NineSlice name="panel_inset" style={styles.empty} contentStyle={styles.emptyInner}>
             <Icon name="tab_games" size={32} />
             <PixelText style={styles.emptyText}>Play a game to earn your first materials. Each genre gives its own.</PixelText>
@@ -130,6 +140,22 @@ export function DecorTray({ island, placing, onPick, startTab = null }: { island
 }
 const sizeRank = { small: 0, medium: 1, large: 2 } as const;
 const LANDMARKS = 'landmarks';
+const SHOP = 'shop';
+
+/** A shop decoration: shown so players can look forward to it, not placeable until the shop opens. */
+function ShopTile({ d }: { d: Deco }) {
+  const art = World.art[d.id];
+  return (
+    <View style={{ width: 96 }} accessibilityLabel={`${d.name}, ${d.shopSet ?? 'shop'} set, coming with the shop`}>
+      <NineSlice name="slot" contentStyle={styles.decoInner}>
+        {art ? <Art source={art.src} style={{ width: 36, height: 36 }} resizeMode="contain" /> : null}
+        <PixelText numberOfLines={1} style={styles.decoName}>{d.name}</PixelText>
+        <PixelText numberOfLines={1} style={[styles.unlock, { color: colors.goldLight }]}>{d.shopSet ?? 'Shop'}</PixelText>
+      </NineSlice>
+      <View style={styles.canBuild} pointerEvents="none"><Icon name="gift" size={16} /></View>
+    </View>
+  );
+}
 
 /** A built landmark waiting to be placed: free, always first in the tray. */
 function LandmarkTile({ l, selected, onPick }: { l: Island['landmarkTray'][number]; selected: boolean; onPick(): void }) {

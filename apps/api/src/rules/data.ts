@@ -91,9 +91,11 @@ export interface GrowthRules {
 }
 export interface Item { id: string; name: string; slot: 'hat' | 'held' | 'back' }
 export interface ItemsData { genre_items: Record<string, Item[]>; theme_items: Record<string, Item> }
-export interface Decoration { id: string; name: string; size: 'small' | 'medium' | 'large'; materials: string[] }
+/** `shop` names the shop set of a paid decoration: no materials, and it can't be built until bought. */
+export interface Decoration { id: string; name: string; size: 'small' | 'medium' | 'large'; materials: string[]; shop?: string }
 export interface DecorationsData {
   decorations: Decoration[];
+  shop_sets: Record<string, string>;
   theme_props: Record<string, Array<{ id: string; name: string }>>;
   theme_ground: Record<string, string>;
 }

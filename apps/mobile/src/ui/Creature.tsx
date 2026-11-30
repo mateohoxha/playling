@@ -50,13 +50,21 @@ export interface CreatureLook {
 /** Size of the box a creature takes at a zoom, for layouts. */
 export const creatureBox = (stage: Stage, zoom = 1) => STAGE[stage].cell * STAGE[stage].scale * zoom;
 
-export function Creature({ look, mood = 'content', zoom = 1, onPress, happy = false }: {
+/** Animated rows the server draws for every stage (apps/api/src/creature/anim.ts). */
+export type CreatureAnim = 'walk' | 'hop' | 'sleep';
+const ANIM_FPS: Record<CreatureAnim, number> = { walk: 10, hop: 12, sleep: 3 };
+
+export function Creature({ look, mood = 'content', zoom = 1, onPress, happy = false, anim, flip = false }: {
   look: CreatureLook;
   mood?: MoodId;
   zoom?: number;
   onPress?(): void;
   /** Play the happy emote (wake-up, celebration). */
   happy?: boolean;
+  /** Walk, hop or sleep instead of standing (needs a code: the server draws these). */
+  anim?: CreatureAnim;
+  /** Mirror left to right (walking the other way). */
+  flip?: boolean;
 }) {
   const { stage } = look;
   const body: Body = look.genes.body.id === 'fourlegged' ? 'fourlegged' : 'upright';
@@ -77,6 +85,23 @@ export function Creature({ look, mood = 'content', zoom = 1, onPress, happy = fa
   useEffect(() => {
     if (remoteBase) prefetch(['normal', 'happy', 'asleep'].map((m) => `${remoteBase}&mood=${m}&v=${SPRITE_VERSION}`));
   }, [remoteBase]);
+  // Animated rows: 8 frames on a cell a quarter bigger, bottom-centred over the creature's box.
+  // The server draws worn items into these rows, so what's worn is part of the address.
+  const eq = ['hat', 'held', 'back'].map((k) => look.equipped?.[k as keyof Equipped] ?? '').join(',');
+  const animBase = look.code ? `${API_URL}/public/creatures/${encodeURIComponent(look.code)}/sprite.png?stage=${stage}&v=${SPRITE_VERSION}&eq=${encodeURIComponent(eq)}&anim=` : null;
+  useEffect(() => {
+    if (animBase) prefetch(['walk', 'hop', 'sleep'].map((a) => animBase + a));
+  }, [animBase]);
+  const animUri = animBase && anim ? animBase + anim : null;
+  const [animReady, setAnimReady] = useState<string | null>(null);
+  const abox = Math.round(box * 1.25);
+  const animSprite = animUri ? (
+    <View pointerEvents="none" style={{ position: 'absolute', left: (box - abox) / 2, top: box - abox, width: abox, height: abox, opacity: animReady === animUri ? 1 : 0 }}>
+      <Sprite key={animUri} source={{ uri: animUri }} cell={abox} sheetWidth={8 * abox} sheetHeight={abox} row={0} frames={8} fps={ANIM_FPS[anim!]} onLoad={() => setAnimReady(animUri)} />
+    </View>
+  ) : null;
+  const animShown = !!animUri && animReady === animUri;
+
   const remoteSprite = remote ? (
     <View style={[StyleSheet.absoluteFill, { opacity: ready === remote ? 1 : 0 }]}>
       <Sprite
@@ -128,13 +153,19 @@ export function Creature({ look, mood = 'content', zoom = 1, onPress, happy = fa
   };
 
   const mark = MOOD_MARK[happy ? 'excited' : mood];
+  // While an animated row plays, the server has drawn the worn items into it.
   const content = (
     <View style={{ width: box, height: box }}>
-      {item('back')}
-      {sprite}
-      {remoteSprite}
-      {item('held')}
-      {item('hat')}
+      <View style={{ width: box, height: box, transform: flip ? [{ scaleX: -1 }] : undefined }}>
+        {animShown ? null : item('back')}
+        <View style={{ opacity: animShown ? 0 : 1 }}>
+          {sprite}
+          {remoteSprite}
+        </View>
+        {animSprite}
+        {animShown ? null : item('held')}
+        {animShown ? null : item('hat')}
+      </View>
       {mark && zoom >= 0.6 ? <MoodBubble mark={mark} sleepy={sleepy} zoom={zoom} /> : null}
     </View>
   );

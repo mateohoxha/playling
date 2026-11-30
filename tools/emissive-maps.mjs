@@ -14,7 +14,7 @@ const { PNG } = pngjs;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(root, 'art/source/objects-hd'), OUT = join(root, 'art/source/objects-hd-emissive');
 /** Only things that would be lit at night: buildings and light sources. */
-const CANDIDATES = /landmark|lamp|lantern|campfire|firefly|torch|jack_o|crystal|glow_mushroom|terminal|toro|obelisk/;
+const CANDIDATES = /landmark|lamp|lantern|campfire|firefly|torch|jack_o|crystal|glow_mushroom|terminal|toro|obelisk|candelabra|string_lights|neon|jukebox|lighthouse|cauldron|rune_stone/;
 
 function hsv(r, g, b) {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
@@ -26,7 +26,7 @@ function hsv(r, g, b) {
 /** Lights in their own right, where a big glowing area is right (a whole flame, a carved face, a crystal). */
 const WHOLE = /campfire|jack_o|obelisk|crystal|terminal|firefly/;
 /** Small light sources whose glass or paper is pale rather than saturated. */
-const LAMP = /lamp|lantern|toro|torch/;
+const LAMP = /lamp|lantern|toro|torch|candelabra|string_lights|lighthouse/;
 
 export function emissiveMap(img, name = '') {
   const { width: W, height: H, data } = img;

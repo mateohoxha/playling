@@ -9,7 +9,7 @@ import { GrowthService } from '../growth/growth.service.js';
 import { objectArtName, renderGround, renderIsland } from './ground.js';
 
 /** Bump when ground or object art changes: images are cached as immutable under these keys. */
-const ART_VERSION = 5;
+const ART_VERSION = 6;
 
 type ObjectRow = typeof schema.islandObjects.$inferSelect;
 type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
@@ -135,7 +135,9 @@ export class IslandService {
       materials: { earned: g.materials, free },
       catalog: decorations.decorations.map((d) => {
         const cost = costOf(d.id);
-        return { ...d, cost, footprint: footprint({ kind: 'decoration', ref: d.id }), affordable: Object.entries(cost).every(([m, n]) => (free[m] ?? 0) >= n) };
+        // Shop decorations show in the tray as "coming with the shop" until it opens.
+        const affordable = !d.shop && Object.entries(cost).every(([m, n]) => (free[m] ?? 0) >= n);
+        return { ...d, shopSet: d.shop ? decorations.shop_sets[d.shop] : null, cost, footprint: footprint({ kind: 'decoration', ref: d.id }), affordable };
       }),
       landmarks: g.landmarks,
       landmarkTray,
@@ -193,6 +195,7 @@ export class IslandService {
   async place(userId: string, ref: string, x: number, y: number) {
     const d = decoration(ref);
     if (!d) throw new BadRequestException('Unknown decoration');
+    if (d.shop) throw new ConflictException({ message: `${d.name} comes with the shop, which opens soon.`, reason: 'shop' });
     return this.db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'island:' + userId}))`);
       const g = await this.growth.view(userId);
