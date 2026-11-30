@@ -3,7 +3,7 @@ import { Redirect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useScreenInsets } from '../lib/screenInsets';
 import { API_URL, request } from '../lib/api';
 import { useSession } from '../lib/session';
 import { GoldButton, Panel, PixelText, Field } from '../ui/components';
@@ -17,7 +17,7 @@ const GOOGLE_ERRORS: Record<string, string> = {
 
 export default function SignIn() {
   const { token, signIn, signInWithGoogleCode } = useSession();
-  const insets = useSafeAreaInsets();
+  const insets = useScreenInsets();
   const [google, setGoogle] = useState(false);
   useEffect(() => {
     request<{ google: boolean }>('/auth/providers').then((p) => setGoogle(p.google)).catch(() => undefined);

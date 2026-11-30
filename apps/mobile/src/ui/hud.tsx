@@ -4,7 +4,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, FadeOut, SlideInRight, SlideOutRight } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useScreenInsets } from '../lib/screenInsets';
 import { InSheet, PixelText } from './components';
 import { Icon, NineSlice } from './NineSlice';
 import { colors } from './theme';
@@ -50,7 +50,7 @@ export function HudChip({ icon, text, onPress, on, label }: { icon?: string; tex
 
 /** The HUD's distance from each screen edge: the safe area, and at least 8-12 points. */
 export function useHudEdges() {
-  const insets = useSafeAreaInsets();
+  const insets = useScreenInsets();
   return {
     top: Math.max(insets.top, 8),
     bottom: Math.max(insets.bottom, 8),
@@ -103,7 +103,7 @@ export function SidePanel({ title, icon, onClose, children, wide }: {
   wide?: boolean;
 }) {
   const { width } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
+  const insets = useScreenInsets();
   const w = Math.min(wide ? 680 : 580, Math.max(400, width * (wide ? 0.66 : 0.58)), width - 40);
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">

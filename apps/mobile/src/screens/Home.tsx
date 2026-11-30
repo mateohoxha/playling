@@ -2,7 +2,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useScreenInsets } from '../lib/screenInsets';
 import type { Creature, Me, SyncEarned, SyncResponse } from '../lib/api';
 import { useSession } from '../lib/session';
 import { GoldButton, Panel, PixelText } from '../ui/components';
@@ -24,7 +24,7 @@ const LINK_ERRORS: Record<string, string> = {
 
 export function Home() {
   const { me, call, refresh, signOut } = useSession();
-  const insets = useSafeAreaInsets();
+  const insets = useScreenInsets();
   const [busy, setBusy] = useState<null | 'link' | 'sync' | 'hatch'>(null);
   const [error, setError] = useState<string | null>(null);
   const [hatching, setHatching] = useState<null | 'shake' | 'flash'>(null);
