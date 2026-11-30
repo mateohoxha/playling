@@ -3,18 +3,17 @@
 //
 //   top left      portrait badge (mood, progress to the next stage) -> Playling panel
 //   right edge    Playling, Items, Games, Friends, Stats -> side panels that slide in from the right
-//   bottom left   settings, time of day, zoom, and Decorate (build mode)
+//   bottom left   settings, time of day and Decorate (build mode); pinch to zoom, drag to pan
 //   build mode    hint on top, Done top right, decorations tray along the bottom
 import { useCallback, useEffect, useState } from 'react';
 import { Animated, Image, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Island, IslandObject, Me } from '../lib/api';
 import { useSession } from '../lib/session';
 import { GoldButton, Panel, PixelText, SectionTitle } from '../ui/components';
 import { Creature, creatureBox, useHop } from '../ui/Creature';
 import { PHASES, PHASE_LABEL, usePhase, type Phase } from '../ui/fx';
 import { GamesList } from '../ui/GamesList';
-import { HudButton, HudChip, PortraitBadge, SidePanel, Toast } from '../ui/hud';
+import { HudButton, HudChip, PortraitBadge, SidePanel, Toast, useHudEdges } from '../ui/hud';
 import { freeSpot, IslandView, type Actor } from '../ui/IslandView';
 import { NineSlice } from '../ui/NineSlice';
 import { colors } from '../ui/theme';
@@ -35,9 +34,8 @@ const STAGE_NAME: Record<string, string> = { hatchling: 'Hatchling', juvenile: '
 const CANVAS: Record<string, number> = { hatchling: 64, juvenile: 80, adult: 128 };
 /** On the island the Playling is drawn at the island's scale, but never smaller than 56 dp, so it stays the star. */
 export const actorPx = (stage: string, k: number) => Math.max(CANVAS[stage] * k, 56);
-const ZOOMS = [1, 2, 3];
-/** HUD column: 52 dp buttons with a label under each (64 dp wide with the label). */
-const BUTTON = 64;
+/** HUD column width: 52 dp buttons with a label under each. */
+const BUTTON = 52;
 
 export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChanged }: {
   me: Me;
@@ -51,11 +49,9 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
   const creature = me.creature!;
   const growth = me.growth!;
   const { call } = useSession();
-  const insets = useSafeAreaInsets();
   const viewport = useWindowDimensions();
 
   const [panel, setPanel] = useState<PanelId | null>(null);
-  const [zoom, setZoom] = useState(1);
   const [timeOverride, setTimeOverride] = useState<Phase | null>(null);
   const phase = usePhase(timeOverride);
   const cycleTime = () => setTimeOverride((t) => (t === null ? PHASES[0] : PHASES.indexOf(t) === PHASES.length - 1 ? null : PHASES[PHASES.indexOf(t) + 1]));
@@ -161,11 +157,11 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
   const reqs = e.next ? [[e.finishes, e.next.finishes], [e.genresPlayed, e.next.genresPlayed], ...(e.next.finishesAfterHatch ? [[e.finishesAfterHatch, e.next.finishesAfterHatch]] : [])] : [];
   const progress = e.next ? reqs.reduce((s, [h, n]) => s + Math.min(1, n ? h / n : 1), 0) / reqs.length : 1;
 
-  const edge = { top: Math.max(insets.top, 10), bottom: Math.max(insets.bottom, 10), left: Math.max(insets.left, 12), right: Math.max(insets.right, 12) };
+  const edge = useHudEdges();
   const trayH = 112;
   const inset = editing
     ? { top: 56, bottom: trayH + edge.bottom + 6, left: edge.left, right: edge.right }
-    : { top: 6, bottom: 6, left: edge.left + 8, right: edge.right + BUTTON + 8 };
+    : { top: 6, bottom: 6, left: edge.left + 8, right: edge.middleRight + BUTTON + 8 };
   const current = PANELS.find((p) => p.id === panel);
 
   return (
@@ -177,7 +173,6 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
           objects={island.objects}
           groundUrl={island.groundUrl}
           viewport={viewport}
-          zoom={zoom}
           phase={phase}
           editing={editing}
           selectedId={selected?.id}
@@ -194,16 +189,15 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
         <>
           <View style={[styles.abs, { top: edge.top, left: edge.left }]}>
             <PortraitBadge
-              portrait={<Creature look={creature} mood={mood} zoom={60 / creatureBox(creature.stage)} />}
+              portrait={(box) => <Creature look={creature} mood={mood} zoom={box / creatureBox(creature.stage)} />}
               code={creature.code}
               subtitle={`${STAGE_NAME[creature.stage]} · ${mood}`}
               progress={progress}
-              progressLabel={e.next ? `Next: ${STAGE_NAME[e.next.stage]}` : 'Fully grown'}
               onPress={() => setPanel('playling')}
             />
           </View>
 
-          <View style={[styles.column, { right: edge.right }]}>
+          <View style={[styles.column, { right: edge.middleRight }]}>
             {PANELS.map((p) => (
               <HudButton key={p.id} icon={p.icon} label={p.label} active={panel === p.id} onPress={() => setPanel(p.id)} />
             ))}
@@ -212,15 +206,13 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
           <View style={[styles.abs, styles.toolbar, { left: edge.left, bottom: edge.bottom }]}>
             <HudChip icon="settings" label="Settings" onPress={() => setPanel('settings')} />
             <HudChip icon="time" text={PHASE_LABEL[timeOverride ?? 'auto']} on={!!timeOverride} label={`Time of day: ${PHASE_LABEL[timeOverride ?? 'auto']}`} onPress={cycleTime} />
-            <HudChip icon="search" text={`${zoom}x`} on={zoom > 1} label={`Zoom ${zoom}x`} onPress={() => setZoom(ZOOMS[(ZOOMS.indexOf(zoom) + 1) % ZOOMS.length])} />
-            <HudChip icon="build" text="Decorate" on label="Decorate the island" onPress={() => { setMode({ kind: 'edit' }); setSelected(null); setMsg(null); setPanel(null); if (zoom === 1) setZoom(2); }} />
+            <HudChip icon="build" text="Decorate" on label="Decorate the island" onPress={() => { setMode({ kind: 'edit' }); setSelected(null); setMsg(null); setPanel(null); }} />
           </View>
         </>
       ) : (
         <>
           {hint ? <Toast text={hint} tone="hint" style={[styles.abs, styles.hint, { top: edge.top }]} /> : null}
           <View style={[styles.abs, styles.toolbar, { top: edge.top, right: edge.right }]}>
-            <HudChip icon="search" text={`${zoom}x`} on={zoom > 1} label={`Zoom ${zoom}x`} onPress={() => setZoom(ZOOMS[(ZOOMS.indexOf(zoom) + 1) % ZOOMS.length])} />
             <HudChip icon="check" text="Done" on label="Done decorating" onPress={() => { setMode({ kind: 'view' }); setSelected(null); setMsg(null); }} />
           </View>
           {selected && mode.kind === 'edit' ? (

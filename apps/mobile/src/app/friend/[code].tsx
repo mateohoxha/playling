@@ -2,13 +2,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type Friend, type Profile } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import { GoldButton, Panel, PixelText, SectionTitle } from '../../ui/components';
 import { Creature, creatureBox } from '../../ui/Creature';
 import { PHASES, PHASE_LABEL, usePhase, type Phase } from '../../ui/fx';
-import { HudButton, HudChip, PortraitBadge, SidePanel } from '../../ui/hud';
+import { HudButton, HudChip, PortraitBadge, SidePanel, useHudEdges } from '../../ui/hud';
 import { NineSlice } from '../../ui/NineSlice';
 import { freeSpot, IslandView, type Actor } from '../../ui/IslandView';
 import { actorPx } from '../../screens/Game';
@@ -20,7 +19,6 @@ const TIER_RANK: Record<string, number> = { common: 0, uncommon: 1, rare: 2, epi
 export default function FriendScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const { call, me, token } = useSession();
-  const insets = useSafeAreaInsets();
   const [them, setThem] = useState<Profile | null>(null);
   const [mine, setMine] = useState<Profile | null>(null);
   const [saved, setSaved] = useState<boolean | null>(null);
@@ -39,11 +37,10 @@ export default function FriendScreen() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const isMe = me?.creature?.code === them?.code;
   const viewport = useWindowDimensions();
-  const [zoom, setZoom] = useState(1);
   const [timeOverride, setTimeOverride] = useState<Phase | null>(null);
   const phase = usePhase(timeOverride);
   const cycleTime = () => setTimeOverride((t) => (t === null ? PHASES[0] : PHASES.indexOf(t) === PHASES.length - 1 ? null : PHASES[PHASES.indexOf(t) + 1]));
-  const edge = { top: Math.max(insets.top, 10), bottom: Math.max(insets.bottom, 10), left: Math.max(insets.left, 12), right: Math.max(insets.right, 12) };
+  const edge = useHudEdges();
 
   if (!them) {
     return (
@@ -69,20 +66,19 @@ export default function FriendScreen() {
         objects={them.island.objects}
         groundUrl={them.island.groundUrl}
         viewport={viewport}
-        zoom={zoom}
         phase={phase}
         actor={actor}
-        inset={{ top: 6, bottom: 6, left: edge.left + 8, right: edge.right + 66 }}
+        inset={{ top: 6, bottom: 6, left: edge.left + 8, right: edge.middleRight + 60 }}
       />
       <View style={[styles.abs, { top: edge.top, left: edge.left }]}>
         <PortraitBadge
-          portrait={<Creature look={them} mood={them.mood.id} zoom={60 / creatureBox(them.stage)} />}
+          portrait={(box) => <Creature look={them} mood={them.mood.id} zoom={box / creatureBox(them.stage)} />}
           code={them.code}
           subtitle={`${STAGE_NAME[them.stage]} · ${them.rarity.tierName}`}
           onPress={() => setTab('compare')}
         />
       </View>
-      <View style={[styles.column, { right: edge.right }]}>
+      <View style={[styles.column, { right: edge.middleRight }]}>
         <HudButton icon="back" label="Back" onPress={back} />
         <HudButton icon="tab_creature" label="Compare" active={tab === 'compare'} onPress={() => setTab('compare')} />
         {!isMe && token && me?.creature ? (
@@ -95,7 +91,6 @@ export default function FriendScreen() {
       </View>
       <View style={[styles.abs, styles.toolbar, { left: edge.left, bottom: edge.bottom }]}>
         <HudChip icon="time" text={PHASE_LABEL[timeOverride ?? 'auto']} on={!!timeOverride} label={`Time of day: ${PHASE_LABEL[timeOverride ?? 'auto']}`} onPress={cycleTime} />
-        <HudChip icon="search" text={`${zoom}x`} on={zoom > 1} label={`Zoom ${zoom}x`} onPress={() => setZoom(zoom === 3 ? 1 : zoom + 1)} />
         <NineSlice name="panel_parchment"><PixelText style={{ fontSize: 14, color: colors.woodDark }}>Visiting · view only</PixelText></NineSlice>
       </View>
 

@@ -1,8 +1,15 @@
 // Draws an island in isometric view, filling the screen like a game world: the server-rendered ground
-// plus every placed object, floating in an endless sea. Zoomed in, it pans in both directions.
+// plus every placed object, floating in an endless sea. Pinch to zoom and drag to pan, like a map.
 // Geometry lives in ./iso (mirrors apps/api/src/island/ground.ts).
-import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
-import { Image, Platform, Pressable, ScrollView, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+//
+// The camera: while fingers move, the world is only transformed (cheap, on the UI thread). When the
+// gesture ends the new zoom is committed and the world is laid out again at its real size, so the
+// pixel art is redrawn crisp instead of staying a scaled-up bitmap.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { Image, Platform, Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Polygon } from 'react-native-svg';
 import * as World from '../../assets/sprites/world';
 import { API_URL, type IslandObject } from '../lib/api';
@@ -26,14 +33,17 @@ export interface Actor {
   overlay?: ReactNode;
 }
 
-export function IslandView({ size, window: w, objects, groundUrl, viewport, zoom = 1, phase, editing = false, selectedId, onTile, onObject, actor, inset }: {
+/** How far in fingers can zoom, from the whole island (1) to close up. */
+const MAX_ZOOM = 4;
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+export function IslandView({ size, window: w, objects, groundUrl, viewport, phase, editing = false, selectedId, onTile, onObject, actor, inset }: {
   size: number;
   window: { x0: number; y0: number };
   objects: IslandObject[];
   groundUrl: string;
   /** The area the island fills, in points (usually the whole screen). */
   viewport: { width: number; height: number };
-  zoom?: number;
   phase: Phase;
   editing?: boolean;
   selectedId?: string | null;
@@ -45,31 +55,126 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, zoom
 }) {
   const { N, width: artW, height: artH } = isoArtSize(size);
   const pad = inset ?? { top: 0, bottom: 0, left: 0, right: 0 };
-  // At 1x the whole island fits between the HUD edges; zoom multiplies from there.
-  const fit = Math.min((viewport.width - pad.left - pad.right) / artW, (viewport.height - pad.top - pad.bottom) / artH);
-  const k = fit * zoom; // points per art pixel
-  const pxW = artW * k, pxH = artH * k;
+  const vw = viewport.width, vh = viewport.height;
+  // At zoom 1 the whole island fits between the HUD edges.
+  const fit = Math.min((vw - pad.left - pad.right) / artW, (vh - pad.top - pad.bottom) / artH);
 
-  // The scrollable world is at least the viewport, with the island centred in the HUD-free area.
-  // Effects and objects are laid out in world coordinates, so the light and colour grade cover the
-  // open sea too and the picture's edge never shows.
-  const worldW = Math.max(pxW + pad.left + pad.right, viewport.width);
-  const worldH = Math.max(pxH + pad.top + pad.bottom, viewport.height);
-  const offX = Math.round(pad.left + (worldW - pad.left - pad.right - pxW) / 2);
-  const offY = Math.round(pad.top + (worldH - pad.top - pad.bottom - pxH) / 2);
+  // The world is at least the viewport, with the island centred in the HUD-free area. Effects and
+  // objects are laid out in world coordinates, so the light and colour grade cover the open sea too.
+  const layout = (z: number) => {
+    const k = fit * z, pxW = artW * k, pxH = artH * k;
+    const worldW = Math.max(pxW + pad.left + pad.right, vw), worldH = Math.max(pxH + pad.top + pad.bottom, vh);
+    return {
+      k, pxW, pxH, worldW, worldH,
+      offX: Math.round(pad.left + (worldW - pad.left - pad.right - pxW) / 2),
+      offY: Math.round(pad.top + (worldH - pad.top - pad.bottom - pxH) / 2),
+    };
+  };
+  const clampCam = (x: number, y: number, L: ReturnType<typeof layout>) => ({ x: clamp(x, vw - L.worldW, 0), y: clamp(y, vh - L.worldH, 0) });
+
+  // Committed camera: zoom and where the world's top-left corner sits on screen.
+  const [cam, setCam] = useState(() => { const L = layout(1); return { zoom: 1, x: (vw - L.worldW) / 2, y: (vh - L.worldH) / 2 }; });
+  const L = layout(cam.zoom);
+  const { k, pxW, pxH, worldW, worldH, offX, offY } = L;
   const toScreen = (u: number, v: number) => { const p = isoPoint(N, u, v); return { left: offX + p.x * k, top: offY + p.y * k }; };
 
-  // Zooming keeps the middle of the island in the middle of the screen.
-  const hScroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const vScroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  // A new HUD inset or screen size re-centres the island at the current zoom.
+  const frameKey = `${vw}x${vh}:${pad.top},${pad.bottom},${pad.left},${pad.right}:${size}`;
+  const lastFrame = useRef(frameKey);
   useEffect(() => {
-    const x = Math.max(0, (worldW - viewport.width) / 2), y = Math.max(0, (worldH - viewport.height) / 2);
-    const t = setTimeout(() => {
-      hScroll.current?.scrollTo({ x, animated: false });
-      vScroll.current?.scrollTo({ y, animated: false });
-    }, 0);
-    return () => clearTimeout(t);
-  }, [zoom, worldW, worldH, viewport.width, viewport.height]);
+    if (lastFrame.current === frameKey) return;
+    lastFrame.current = frameKey;
+    setCam((c) => { const n = layout(c.zoom); return { zoom: c.zoom, x: (vw - n.worldW) / 2, y: (vh - n.worldH) / 2 }; });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [frameKey]);
+
+  // Live gesture state (UI thread): the world's screen position and a scale on top of the committed zoom.
+  const tx = useSharedValue(cam.x), ty = useSharedValue(cam.y), sc = useSharedValue(1);
+  const start = useSharedValue({ x: 0, y: 0, s: 1, fx: 0, fy: 0 });
+  // Once React has laid the world out at the committed zoom, drop the live transform.
+  useLayoutEffect(() => {
+    tx.set(cam.x);
+    ty.set(cam.y);
+    sc.set(1);
+  }, [cam, tx, ty, sc]);
+
+  /**
+   * Commits the camera. `s`, `x`, `y`: how the world is shown right now (live scale and position;
+   * leave x/y out when nothing is live). `factor`: the zoom change (the live scale after a pinch).
+   * The island point under (fx, fy) stays put.
+   */
+  const commit = (s: number, x?: number, y?: number, factor = s, fx = vw / 2, fy = vh / 2) => {
+    setCam((c) => {
+      const old = layout(c.zoom);
+      const cx = x ?? c.x, cy = y ?? c.y;
+      const zoom = clamp(c.zoom * factor, 1, MAX_ZOOM);
+      const n = layout(zoom);
+      // Art pixel under the focal point, before and after.
+      const ax = ((fx - cx) / s - old.offX) / old.k, ay = ((fy - cy) / s - old.offY) / old.k;
+      return { zoom, ...clampCam(fx - n.offX - ax * n.k, fy - n.offY - ay * n.k, n) };
+    });
+  };
+  const minS = 1 / cam.zoom, maxS = MAX_ZOOM / cam.zoom;
+  const bounds = { vw, vh, worldW, worldH };
+  const gesture = useMemo(() => {
+    const pinch = Gesture.Pinch()
+      .onStart((e) => {
+        'worklet';
+        start.set({ x: tx.get(), y: ty.get(), s: sc.get(), fx: e.focalX, fy: e.focalY });
+      })
+      .onUpdate((e) => {
+        'worklet';
+        const st = start.get();
+        const s = Math.min(maxS, Math.max(minS, st.s * e.scale));
+        // Keep the world point that was under the fingers under them (moving fingers also pan).
+        tx.set(e.focalX - (s * (st.fx - st.x)) / st.s);
+        ty.set(e.focalY - (s * (st.fy - st.y)) / st.s);
+        sc.set(s);
+      })
+      .onEnd(() => {
+        'worklet';
+        scheduleOnRN(commit, sc.get(), tx.get(), ty.get());
+      });
+    const pan = Gesture.Pan()
+      .minDistance(8)
+      .maxPointers(1)
+      .onStart(() => {
+        'worklet';
+        start.set({ x: tx.get(), y: ty.get(), s: sc.get(), fx: 0, fy: 0 });
+      })
+      .onUpdate((e) => {
+        'worklet';
+        const st = start.get(), s = sc.get();
+        tx.set(Math.min(0, Math.max(bounds.vw - bounds.worldW * s, st.x + e.translationX)));
+        ty.set(Math.min(0, Math.max(bounds.vh - bounds.worldH * s, st.y + e.translationY)));
+      })
+      .onEnd(() => {
+        'worklet';
+        scheduleOnRN(commit, sc.get(), tx.get(), ty.get());
+      });
+    return Gesture.Simultaneous(pinch, pan);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [minS, maxS, bounds.vw, bounds.vh, bounds.worldW, bounds.worldH, cam]);
+  const worldStyle = useAnimatedStyle(() => ({ transform: [{ translateX: tx.get() }, { translateY: ty.get() }, { scale: sc.get() }] }));
+
+  // Web: the mouse wheel zooms round the pointer (handy on a computer, where there's no pinch).
+  const root = useRef<ComponentRef<typeof View>>(null);
+  const commitRef = useRef(commit);
+  useLayoutEffect(() => {
+    commitRef.current = commit;
+  });
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const node = root.current as unknown as HTMLElement | null;
+    if (!node?.addEventListener) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const r = node.getBoundingClientRect();
+      commitRef.current(1, undefined, undefined, Math.exp(-e.deltaY * 0.002), e.clientX - r.left, e.clientY - r.top);
+    };
+    node.addEventListener('wheel', onWheel, { passive: false });
+    return () => node.removeEventListener('wheel', onWheel);
+  }, [tx, ty]);
 
   const tap = (e: GestureResponderEvent) => {
     if (!onTile) return;
@@ -149,9 +254,9 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, zoom
     : [];
 
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: SEA }]}>
-      <ScrollView ref={vScroll} style={StyleSheet.absoluteFill} contentContainerStyle={{ height: worldH }} showsVerticalScrollIndicator={false} scrollEnabled={zoom > 1} bounces={false}>
-        <ScrollView ref={hScroll} horizontal contentContainerStyle={{ width: worldW, height: worldH }} showsHorizontalScrollIndicator={false} scrollEnabled={zoom > 1} bounces={false}>
+    <GestureDetector gesture={gesture}>
+      <View ref={root} style={[StyleSheet.absoluteFill, styles.root]}>
+        <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: worldW, height: worldH, transformOrigin: 'left top' }, worldStyle]}>
           <Image source={{ uri: `${API_URL}${groundUrl}` }} style={[{ position: 'absolute', left: offX, top: offY, width: pxW, height: pxH }, pixelated]} />
           <IslandFX layer="under" {...fx} />
           <View style={{ position: 'absolute', left: offX, top: offY, width: pxW, height: pxH }}>
@@ -164,9 +269,9 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, zoom
           <IslandFX layer="over" {...fx} />
           <LitObjects sprites={lit} lights={lights} width={worldW} height={worldH} />
           {overlay}
-        </ScrollView>
-      </ScrollView>
-    </View>
+        </Animated.View>
+      </View>
+    </GestureDetector>
   );
 }
 
@@ -205,5 +310,6 @@ export function freeSpot(size: number, w: { x0: number; y0: number }, objects: I
 }
 
 const styles = StyleSheet.create({
+  root: { backgroundColor: SEA, overflow: 'hidden' },
   actorShadow: { position: 'absolute', backgroundColor: 'rgba(31,23,36,0.28)' },
 });
