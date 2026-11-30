@@ -1,5 +1,5 @@
 // The island's panels: stats (growth, landmarks, materials) and the build-mode tray and cards.
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as World from '../../assets/sprites/world';
 import { Icon, NineSlice } from '../ui/NineSlice';
@@ -61,41 +61,95 @@ function Stat({ icon, n, label }: { icon: string; n: number; label: string }) {
   );
 }
 
-/** Build mode's tray along the bottom: free materials, then every decoration, affordable ones first. */
+type Deco = Island['catalog'][number];
+/** Tab row above the decorations, then the tiles. TRAY_HEIGHT is what Game reserves for the tray. */
+export const TRAY_HEIGHT = 146;
+
+/**
+ * Build mode's tray along the bottom. Only decorations made of materials you have earned show; the rest
+ * wait behind a "more to discover" tile. Tabs filter by material and show how much of it is free.
+ * Decorations you can build now come first; the others show what they cost, with the short part in red.
+ */
 export function DecorTray({ island, placing, onPick }: { island: Island; placing: string | null; onPick(ref: string): void }) {
-  const free = Object.entries(island.materials.free).filter(([, n]) => n > 0);
+  const [tab, setTab] = useState<string | null>(null);
+  const known = (m: string) => (island.materials.earned[m] ?? 0) > 0;
+  const mats = Object.keys(MATERIAL_NAMES).filter(known);
+  const visible = island.catalog.filter((d) => d.materials.every(known));
+  const hidden = island.catalog.length - visible.length;
+  const shown = visible
+    .filter((d) => !tab || d.materials.includes(tab))
+    .sort((a, b) => Number(b.affordable) - Number(a.affordable) || sizeRank[a.size] - sizeRank[b.size]);
+  const active = tab && mats.includes(tab) ? tab : null;
   return (
     <View style={styles.tray}>
-      <NineSlice name="panel_inset" style={{ width: 96 }} contentStyle={styles.matList}>
-        <PixelText bold style={{ fontSize: 13, color: colors.parchment }}>Materials</PixelText>
-        {free.length ? free.slice(0, 4).map(([m, n]) => (
-          <View key={m} style={styles.mat}>
-            <Icon name={`mat_${m}`} size={20} />
-            <PixelText bold style={{ fontSize: 14, color: colors.goldLight }}>{n}</PixelText>
-          </View>
-        )) : <PixelText style={styles.tiny}>None free</PixelText>}
-      </NineSlice>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ gap: 6, alignItems: 'flex-end' }}>
-        {[...island.catalog].sort((a, b) => Number(b.affordable) - Number(a.affordable)).map((d) => {
-          const art = World.art[d.id];
-          return (
-            <Pressable
-              key={d.id}
-              disabled={!d.affordable}
-              onPress={() => onPick(d.id)}
-              style={[{ width: 96 }, !d.affordable && { opacity: 0.45 }]}
-              accessibilityLabel={`${d.name}, ${costText(d.cost)}`}
-            >
-              <NineSlice name={placing === d.id ? 'slot_selected' : 'slot'} contentStyle={styles.decoInner}>
-                {art ? <Image source={art.src} style={{ width: 40, height: 40 }} resizeMode="contain" /> : null}
-                <PixelText numberOfLines={1} style={styles.decoName}>{d.name}</PixelText>
-                <PixelText numberOfLines={1} style={styles.decoCost}>{costText(d.cost)}</PixelText>
-              </NineSlice>
-            </Pressable>
-          );
-        })}
+      {mats.length ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={styles.tabs}>
+          <TrayTab label="All decorations" on={!active} onPress={() => setTab(null)}>
+            <PixelText bold style={[styles.tabText, !active && styles.tabTextOn]}>All</PixelText>
+          </TrayTab>
+          {mats.map((m) => (
+            <TrayTab key={m} label={`${MATERIAL_NAMES[m]}, ${island.materials.free[m] ?? 0} free`} on={active === m} onPress={() => setTab(m)}>
+              <Icon name={`mat_${m}`} size={20} />
+              <PixelText bold style={[styles.tabText, active === m && styles.tabTextOn]}>{island.materials.free[m] ?? 0}</PixelText>
+            </TrayTab>
+          ))}
+        </ScrollView>
+      ) : null}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={styles.tiles}>
+        {!mats.length ? (
+          <NineSlice name="panel_inset" style={styles.empty} contentStyle={styles.emptyInner}>
+            <Icon name="tab_games" size={32} />
+            <PixelText style={styles.emptyText}>Play a game to earn your first materials. Each genre gives its own.</PixelText>
+          </NineSlice>
+        ) : null}
+        {shown.map((d) => <DecoTile key={d.id} d={d} island={island} selected={placing === d.id} onPick={onPick} />)}
+        {hidden > 0 ? (
+          <NineSlice name="panel_inset" style={styles.discover} contentStyle={styles.discoverInner} accessibilityLabel={`${hidden} more decorations to discover. Try new genres.`}>
+            <Icon name="lock" size={24} />
+            <PixelText bold style={styles.discoverN}>{hidden} more to discover</PixelText>
+            <PixelText style={styles.discoverHint}>Try new genres</PixelText>
+          </NineSlice>
+        ) : null}
       </ScrollView>
     </View>
+  );
+}
+const sizeRank = { small: 0, medium: 1, large: 2 } as const;
+
+function TrayTab({ on, label, onPress, children }: { on: boolean; label: string; onPress(): void; children: ReactNode }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: on }} hitSlop={{ top: 4, bottom: 4 }}>
+      <NineSlice name={on ? 'chip_on' : 'chip'} contentStyle={styles.tabInner}>{children}</NineSlice>
+    </Pressable>
+  );
+}
+
+function DecoTile({ d, island, selected, onPick }: { d: Deco; island: Island; selected: boolean; onPick(ref: string): void }) {
+  const art = World.art[d.id];
+  const parts = Object.entries(d.cost);
+  return (
+    <Pressable
+      disabled={!d.affordable}
+      onPress={() => onPick(d.id)}
+      style={{ width: 96 }}
+      accessibilityLabel={`${d.name}, ${costText(d.cost)}${d.affordable ? ', can build' : ', not enough materials'}`}
+    >
+      <NineSlice name={selected ? 'slot_selected' : d.affordable ? 'slot_gilded' : 'slot'} contentStyle={styles.decoInner}>
+        {art ? <Image source={art.src} style={[{ width: 36, height: 36 }, !d.affordable && { opacity: 0.5 }]} resizeMode="contain" /> : null}
+        <PixelText numberOfLines={1} style={[styles.decoName, !d.affordable && { color: colors.muted }]}>{d.name}</PixelText>
+        <View style={styles.cost}>
+          {parts.map(([m, n]) => (
+            <View key={m} style={styles.costPart}>
+              <Icon name={`mat_${m}`} size={16} />
+              <PixelText bold style={[styles.costN, { color: d.affordable ? colors.goldLight : (island.materials.free[m] ?? 0) >= n ? colors.parchment : colors.danger }]}>{n}</PixelText>
+            </View>
+          ))}
+        </View>
+      </NineSlice>
+      {d.affordable ? (
+        <View style={styles.canBuild} pointerEvents="none"><Icon name="check" size={16} /></View>
+      ) : null}
+    </Pressable>
   );
 }
 
@@ -191,15 +245,28 @@ const styles = StyleSheet.create({
   statRow: { flexDirection: 'row', gap: 6 },
   bubble: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   iconBtn: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  tray: { flex: 1, flexDirection: 'row', gap: 6, alignItems: 'flex-end' },
-  matList: { flex: 1, gap: 2 },
+  tray: { flex: 1, gap: 4 },
+  tabs: { gap: 4, alignItems: 'center' },
+  tabInner: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 2, minHeight: 20 },
+  tabText: { fontSize: 14, color: colors.parchment },
+  tabTextOn: { color: colors.woodDark },
+  tiles: { gap: 6, alignItems: 'flex-end' },
+  cost: { flexDirection: 'row', gap: 4, justifyContent: 'center' },
+  costPart: { flexDirection: 'row', alignItems: 'center', gap: 1 },
+  costN: { fontSize: 13 },
+  canBuild: { position: 'absolute', top: 2, right: 2 },
+  empty: { width: 260, height: 100 },
+  emptyInner: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  emptyText: { flex: 1, fontSize: 13, color: colors.parchment },
+  discover: { width: 128, height: 100 },
+  discoverInner: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  discoverN: { fontSize: 13, color: colors.goldLight, textAlign: 'center' },
+  discoverHint: { fontSize: 13, color: colors.muted, textAlign: 'center' },
   small: { fontSize: 14, color: colors.parchment },
   tiny: { fontSize: 12, color: colors.muted },
   decoInner: { alignItems: 'center', gap: 0 },
   decoName: { fontSize: 13, color: colors.cream },
-  decoCost: { fontSize: 13, color: colors.parchment, textAlign: 'center' },
   matGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  mat: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   matCell: { width: '31%', backgroundColor: colors.woodDark, padding: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { borderWidth: 2, borderColor: colors.woodLight, paddingVertical: 6, paddingHorizontal: 10, backgroundColor: colors.woodDark },

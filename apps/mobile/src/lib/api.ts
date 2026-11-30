@@ -121,6 +121,12 @@ export interface Island {
   nextRingAt: number | null;
   finishes: number;
 }
+/** What a Steam sync added: materials in total and per game (empty before hatching and on the first read). */
+export interface SyncEarned {
+  total: Record<string, number>;
+  games: { appid: string; name: string; materials: Record<string, number> }[];
+}
+export interface SyncResponse { gamesPlayed: number; gamesStarted: number; genresPlayed: number; earned?: SyncEarned }
 export interface Profile {
   code: string;
   hatchLabel: string;
@@ -150,6 +156,11 @@ export interface Friend {
 export const MATERIAL_NAMES: Record<string, string> = {
   iron: 'Iron', rope: 'Rope', crystal: 'Crystal', stone: 'Stone', brass: 'Brass',
   rubber: 'Rubber', glass: 'Glass', wood: 'Wood', shadow_ink: 'Shadow ink', petals: 'Petals',
+};
+/** Which material each genre gives (data/genres.json). */
+export const GENRE_MATERIAL: Record<string, string> = {
+  action: 'iron', adventure: 'rope', rpg: 'crystal', strategy: 'stone', shooter: 'brass',
+  sports: 'rubber', puzzle: 'glass', simulation: 'wood', horror: 'shadow_ink', cozy: 'petals',
 };
 export const GENRES: { id: string; name: string }[] = [
   { id: 'action', name: 'Action' }, { id: 'adventure', name: 'Adventure' }, { id: 'rpg', name: 'RPG' },

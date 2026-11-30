@@ -3,7 +3,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { Creature, Me } from '../lib/api';
+import type { Creature, Me, SyncEarned, SyncResponse } from '../lib/api';
 import { useSession } from '../lib/session';
 import { GoldButton, Panel, PixelText } from '../ui/components';
 import { Egg } from '../ui/Egg';
@@ -28,6 +28,7 @@ export function Home() {
   const [error, setError] = useState<string | null>(null);
   const [hatching, setHatching] = useState<null | 'shake' | 'flash'>(null);
   const [justHatched, setJustHatched] = useState<Creature | null>(null);
+  const [earned, setEarned] = useState<SyncEarned | null>(null);
   const linkUrl = useRef<string | null>(null);
 
   const returnTo = Linking.createURL('steam-linked');
@@ -64,16 +65,21 @@ export function Home() {
   useEffect(() => {
     if (!synced || syncedThisOpen) return;
     syncedThisOpen = true;
-    call('/steam/sync', { method: 'POST' }).then(() => refresh()).catch(() => undefined);
+    call<SyncResponse>('/steam/sync', { method: 'POST' }).then((r) => { if (r.earned && Object.keys(r.earned.total).length) setEarned(r.earned); return refresh(); }).catch(() => undefined);
   }, [synced, call, refresh]);
 
   if (!me) return null;
+
+  // Materials a sync added: Game shows them in a popup once the Playling has hatched.
+  function gotEarned(r: SyncResponse) {
+    if (r.earned && Object.keys(r.earned.total).length) setEarned(r.earned);
+  }
 
   async function sync() {
     setBusy('sync');
     setError(null);
     try {
-      await call('/steam/sync', { method: 'POST' });
+      gotEarned(await call<SyncResponse>('/steam/sync', { method: 'POST' }));
       await refresh();
     } catch (e) {
       setError((e as Error).message);
@@ -134,6 +140,8 @@ export function Home() {
         onSync={sync}
         onSignOut={signOut}
         onChanged={refresh}
+        earned={earned}
+        onEarnedSeen={() => setEarned(null)}
       />
     );
   }

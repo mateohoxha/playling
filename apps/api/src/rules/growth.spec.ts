@@ -1,4 +1,4 @@
-import { detect, fold, landmarks, laterStage, mood, stageFor, tierFor, type GameInput, type GrowthEvent } from './growth.js';
+import { detect, fold, materialsEarned, landmarks, laterStage, mood, stageFor, tierFor, type GameInput, type GrowthEvent } from './growth.js';
 
 const NOW = new Date('2026-11-29T12:00:00Z');
 const DAY = 86_400_000;
@@ -144,5 +144,24 @@ describe('mood (never punishing)', () => {
     expect(mood([], [ago(11)], NOW)).toBe('sleepy');
     expect(mood([], [ago(4)], NOW)).toBe('content');
     expect(mood([ev({ history: true })], [], NOW)).toBe('content');
+  });
+});
+
+describe('materialsEarned', () => {
+  it('splits what new events add by game, and adds playtime to a day already stored', () => {
+    const rpg = game({ genres: ['rpg'] }), cozy = game({ genres: ['cozy'] });
+    const existing = run([rpg]).events; // started + new genre for the RPG
+    const pt = (appid: string, genres: string[], minutes: number): GrowthEvent => ({
+      key: `playtime:${appid}:2026-11-29`, kind: 'playtime', appid, genres, theme: 'fantasy', source: 'steam_playtime',
+      weight: 1, history: false, rewarded: true, data: { minutes, day: '2026-11-29' }, occurredAt: NOW,
+    });
+    const stored = [...existing, pt(rpg.appid, ['rpg'], 60)];
+    const fresh = [...run([rpg, cozy], existing).events, pt(rpg.appid, ['rpg'], 60)];
+    const { total, games } = materialsEarned(stored, fresh);
+    expect(total).toEqual({ crystal: 1, petals: 10 }); // a second hour of the RPG; the cozy game's start and genre bonus
+    expect(games).toEqual(expect.arrayContaining([
+      { appid: rpg.appid, materials: { crystal: 1 } },
+      { appid: cozy.appid, materials: { petals: 10 } },
+    ]));
   });
 });
