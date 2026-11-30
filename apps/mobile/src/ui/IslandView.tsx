@@ -8,7 +8,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Polygon } from 'react-native-svg';
 import * as World from '../../assets/sprites/world';
@@ -59,7 +59,7 @@ type Buf = 'a' | 'b';
 /** An object being carried in build mode: where it would land. */
 export type Drag = { id: string; x: number; y: number };
 
-export function IslandView({ size, window: w, objects, groundUrl, viewport, phase, editing = false, selectedId, onTile, onObject, onMoveObject, selectedOverlay, actor, inset }: {
+export function IslandView({ size, window: w, objects, groundUrl, viewport, phase, editing = false, selectedId, onTile, onObject, onMoveObject, selectedOverlay, actor, inset, fitInset }: {
   size: number;
   window: { x0: number; y0: number };
   objects: IslandObject[];
@@ -78,12 +78,19 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
   actor?: Actor | null;
   /** Space kept clear round the island for the HUD, in points. */
   inset?: { top: number; bottom: number; left: number; right: number };
+  /**
+   * The HUD edges that set the zoom-1 scale (the whole island fits between them), if not inset.
+   * Build mode passes the island view's edges here so opening the tray keeps the same scale and
+   * zoom: the island just pans clear of the tray instead of shrinking to fit above it.
+   */
+  fitInset?: { top: number; bottom: number; left: number; right: number };
 }) {
   const { N, width: artW, height: artH } = isoArtSize(size);
   const pad = inset ?? { top: 0, bottom: 0, left: 0, right: 0 };
   const vw = viewport.width, vh = viewport.height;
+  const fitPad = fitInset ?? pad;
   // At zoom 1 the whole island fits between the HUD edges.
-  const fit = Math.min((vw - pad.left - pad.right) / artW, (vh - pad.top - pad.bottom) / artH);
+  const fit = Math.min((vw - fitPad.left - fitPad.right) / artW, (vh - fitPad.top - fitPad.bottom) / artH);
   const geoNow: Geo = { vw, vh, l: pad.left, r: pad.right, t: pad.top, b: pad.bottom, W1: artW * fit, H1: artH * fit, fit, N, x0: w.x0, y0: w.y0, size };
 
   // The camera lives on the UI thread: absolute zoom and where the picture's top-left corner is.
@@ -101,12 +108,22 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
   const zA = useSharedValue(1), zB = useSharedValue(1);
   const swap = useSharedValue(0); // 0: idle, 1: laying out a, 2: laying out b
 
-  // A new HUD inset or screen size starts again from the whole island.
-  const frameKey = `${vw}x${vh}:${pad.top},${pad.bottom},${pad.left},${pad.right}:${size}`;
+  // A new scale (screen size, fit edges or island size) starts again from the whole island. If only
+  // the HUD edges move (opening the build tray), keep the zoom and keep what was in the middle of the
+  // free area in the middle of the new one.
+  const frameKey = `${vw}x${vh}:${fitPad.top},${fitPad.bottom},${fitPad.left},${fitPad.right}:${size}`;
   const lastFrame = useRef(frameKey);
   useEffect(() => {
+    const g0 = geo.get();
     geo.set(geoNow);
-    if (lastFrame.current === frameKey) return;
+    if (lastFrame.current === frameKey) {
+      if (g0.l === geoNow.l && g0.r === geoNow.r && g0.t === geoNow.t && g0.b === geoNow.b) return;
+      const dx = (geoNow.l - geoNow.r - g0.l + g0.r) / 2, dy = (geoNow.t - geoNow.b - g0.t + g0.b) / 2;
+      const c = clampCam(zoom.get(), camX.get() + dx, camY.get() + dy, geoNow);
+      camX.set(withTiming(c.x, { duration: 220 }));
+      camY.set(withTiming(c.y, { duration: 220 }));
+      return;
+    }
     lastFrame.current = frameKey;
     const c = clampCam(1, 0, 0, geoNow);
     zoom.set(1);
@@ -118,7 +135,7 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
     setBufs({ a: 1, b: null });
     setFront('a');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [frameKey, vw, vh, fit]);
+  }, [frameKey, vw, vh, fit, pad.top, pad.bottom, pad.left, pad.right]);
 
   /** After a gesture: if the zoom changed, lay the back copy out at the new zoom. */
   const settle = useCallback(() => {

@@ -214,9 +214,12 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
 
   const edge = useHudEdges();
   const trayH = TRAY_HEIGHT;
+  // Build mode keeps the island view's scale (fitInset) and only moves the edges it pans within, so
+  // the island stays as close as it was and can be dragged out from under the hint and the tray.
+  const viewInset = { top: 6, bottom: 6, left: edge.left + 8, right: edge.right + BUTTON + 8 };
   const inset = editing
     ? { top: 56, bottom: trayH + edge.bottom + 6, left: edge.left, right: edge.right }
-    : { top: 6, bottom: 6, left: edge.left + 8, right: edge.right + BUTTON + 8 };
+    : viewInset;
   const current = PANELS.find((p) => p.id === panel);
 
   return (
@@ -244,6 +247,7 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
           ) : null}
           actor={actor}
           inset={inset}
+          fitInset={viewInset}
         />
       ) : (
         <View style={styles.loading}><PixelText style={{ color: colors.parchment }}>Rowing out to your island…</PixelText></View>
