@@ -37,6 +37,19 @@ export const DESCRIBE = {
   tail_spade: 'a thin tail with a spade-shaped tip',
 };
 
+export const EYES = {
+  eyes_almond: 'narrow almond-shaped eyes with dark blue irises and white catchlights, calm look',
+  eyes_button: 'small round shiny black button eyes with one white dot of light each',
+  eyes_cat: 'golden-yellow cat eyes with thin vertical black slit pupils',
+  eyes_heart: 'big sparkly eyes with pink heart-shaped irises and white catchlights, lovestruck',
+  eyes_lashes: 'big dark blue eyes with long thick black eyelashes, cute',
+  eyes_sleepy: 'half-closed sleepy droopy eyes with heavy eyelids, dark blue irises',
+  eyes_sparkle: 'big dark blue eyes full of white star-shaped sparkles, excited',
+  eyes_wide: 'very wide round surprised eyes with big white areas and small dark blue pupils',
+  eyes_happy: 'closed happy smiling eyes drawn as upward curved arcs (^ ^), no iris visible',
+  eyes_asleep: 'peacefully closed sleeping eyes drawn as downward curved arcs, no iris visible',
+};
+
 const read = (p) => PNG.sync.read(readFileSync(p));
 const op = (img, x, y) => x >= 0 && y >= 0 && x < img.width && y < img.height && img.data[(y * img.width + x) * 4 + 3] > 24;
 
@@ -122,7 +135,51 @@ function extract() {
   console.log(`extracted ${done} of ${jobs.length}`);
 }
 
+function eyeMasks() {
+  mkdirSync(WORK, { recursive: true });
+  const eyes = JSON.parse(readFileSync(join(HD, 'index.json'), 'utf8')).eyes, jobs = [];
+  for (const stage of STAGES) for (const body of BODIES) {
+    const hdF = read(join(HD, `${stage}_${body}.png`)), n = hdF.width, e = eyes[stage][body], g = stage === 'hatchling' ? 1 : 2;
+    const mask = new PNG({ width: n, height: n });
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const v = [e.L, e.R].some(([x0, y0, x1, y1]) => x >= x0 - g && x <= x1 + g && y >= y0 - g - 1 && y <= y1 + g) && op(hdF, x, y) ? 255 : 0, i = (y * n + x) * 4;
+      mask.data[i] = mask.data[i + 1] = mask.data[i + 2] = v; mask.data[i + 3] = 255;
+    }
+    writeFileSync(join(WORK, `${stage}_${body}_eyesmask.png`), PNG.sync.write(mask));
+    for (const part of Object.keys(EYES)) jobs.push({ name: `${stage}_${body}_${part}`, stage, body, part, mask: `${stage}_${body}_eyesmask.png`, description: `cute mint-green creature face, HD pixel art, ${EYES[part]}, crisp dark outline` });
+  }
+  writeFileSync(join(WORK, 'eye-jobs.json'), JSON.stringify(jobs, null, 1));
+  console.log(`${jobs.length} eye jobs, 6 masks`);
+}
+
+/** Eye layers replace the whole eye area: every pixel inside the mask, skin put on the HD ramp. */
+function eyeExtract() {
+  const jobs = JSON.parse(readFileSync(join(WORK, 'eye-jobs.json'), 'utf8'));
+  let done = 0;
+  for (const j of jobs) {
+    const res = join(WORK, `${j.name}_inp.png`);
+    if (!existsSync(res)) continue;
+    const r = read(res), mask = read(join(WORK, j.mask)), n = r.width, out = new PNG({ width: n, height: n });
+    const hdF = read(join(HD, `${j.stage}_${j.body}.png`)), body = new Map(), skin = new Set(HD_RAMP.map((h) => rgb(h).join(',')));
+    for (let i = 0; i < n * n * 4; i += 4) {
+      if (!mask.data[i] || r.data[i + 3] < 128) continue;
+      let c = snap([r.data[i], r.data[i + 1], r.data[i + 2]]);
+      // Skin round the eyes keeps the body's own shading (the inpaint sometimes flattens it into a pale patch).
+      const own = [hdF.data[i], hdF.data[i + 1], hdF.data[i + 2]];
+      const pale = [HD_RAMP[7], HD_RAMP[8]].map((h) => rgb(h).join(','));
+      if (pale.includes(c.join(',')) && skin.has(own.join(',')) && !pale.includes(own.join(','))) c = own;
+      void body;
+      out.data[i] = c[0]; out.data[i + 1] = c[1]; out.data[i + 2] = c[2]; out.data[i + 3] = 255;
+    }
+    writeFileSync(join(PARTS, j.stage, j.body, `${j.part}.png`), PNG.sync.write(out));
+    done++;
+  }
+  console.log(`extracted ${done} of ${jobs.length} eye layers`);
+}
+
 const cmd = process.argv[2];
 if (cmd === 'masks') masks();
 else if (cmd === 'extract') extract();
+else if (cmd === 'eye-masks') eyeMasks();
+else if (cmd === 'eye-extract') eyeExtract();
 else console.log('usage: node hd-parts-inpaint.mjs masks|extract');
