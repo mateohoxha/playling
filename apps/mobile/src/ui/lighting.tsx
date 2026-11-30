@@ -2,8 +2,9 @@
 // light the buildings and decorations round them, following each sprite's shape (normal maps from
 // tools/normal-maps.mjs). Drawn with Skia as light added on top of the darkened scene.
 // Native only: the web build keeps the soft light pools from ./fx.
-import { Canvas, FilterMode, Group, ImageShader, MipmapMode, Rect, Shader, Skia, useImage } from '@shopify/react-native-skia';
+import { Canvas, FilterMode, Group, ImageShader, MipmapMode, Rect, Shader, Skia } from '@shopify/react-native-skia';
 import { Platform, StyleSheet, View } from 'react-native';
+import { useSkImage } from '../lib/preload';
 
 const MAX_LIGHTS = 8;
 const sksl = `
@@ -36,7 +37,8 @@ export interface LitSprite { key: string; albedo: number; normal: number; x: num
 const sampling = { filter: FilterMode.Nearest, mipmap: MipmapMode.None };
 
 function LitOne({ s, uniforms }: { s: LitSprite; uniforms: Record<string, unknown> }) {
-  const albedo = useImage(s.albedo), normal = useImage(s.normal);
+  // Shared cache: every copy of the island (one is laid out after each zoom) reuses the decoded images.
+  const albedo = useSkImage(s.albedo), normal = useSkImage(s.normal);
   if (!albedo || !normal || !effect) return null;
   const rect = { x: s.x, y: s.y, width: s.w, height: s.h };
   return (

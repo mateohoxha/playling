@@ -1,17 +1,19 @@
 // The creature at any stage, in its palette, with its mood and worn items.
 import { GildedGlow } from './fx';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Image, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 import * as Adult from '../../assets/sprites/adult';
 import * as Emotes from '../../assets/sprites/emotes';
 import * as Hatchling from '../../assets/sprites/hatchling';
 import { ANCHORS as HD_ANCHORS } from '../../assets/sprites/hd';
 import * as Items from '../../assets/sprites/items';
 import * as Juvenile from '../../assets/sprites/juvenile';
+import { prefetch } from '../lib/preload';
 import { API_URL, type Creature as CreatureT, type Equipped, type MoodId } from '../lib/api';
 import { PixelText } from './components';
 import { Sprite } from './Sprite';
 import { colors } from './theme';
+import { Art } from './Art';
 
 type Body = 'upright' | 'fourlegged';
 type Stage = CreatureT['stage'];
@@ -70,6 +72,11 @@ export function Creature({ look, mood = 'content', zoom = 1, onPress, happy = fa
   const remote = look.code
     ? `${API_URL}/public/creatures/${encodeURIComponent(look.code)}/sprite.png?stage=${stage}&mood=${faceMood}&v=${SPRITE_VERSION}`
     : null;
+  // Fetch every face up front, so a mood change swaps straight to the full creature.
+  const remoteBase = look.code ? `${API_URL}/public/creatures/${encodeURIComponent(look.code)}/sprite.png?stage=${stage}` : null;
+  useEffect(() => {
+    if (remoteBase) prefetch(['normal', 'happy', 'asleep'].map((m) => `${remoteBase}&mood=${m}&v=${SPRITE_VERSION}`));
+  }, [remoteBase]);
   const remoteSprite = remote ? (
     <View style={[StyleSheet.absoluteFill, { opacity: ready === remote ? 1 : 0 }]}>
       <Sprite
@@ -112,7 +119,7 @@ export function Creature({ look, mood = 'content', zoom = 1, onPress, happy = fa
     const px = scale * zoom;
     const left = ax * px - size / 2;
     const top = slot === 'hat' ? ay * px - size * 0.62 : ay * px - size / 2;
-    const img = <Image source={art.src} style={[{ width: size, height: size }, pixelated]} />;
+    const img = <Art source={art.src} style={[{ width: size, height: size }, pixelated]} />;
     return (
       <View key={slot} style={{ position: 'absolute', left, top, width: size, height: size }}>
         {id?.endsWith('_gilded') ? <GildedGlow size={size}>{img}</GildedGlow> : img}

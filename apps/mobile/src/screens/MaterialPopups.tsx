@@ -1,13 +1,14 @@
 // Materials, explained: the popup after a Steam sync (what each game earned, then the icons fly into
 // the Decorate button) and the one-time tip the first time the Decorate tray opens.
 import { useEffect } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import * as World from '../../assets/sprites/world';
 import Animated, { Easing, FadeIn, FadeOut, ZoomIn, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { GENRE_MATERIAL, GENRE_SHORT, GENRES, MATERIAL_NAMES, type Island, type SyncEarned } from '../lib/api';
 import { GoldButton, PixelText } from '../ui/components';
 import { Icon, NineSlice } from '../ui/NineSlice';
 import { colors } from '../ui/theme';
+import { Art } from '../ui/Art';
 
 const amounts = (m: Record<string, number>) => Object.entries(m).sort((a, b) => b[1] - a[1]);
 
@@ -108,7 +109,7 @@ export function LandmarkPopup({ landmark, onPlace, onLater }: { landmark: Island
     <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(140)} style={[StyleSheet.absoluteFill, styles.scrim]}>
       <Animated.View entering={ZoomIn.duration(240)} style={{ width: Math.min(460, width - 80) }}>
         <NineSlice name="panel_wood" contentStyle={styles.landmark}>
-          {art ? <Image source={art.src} style={{ width: 128, height: 128 }} resizeMode="contain" /> : null}
+          {art ? <Art source={art.src} style={{ width: 128, height: 128 }} resizeMode="contain" /> : null}
           <View style={{ flex: 1, gap: 6 }}>
             <View style={styles.head}>
               <Icon name="sparkle" size={24} />

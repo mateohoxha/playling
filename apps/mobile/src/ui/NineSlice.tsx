@@ -3,6 +3,7 @@
 // length, so stretching them never blurs.
 import { Image, Platform, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 import { icons, slices, UI_SCALE } from '../../assets/ui';
+import { Art } from './Art';
 
 const pixelated = Platform.OS === 'web' ? ({ imageRendering: 'pixelated' } as object) : null;
 export type SliceName = keyof typeof slices;
@@ -17,7 +18,7 @@ export function NineSlice({ name, style, contentStyle, children, ...rest }: View
   // A View holds the position (an Image sized only by top/bottom or left/right collapses on web).
   const img = (src: ImageSourcePropType, st: ViewStyle) => (
     <View pointerEvents="none" style={[{ position: 'absolute' }, st]}>
-      <Image source={src} resizeMode="stretch" style={[{ width: '100%', height: '100%' }, pixelated]} />
+      <Art source={src} resizeMode="stretch" style={[{ width: '100%', height: '100%' }, pixelated]} />
     </View>
   );
   return (
@@ -42,5 +43,5 @@ export function NineSlice({ name, style, contentStyle, children, ...rest }: View
 export function Icon({ name, size = 48, style }: { name: string; size?: number; style?: StyleProp<ViewStyle> }) {
   const src = icons[name];
   if (!src) return null;
-  return <Image source={src} accessibilityIgnoresInvertColors style={[{ width: size, height: size }, style as object, pixelated]} />;
+  return <Art source={src} style={[{ width: size, height: size }, style as object, pixelated]} />;
 }

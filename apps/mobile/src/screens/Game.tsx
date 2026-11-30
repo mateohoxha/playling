@@ -7,7 +7,7 @@
 //   build mode    hint on top, Done top right, decorations tray along the bottom (tip the first time)
 //   after a sync  the materials each game earned, flying into the Decorate button
 import { useCallback, useEffect, useState } from 'react';
-import { Animated, Image, Pressable, StyleSheet, View, useWindowDimensions, type LayoutRectangle } from 'react-native';
+import { Animated, Pressable, StyleSheet, View, useWindowDimensions, type LayoutRectangle } from 'react-native';
 import Reanimated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import type { Island, IslandObject, Me, SyncEarned } from '../lib/api';
 import { getFlag, setFlag } from '../lib/flags';
@@ -24,6 +24,7 @@ import { FriendsTab } from './FriendsTab';
 import { DecorTray, RemoveBubble, StatsSheet, TRAY_HEIGHT, type Mode } from './IslandSheets';
 import { EarnedPopup, FlyingMaterials, LandmarkPopup, MaterialsTip } from './MaterialPopups';
 import { EvolutionModal, ItemsSheet, PlaylingSheet } from './PlaylingSheets';
+import { Art } from '../ui/Art';
 
 type PanelId = 'playling' | 'items' | 'games' | 'friends' | 'stats' | 'settings';
 const PANELS: { id: Exclude<PanelId, 'settings'>; label: string; title: string; icon: string }[] = [
@@ -341,7 +342,7 @@ function Settings({ me, syncBusy, onSync, onSignOut }: { me: Me; syncBusy: boole
         <SectionTitle>Steam</SectionTitle>
         {s ? (
           <View style={styles.steamRow}>
-            {s.avatarUrl ? <Image source={{ uri: s.avatarUrl }} style={styles.avatar} /> : null}
+            {s.avatarUrl ? <Art source={{ uri: s.avatarUrl }} style={styles.avatar} /> : null}
             <View style={{ flex: 1 }}>
               <PixelText>{s.personaName ?? 'Steam account'}</PixelText>
               <PixelText style={styles.muted}>

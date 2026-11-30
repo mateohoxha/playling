@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Image, Platform } from 'react-native';
+import { Animated, Easing, Platform } from 'react-native';
+import { Art } from './Art';
 
 const egg = require('../../assets/sprites/egg.png');
 const cracked = require('../../assets/sprites/egg_cracked.png');
@@ -24,7 +25,7 @@ export function Egg({ shaking = false }: { shaking?: boolean }) {
   const rotate = t.interpolate({ inputRange: [-1, 1], outputRange: ['-12deg', '12deg'] });
   return (
     <Animated.View style={{ transform: [{ translateY: H * 0.4 }, { rotate }, { translateY: -H * 0.4 }] }}>
-      <Image source={shaking ? cracked : egg} style={[{ width: W, height: H }, Platform.OS === 'web' ? ({ imageRendering: 'pixelated' } as object) : null]} />
+      <Art source={shaking ? cracked : egg} style={[{ width: W, height: H }, Platform.OS === 'web' ? ({ imageRendering: 'pixelated' } as object) : null]} />
     </Animated.View>
   );
 }
