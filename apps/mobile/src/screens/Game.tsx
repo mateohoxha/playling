@@ -231,7 +231,9 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
     size: (k, k1) => ({ width: actorPx(creature.stage, k, k1), height: actorPx(creature.stage, k, k1) }),
     render: (k, k1) => {
       const sx = walk ? ((walk.du - walk.dv) * ISO_W) / 2 * k : 0, sy = walk ? ((walk.du + walk.dv) * ISO_H) / 2 * k : 0;
-      const move = walk ? { transform: [{ translateX: Animated.multiply(stroll, sx) }, { translateY: Animated.multiply(stroll, sy) }] } : null;
+      // Always pass the same transform shape: dropping a native-driven transform (style null when the
+      // walk ends) makes Animated reset it to null on native, which crashes in _validateTransforms.
+      const move = { transform: [{ translateX: Animated.multiply(stroll, sx) }, { translateY: Animated.multiply(stroll, sy) }] };
       const a = actorPx(creature.stage, k, k1);
       return (
         <Animated.View style={move}>
