@@ -60,9 +60,17 @@ layered on top in the app.
 
 ## 5. Modern effects (app)
 
-- **Time of day:** dawn, day, sunset, dusk and night grading from the phone's local time (`src/ui/fx.tsx`).
+- **Time of day:** dawn, day, sunset, dusk and night from the phone's local time (`GRADE` in
+  `src/ui/fx.tsx`). The island's own colours are graded through a colour matrix (less saturation,
+  a soft tint, a little navy in the shadows), never a coloured wash on top; the open sea goes deeper
+  than the land and a soft sky gradient darkens the top of the screen. Phases fade into each other.
+  Day is drawn as it is.
 - **Real-time lighting:** after sunset, lamps, fires, crystals and landmarks light nearby objects
-  through their normal maps (Skia, native only; `src/ui/lighting.tsx`).
+  through their normal maps and cast warm pools on the ground, the moon (or a low sun) lights every
+  object from one side, and lit windows, lamp glass and flames glow (emissive maps from
+  `tools/emissive-maps.mjs`). Skia, native only; `src/ui/lighting.tsx`.
+- **Testing a phase:** the time chip on the island cycles phases, and a visit link takes
+  `?time=dawn|day|golden|dusk|night`.
 - **Life:** sea glints, swaying grass blades, fireflies at night, and theme particles round
   landmarks (petals, leaves, dust, sparks, embers).
 - **Gilded items** pulse with a gold glow and twinkle.
