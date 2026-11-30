@@ -10,7 +10,7 @@ describe('island grid', () => {
   });
 
   it('landmarks and large decorations take 2 x 2', () => {
-    expect(footprint({ kind: 'landmark', ref: 'western' })).toBe(2);
+    expect(footprint({ kind: 'landmark', ref: 'western' })).toBe(3);
     expect(footprint({ kind: 'decoration', ref: 'fountain' })).toBe(2);
     expect(footprint({ kind: 'decoration', ref: 'bench' })).toBe(1);
   });
@@ -18,7 +18,10 @@ describe('island grid', () => {
   it('rejects overlaps and spots outside the island', () => {
     const saloon: Placed = { kind: 'landmark', ref: 'western', x: 7, y: 7 };
     expect(placementProblem({ kind: 'decoration', ref: 'bench', x: 8, y: 8 }, [saloon], 12)).toBe('occupied');
-    expect(placementProblem({ kind: 'decoration', ref: 'bench', x: 9, y: 8 }, [saloon], 12)).toBeNull();
+    // Landmarks take 3 x 3: (7..9, 7..9).
+    expect(placementProblem({ kind: 'decoration', ref: 'bench', x: 9, y: 9 }, [saloon], 12)).toBe('occupied');
+    expect(placementProblem({ kind: 'decoration', ref: 'bench', x: 10, y: 8 }, [saloon], 12)).toBeNull();
+    expect(placementProblem({ kind: 'landmark', ref: 'cozy', x: 16, y: 16 }, [], 12)).toBe('outside');
     expect(placementProblem({ kind: 'decoration', ref: 'bench', x: 5, y: 8 }, [], 12)).toBe('outside');
     expect(placementProblem({ kind: 'decoration', ref: 'fountain', x: 17, y: 10 }, [], 12)).toBe('outside');
   });
