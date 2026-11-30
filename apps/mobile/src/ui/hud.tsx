@@ -41,7 +41,7 @@ export function HudChip({ icon, text, onPress, on, label }: { icon?: string; tex
       {({ pressed }) => (
         <NineSlice name={pressed ? (`${base}_pressed` as const) : base} style={{ height: 44, minWidth: 44 }} contentStyle={styles.chipInner}>
           {icon ? <Icon name={icon} size={24} /> : null}
-          {text ? <PixelText bold style={{ fontSize: 14, color: on ? colors.woodDark : colors.cream }}>{text}</PixelText> : null}
+          {text ? <PixelText bold style={{ fontSize: text.length === 1 ? 22 : 14, color: on ? colors.woodDark : colors.cream }}>{text}</PixelText> : null}
         </NineSlice>
       )}
     </Pressable>

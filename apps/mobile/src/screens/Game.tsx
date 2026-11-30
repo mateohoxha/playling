@@ -253,6 +253,7 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
         <>
           {hint ? <Toast text={hint} tone="hint" style={[styles.abs, styles.hint, { top: edge.top }]} /> : null}
           <View style={[styles.abs, styles.toolbar, { top: edge.top, right: edge.right }]}>
+            <HudChip text="?" label="Where materials come from" onPress={() => { setSelected(null); setTip(true); }} />
             <HudChip icon="check" text="Done" on label="Done decorating" onPress={() => { setMode({ kind: 'view' }); setSelected(null); setMsg(null); }} />
           </View>
           {island ? (
