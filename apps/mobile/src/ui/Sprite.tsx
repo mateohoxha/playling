@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Image, Platform, View, type ImageSourcePropType } from 'react-native';
+import { View, type ImageSourcePropType } from 'react-native';
+import { Art } from './Art';
 
 /**
  * Plays one row of a pre-scaled sprite sheet. Sheets are scaled up at build time
@@ -24,13 +25,10 @@ export function Sprite({ source, cell, sheetWidth, sheetHeight, row, frames, sta
   }, [frames, fps]);
   return (
     <View style={{ width: cell, height: cell, overflow: 'hidden' }}>
-      <Image
+      <Art
         source={source}
         onLoad={onLoad}
-        style={[
-          { position: 'absolute', width: sheetWidth, height: sheetHeight, left: -(startCol + frame) * cell, top: -row * cell },
-          Platform.OS === 'web' ? ({ imageRendering: 'pixelated' } as object) : null,
-        ]}
+        style={{ position: 'absolute', width: sheetWidth, height: sheetHeight, left: -(startCol + frame) * cell, top: -row * cell }}
       />
     </View>
   );

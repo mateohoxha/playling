@@ -1,11 +1,12 @@
 // The island's panels: stats (growth, landmarks, materials) and the build-mode tray and cards.
 import { useState, type ReactNode } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as World from '../../assets/sprites/world';
 import { Icon, NineSlice } from '../ui/NineSlice';
 import { GENRE_SHORT, landmarkArt, MATERIAL_GENRE, MATERIAL_NAMES, THEMES, type Island, type IslandObject, type Me } from '../lib/api';
 import { Bar, Chip, GoldButton, Panel, PixelText, SectionTitle } from '../ui/components';
 import { colors } from '../ui/theme';
+import { Art } from '../ui/Art';
 
 export type Mode = { kind: 'view' } | { kind: 'edit' } | { kind: 'place'; ref: string; landmark?: boolean } | { kind: 'move'; id: string };
 export const costText = (cost: Record<string, number>) => Object.entries(cost).map(([m, n]) => `${n} ${MATERIAL_NAMES[m] ?? m}`).join(' + ');
@@ -136,7 +137,7 @@ function LandmarkTile({ l, selected, onPick }: { l: Island['landmarkTray'][numbe
   return (
     <Pressable onPress={onPick} style={{ width: 96 }} accessibilityLabel={`${l.name}, landmark, free to place`}>
       <NineSlice name={selected ? 'slot_selected' : 'slot_gilded'} contentStyle={styles.decoInner}>
-        {art ? <Image source={art.src} style={{ width: 36, height: 36 }} resizeMode="contain" /> : null}
+        {art ? <Art source={art.src} style={{ width: 36, height: 36 }} resizeMode="contain" /> : null}
         <PixelText numberOfLines={1} style={styles.decoName}>{l.name}</PixelText>
         <PixelText bold style={[styles.costN, { color: colors.mint }]}>Free</PixelText>
       </NineSlice>
@@ -160,7 +161,7 @@ function LockedTile({ d, missing }: { d: Deco; missing: string[] }) {
   return (
     <View style={{ width: 96 }} accessibilityLabel={`${d.name}, locked. Play ${genres.join(' and ')} games to unlock.`}>
       <NineSlice name="slot" contentStyle={styles.decoInner}>
-        {art ? <Image source={art.src} style={{ width: 36, height: 36, tintColor: colors.night, opacity: 0.7 }} resizeMode="contain" /> : null}
+        {art ? <Art source={art.src} style={{ width: 36, height: 36, tintColor: colors.night, opacity: 0.7 }} resizeMode="contain" /> : null}
         <PixelText numberOfLines={1} style={[styles.decoName, { color: colors.muted }]}>{d.name}</PixelText>
         <View style={styles.cost}>
           {missing.map((m) => (
@@ -187,7 +188,7 @@ function DecoTile({ d, island, selected, onPick }: { d: Deco; island: Island; se
       accessibilityLabel={`${d.name}, ${costText(d.cost)}${d.affordable ? ', can build' : ', not enough materials'}`}
     >
       <NineSlice name={selected ? 'slot_selected' : d.affordable ? 'slot_gilded' : 'slot'} contentStyle={styles.decoInner}>
-        {art ? <Image source={art.src} style={[{ width: 36, height: 36 }, !d.affordable && { opacity: 0.5 }]} resizeMode="contain" /> : null}
+        {art ? <Art source={art.src} style={[{ width: 36, height: 36 }, !d.affordable && { opacity: 0.5 }]} resizeMode="contain" /> : null}
         <PixelText numberOfLines={1} style={[styles.decoName, !d.affordable && { color: colors.muted }]}>{d.name}</PixelText>
         <View style={styles.cost}>
           {parts.map(([m, n]) => (
@@ -272,7 +273,7 @@ function Landmarks({ island, onWildcard }: { island: Island; onWildcard(theme: s
         return (
           <View key={l.theme} style={[styles.landmark, !l.corner && { opacity: 0.6 }]}>
             <View style={[styles.landmarkIcon, { borderColor: l.level ? colors.gold : colors.woodDark }]}>
-              {World.art[landmarkArt(l.theme, l.level)] ? <Image source={World.art[landmarkArt(l.theme, l.level)].src} style={{ width: 68, height: 68 }} resizeMode="contain" /> : null}
+              {World.art[landmarkArt(l.theme, l.level)] ? <Art source={World.art[landmarkArt(l.theme, l.level)].src} style={{ width: 68, height: 68 }} resizeMode="contain" /> : null}
             </View>
             <View style={{ flex: 1, gap: 4 }}>
               <PixelText style={styles.small}>

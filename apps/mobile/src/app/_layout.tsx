@@ -4,14 +4,17 @@ import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { preloadArt } from '../lib/preload';
 import { SessionProvider, useSession } from '../lib/session';
 import { ScreenBackground } from '../ui/ScreenBackground';
 
 SplashScreen.preventAutoHideAsync();
+// Start fetching the art straight away, while the session and fonts load behind the splash.
+const artReady = preloadArt();
 // Playling is a landscape game. app.json locks builds; this also locks Expo Go, which rotates freely.
 if (Platform.OS !== 'web') ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE).catch(() => undefined);
 
@@ -21,10 +24,15 @@ const THEME = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 'transp
 function Gate() {
   const { ready } = useSession();
   const [fontsLoaded] = useFonts({ PixelifySans_400Regular, PixelifySans_700Bold, Nunito_600SemiBold, Nunito_800ExtraBold });
+  const [artLoaded, setArtLoaded] = useState(false);
   useEffect(() => {
-    if (ready && fontsLoaded) SplashScreen.hideAsync();
-  }, [ready, fontsLoaded]);
-  if (!ready || !fontsLoaded) return null;
+    artReady.then(() => setArtLoaded(true));
+  }, []);
+  const go = ready && fontsLoaded && artLoaded;
+  useEffect(() => {
+    if (go) SplashScreen.hideAsync();
+  }, [go]);
+  if (!go) return null;
   return (
     <ThemeProvider value={THEME}>
       <ScreenBackground />

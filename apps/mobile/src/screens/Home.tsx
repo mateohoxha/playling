@@ -1,7 +1,7 @@
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Creature, Me, SyncEarned, SyncResponse } from '../lib/api';
 import { useSession } from '../lib/session';
@@ -10,6 +10,7 @@ import { Egg } from '../ui/Egg';
 import { GamesList, ManualGameForm } from '../ui/GamesList';
 import { colors } from '../ui/theme';
 import { Game } from './Game';
+import { Art } from '../ui/Art';
 
 // Once per app open: pick up new playtime and finishes from Steam.
 let syncedThisOpen = false;
@@ -237,7 +238,7 @@ function SteamRow({ me, busy, onSync }: { me: Me; busy: boolean; onSync(): void 
   const s = me.steam!;
   return (
     <View style={styles.steamRow}>
-      {s.avatarUrl ? <Image source={{ uri: s.avatarUrl }} style={styles.avatar} /> : null}
+      {s.avatarUrl ? <Art source={{ uri: s.avatarUrl }} style={styles.avatar} /> : null}
       <View style={{ flex: 1 }}>
         <PixelText>{s.personaName ?? 'Steam account'}</PixelText>
         <PixelText style={styles.muted}>

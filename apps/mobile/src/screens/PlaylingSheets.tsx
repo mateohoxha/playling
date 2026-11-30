@@ -2,7 +2,7 @@
 import { GildedGlow } from '../ui/fx';
 import { NineSlice } from '../ui/NineSlice';
 import { useState } from 'react';
-import { Animated, Image, Modal, Pressable, StyleSheet, View, type ModalProps } from 'react-native';
+import { Animated, Modal, Pressable, StyleSheet, View, type ModalProps } from 'react-native';
 import * as ItemArt from '../../assets/sprites/items';
 import type { Growth, Item, Me, Slot } from '../lib/api';
 import { useSession } from '../lib/session';
@@ -11,6 +11,7 @@ import { Creature, creatureBox, useHop } from '../ui/Creature';
 import { CreatureCard } from '../ui/CreatureCard';
 import { ShareCard, useShareCard } from '../ui/ShareCard';
 import { colors } from '../ui/theme';
+import { Art } from '../ui/Art';
 
 const STAGE_NAME: Record<string, string> = { hatchling: 'Hatchling', juvenile: 'Juvenile', adult: 'Adult' };
 const SLOT_NAME: Record<Slot, string> = { hat: 'Hat', held: 'Held', back: 'Back' };
@@ -160,7 +161,7 @@ function ItemsPanel({ growth, onChanged, call }: { growth: Growth; onChanged(): 
             return (
               <Pressable key={i.id} onPress={() => setPicked(i)} accessibilityLabel={i.gilded ? `Gilded ${i.name}` : i.name}>
                 <NineSlice name={wearing ? 'slot_selected' : i.gilded ? 'slot_gilded' : 'slot'} contentStyle={styles.itemCell}>
-                  {art ? (i.gilded ? <GildedGlow size={44}><Image source={art.src} style={{ width: 44, height: 44 }} /></GildedGlow> : <Image source={art.src} style={{ width: 44, height: 44 }} />) : null}
+                  {art ? (i.gilded ? <GildedGlow size={44}><Art source={art.src} style={{ width: 44, height: 44 }} /></GildedGlow> : <Art source={art.src} style={{ width: 44, height: 44 }} />) : null}
                 </NineSlice>
               </Pressable>
             );

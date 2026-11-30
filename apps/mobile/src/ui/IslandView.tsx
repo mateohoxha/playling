@@ -6,7 +6,7 @@
 // they move. When they lift, a second copy is laid out at the new zoom (so the pixel art is crisp
 // again) and swapped in once drawn, so nothing jumps.
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Image, Platform, Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { Platform, Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -17,6 +17,7 @@ import { IslandFX, LIGHT_ART, lightStrength, ScreenGrade, type Phase } from './f
 import { LitObjects, type Light, type LitSprite } from './lighting';
 import { ISO_H, ISO_W, isoArtSize, isoCell, isoDiamond, isoPoint, MARGIN, TOP_PAD } from './iso';
 import { colors } from './theme';
+import { Art } from './Art';
 
 const pixelated = Platform.OS === 'web' ? ({ imageRendering: 'pixelated' } as object) : null;
 /** The open sea colour of the ground picture (apps/api/src/island/ground.ts), so the sea runs on past it. */
@@ -389,7 +390,7 @@ function IslandLayer({ N, size, w, objects, groundUrl, phase, editing, selectedI
           accessibilityLabel={p.o.name}
           style={{ position: 'absolute', left: p.x, top: p.y, width: p.w, height: p.h }}
         >
-          <Image source={p.art.src} style={[{ width: p.w, height: p.h, opacity: p.o.id === drag?.id ? 0.8 : 1 }, pixelated]} />
+          <Art source={p.art.src} style={[{ width: p.w, height: p.h, opacity: p.o.id === drag?.id ? 0.8 : 1 }, pixelated]} />
         </Pressable>
       ),
     });
@@ -438,7 +439,7 @@ function IslandLayer({ N, size, w, objects, groundUrl, phase, editing, selectedI
 
   return (
     <View style={{ width: pxW, height: pxH }}>
-      <Image source={{ uri: `${API_URL}${groundUrl}` }} onLoad={onReady} onError={onReady} style={[StyleSheet.absoluteFill, { width: pxW, height: pxH }, pixelated]} />
+      <Art source={{ uri: `${API_URL}${groundUrl}` }} onLoad={onReady} onError={onReady} style={[StyleSheet.absoluteFill, { width: pxW, height: pxH }, pixelated]} />
       <IslandFX layer="under" {...fx} />
       <Pressable onPress={tap} disabled={!editing} style={StyleSheet.absoluteFill}>
         {editing ? <Grid N={N} size={size} k={k} width={pxW} height={pxH} /> : null}
