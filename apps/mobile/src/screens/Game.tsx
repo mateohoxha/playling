@@ -33,10 +33,10 @@ const STAGE_NAME: Record<string, string> = { hatchling: 'Hatchling', juvenile: '
 /** Each stage's canvas in art pixels: on the island the Playling is drawn at the island's own scale. */
 const CANVAS: Record<string, number> = { hatchling: 64, juvenile: 80, adult: 128 };
 /**
- * On the island the Playling is drawn at the island's scale, boosted so it is at least 56 dp with the
+ * On the island the Playling is drawn at the island's scale, boosted so it is at least 42 dp with the
  * whole island in view (k1 is the scale at zoom 1). It grows with the zoom like everything else.
  */
-export const actorPx = (stage: string, k: number, k1: number) => CANVAS[stage] * k * Math.max(1, 56 / (CANVAS[stage] * k1));
+export const actorPx = (stage: string, k: number, k1: number) => CANVAS[stage] * k * Math.max(1, 42 / (CANVAS[stage] * k1));
 /** HUD column width: 52 dp buttons with a label under each. */
 const BUTTON = 52;
 
@@ -181,6 +181,14 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
           onTile={onTile}
           onObject={mode.kind === 'edit' ? onObject : undefined}
           onMoveObject={mode.kind === 'edit' ? onMoveObject : undefined}
+          selectedOverlay={selected && mode.kind === 'edit' ? (
+            <RemoveBubble
+              selected={selected}
+              busy={busy}
+              onRemove={async () => { if (await run(() => call<Island>(`/island/objects/${selected.id}`, { method: 'DELETE' }))) setSelected(null); }}
+              onClose={() => setSelected(null)}
+            />
+          ) : null}
           actor={actor}
           inset={inset}
         />
@@ -218,16 +226,6 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
           <View style={[styles.abs, styles.toolbar, { top: edge.top, right: edge.right }]}>
             <HudChip icon="check" text="Done" on label="Done decorating" onPress={() => { setMode({ kind: 'view' }); setSelected(null); setMsg(null); }} />
           </View>
-          {selected && mode.kind === 'edit' ? (
-            <View style={[styles.abs, { top: edge.top + 54, left: edge.left }]}>
-              <RemoveBubble
-                selected={selected}
-                busy={busy}
-                onRemove={async () => { if (await run(() => call<Island>(`/island/objects/${selected.id}`, { method: 'DELETE' }))) setSelected(null); }}
-                onClose={() => setSelected(null)}
-              />
-            </View>
-          ) : null}
           {island ? (
             <View style={[styles.abs, { left: edge.left, right: edge.right, bottom: edge.bottom, height: trayH }]}>
               <DecorTray island={island} placing={mode.kind === 'place' ? mode.ref : null} onPick={(ref) => { setSelected(null); setMode({ kind: 'place', ref }); }} />

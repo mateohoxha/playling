@@ -58,7 +58,7 @@ type Buf = 'a' | 'b';
 /** An object being carried in build mode: where it would land. */
 export type Drag = { id: string; x: number; y: number };
 
-export function IslandView({ size, window: w, objects, groundUrl, viewport, phase, editing = false, selectedId, onTile, onObject, onMoveObject, actor, inset }: {
+export function IslandView({ size, window: w, objects, groundUrl, viewport, phase, editing = false, selectedId, onTile, onObject, onMoveObject, selectedOverlay, actor, inset }: {
   size: number;
   window: { x0: number; y0: number };
   objects: IslandObject[];
@@ -70,6 +70,8 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
   selectedId?: string | null;
   onTile?(x: number, y: number): void;
   onObject?(o: IslandObject): void;
+  /** Drawn just above the selected object (build mode's remove bubble). */
+  selectedOverlay?: ReactNode;
   /** Build mode: hold an object, drag it and let go to move it there. Resolves when the move is saved or refused. */
   onMoveObject?(o: IslandObject, x: number, y: number): Promise<unknown>;
   actor?: Actor | null;
@@ -164,19 +166,28 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
 
   // Gesture bookkeeping on the UI thread (objects captured by worklets are frozen, so these are shared values).
   const active = useSharedValue(0);
-  const pinchStart = useSharedValue({ z: 1, x: 0, y: 0, fx: 0, fy: 0 });
+  const pinchStart = useSharedValue({ z: 1, x: 0, y: 0, fx: 0, fy: 0, s: 1, rebase: false });
   const panStart = useSharedValue({ x: 0, y: 0 });
   const gesture = useMemo(() => {
     const pinch = Gesture.Pinch()
       .onStart((e) => {
         'worklet';
         active.set(active.get() + 1);
-        pinchStart.set({ z: zoom.get(), x: camX.get(), y: camY.get(), fx: e.focalX, fy: e.focalY });
+        pinchStart.set({ z: zoom.get(), x: camX.get(), y: camY.get(), fx: e.focalX, fy: e.focalY, s: e.scale, rebase: false });
       })
       .onUpdate((e) => {
         'worklet';
+        // With one finger lifted the focal point jumps to the remaining finger: ignore those updates,
+        // and start afresh from the current view if a second finger comes back.
+        if (e.numberOfPointers < 2) {
+          pinchStart.set({ ...pinchStart.get(), rebase: true });
+          return;
+        }
+        if (pinchStart.get().rebase) {
+          pinchStart.set({ z: zoom.get(), x: camX.get(), y: camY.get(), fx: e.focalX, fy: e.focalY, s: e.scale, rebase: false });
+        }
         const st = pinchStart.get();
-        const z = Math.min(MAX_ZOOM, Math.max(1, st.z * e.scale)), r = z / st.z;
+        const z = Math.min(MAX_ZOOM, Math.max(1, (st.z * e.scale) / st.s)), r = z / st.z;
         // The island point that was under the fingers stays under them (moving fingers also pan).
         const c = clampCam(z, e.focalX - r * (st.fx - st.x), e.focalY - r * (st.fy - st.y), geo.get());
         zoom.set(z);
@@ -293,7 +304,7 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
     transform: [{ translateX: camX.get() }, { translateY: camY.get() }, { scale: zoom.get() / zB.get() }],
   }));
 
-  const layerProps = { N, size, w, objects, groundUrl, phase, editing, selectedId, onTile, onObject, actor, artW, artH, k1: fit, drag };
+  const layerProps = { N, size, w, objects, groundUrl, phase, editing, selectedId, onTile, onObject, actor, artW, artH, k1: fit, drag, selectedOverlay };
   return (
     <GestureDetector gesture={gesture}>
       <View ref={root} style={[StyleSheet.absoluteFill, styles.root]}>
@@ -318,7 +329,7 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
 }
 
 /** One copy of the island picture with everything on it, laid out at k points per art pixel. */
-function IslandLayer({ N, size, w, objects, groundUrl, phase, editing, selectedId, onTile, onObject, actor, artW, artH, k, k1, drag, onReady }: {
+function IslandLayer({ N, size, w, objects, groundUrl, phase, editing, selectedId, onTile, onObject, actor, artW, artH, k, k1, drag, selectedOverlay, onReady }: {
   N: number;
   size: number;
   w: { x0: number; y0: number };
@@ -335,6 +346,7 @@ function IslandLayer({ N, size, w, objects, groundUrl, phase, editing, selectedI
   k: number;
   k1: number;
   drag: Drag | null;
+  selectedOverlay?: ReactNode;
   onReady(): void;
 }) {
   const pxW = artW * k, pxH = artH * k;
@@ -383,6 +395,12 @@ function IslandLayer({ N, size, w, objects, groundUrl, phase, editing, selectedI
     });
   }
   let overlay: ReactNode = null;
+  const picked = !drag && selectedOverlay ? placed.find((p) => p.o.id === selectedId) : null;
+  const pickedOverlay = picked ? (
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: picked.x + picked.w / 2 - 160, width: 320, top: picked.y - 200, height: 200, justifyContent: 'flex-end', alignItems: 'center' }}>
+      {selectedOverlay}
+    </View>
+  ) : null;
   if (actor) {
     const { width: aw, height: ah } = actor.size(k, k1);
     const foot = toScreen(actor.x - w.x0 + MARGIN + 0.5, actor.y - w.y0 + MARGIN + 0.5);
@@ -430,6 +448,7 @@ function IslandLayer({ N, size, w, objects, groundUrl, phase, editing, selectedI
       <IslandFX layer="over" sun={false} {...fx} />
       <LitObjects sprites={lit} lights={lights} width={pxW} height={pxH} />
       {overlay}
+      {pickedOverlay}
     </View>
   );
 }
