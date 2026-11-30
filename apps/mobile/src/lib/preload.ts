@@ -51,13 +51,13 @@ function flat(v: unknown): number[] {
   return [];
 }
 
-// Skia images (night lighting), decoded once and shared by every copy of the island.
-const skCache = new Map<number, SkImage | Promise<SkImage | null>>();
+// Skia images (the graded island after dark, and its lighting), decoded once and shared by every copy of the island.
+const skCache = new Map<number | string, SkImage | Promise<SkImage | null>>();
 
-function loadSk(mod: number): Promise<SkImage | null> {
+function loadSk(mod: number | string): Promise<SkImage | null> {
   const hit = skCache.get(mod);
   if (hit) return hit instanceof Promise ? hit : Promise.resolve(hit);
-  const u = uri(mod);
+  const u = typeof mod === 'string' ? mod : uri(mod);
   const p = (u ? Skia.Data.fromURI(u).then((d) => Skia.Image.MakeImageFromEncoded(d)) : Promise.resolve(null))
     .then((img) => {
       if (img) skCache.set(mod, img);
@@ -72,16 +72,21 @@ function loadSk(mod: number): Promise<SkImage | null> {
   return p;
 }
 
-/** A Skia image for a bundled picture, from the shared cache (null until it has loaded). */
-export function useSkImage(mod: number): SkImage | null {
-  const [, setLoaded] = useState(0);
-  const hit = skCache.get(mod);
-  const img = hit && !(hit instanceof Promise) ? hit : null;
+/** A Skia image for a bundled picture (or a URL), from the shared cache (null until it has loaded). */
+export function useSkImage(mod: number | string): SkImage | null {
+  // The image lives in state (not read from the cache during render), so React re-renders with it
+  // once it has loaded; the React Compiler would otherwise keep the first, empty read.
+  const [img, setImg] = useState<{ mod: number | string; img: SkImage | null }>(() => ({ mod, img: cached(mod) }));
   useEffect(() => {
-    if (img) return;
+    if (img.mod === mod && img.img) return;
     let live = true;
-    loadSk(mod).then(() => live && setLoaded((n) => n + 1));
+    loadSk(mod).then((i) => live && setImg({ mod, img: i }));
     return () => { live = false; };
   }, [mod, img]);
-  return img;
+  return img.mod === mod ? img.img : cached(mod);
+}
+
+function cached(mod: number | string): SkImage | null {
+  const hit = skCache.get(mod);
+  return hit && !(hit instanceof Promise) ? hit : null;
 }

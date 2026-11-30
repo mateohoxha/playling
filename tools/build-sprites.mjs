@@ -221,6 +221,15 @@ for (const [name, dir] of [['items', join(objDir, 'items')], ['world', objDir]])
       lines.push(`  ${n}: require('./normals/${n}.png'),`);
     }
     lines.push('};');
+    // Emissive maps (tools/emissive-maps.mjs): lit windows, lamp glass and flames that glow after dark.
+    lines.push('export const emissive: Record<string, number> = {');
+    for (const n of names) {
+      const ef = join(root, 'art/source/objects-hd-emissive', `${n}.png`);
+      if (!existsSync(ef)) continue;
+      write(join(out, name, 'emissive', `${n}.png`), scale(PNG.sync.read(readFileSync(ef)), OBJ_SCALE));
+      lines.push(`  ${n}: require('./emissive/${n}.png'),`);
+    }
+    lines.push('};');
   }
   idx(join(out, name), lines.join('\n'));
 }

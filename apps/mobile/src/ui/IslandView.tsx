@@ -5,7 +5,7 @@
 // The camera runs on the UI thread and follows the fingers exactly; the island is only scaled while
 // they move. When they lift, a second copy is laid out at the new zoom (so the pixel art is crisp
 // again) and swapped in once drawn, so nothing jumps.
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -13,8 +13,8 @@ import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Polygon } from 'react-native-svg';
 import * as World from '../../assets/sprites/world';
 import { API_URL, type IslandObject } from '../lib/api';
-import { IslandFX, LIGHT_ART, lightStrength, ScreenGrade, type Phase } from './fx';
-import { LitObjects, type Light, type LitSprite } from './lighting';
+import { GRADE, IslandFX, LIGHT_ART, ScreenGrade, useGradeAnim, type GradeAnim, type Phase } from './fx';
+import { canGrade, GradedScene, type Light, type Pool } from './lighting';
 import { ISO_H, ISO_W, isoArtSize, isoCell, isoDiamond, isoPoint, MARGIN, TOP_PAD } from './iso';
 import { colors } from './theme';
 import { Art } from './Art';
@@ -305,32 +305,42 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
     transform: [{ translateX: camX.get() }, { translateY: camY.get() }, { scale: zoom.get() / zB.get() }],
   }));
 
-  const layerProps = { N, size, w, objects, groundUrl, phase, editing, selectedId, onTile, onObject, actor, artW, artH, k1: fit, drag, selectedOverlay };
+  const grade = useGradeAnim(phase);
+  const layerProps = { grade, N, size, w, objects, groundUrl, phase, editing, selectedId, onTile, onObject, actor, artW, artH, k1: fit, drag, selectedOverlay };
   return (
     <GestureDetector gesture={gesture}>
       <View ref={root} style={[StyleSheet.absoluteFill, styles.root]}>
-        <ScreenGrade layer="under" phase={phase} width={vw} height={vh} />
-        {(['a', 'b'] as const).map((buf) => {
-          const z = bufs[buf];
-          if (z === null) return null;
-          return (
-            <Animated.View
-              key={buf}
-              pointerEvents={buf === front ? 'box-none' : 'none'}
-              style={[{ position: 'absolute', left: 0, top: 0, transformOrigin: 'left top' }, buf === 'a' ? styleA : styleB]}
-            >
-              <IslandLayer key={z} {...layerProps} k={fit * z} onReady={() => onReady(buf, z)} />
-            </Animated.View>
-          );
-        })}
-        <ScreenGrade layer="over" phase={phase} width={vw} height={vh} />
+        <ScreenGrade layer="under" phase={phase} grade={grade} width={vw} height={vh} />
+        {/* Each copy of the island is drawn in two parts: the scene, then (above the screen-wide grade,
+            which only blends at this level) the light it gives off and the bubbles over it. */}
+        {(['scene', 'lights'] as const).map((part) => (
+          <Fragment key={part}>
+            {part === 'lights' ? <ScreenGrade layer="over" phase={phase} width={vw} height={vh} /> : null}
+            {(['a', 'b'] as const).map((buf) => {
+              const z = bufs[buf];
+              if (z === null) return null;
+              return (
+                <Animated.View
+                  key={buf}
+                  pointerEvents={buf === front ? 'box-none' : 'none'}
+                  style={[{ position: 'absolute', left: 0, top: 0, transformOrigin: 'left top' }, buf === 'a' ? styleA : styleB]}
+                >
+                  <IslandLayer key={z} {...layerProps} part={part} k={fit * z} onReady={() => onReady(buf, z)} />
+                </Animated.View>
+              );
+            })}
+          </Fragment>
+        ))}
       </View>
     </GestureDetector>
   );
 }
 
 /** One copy of the island picture with everything on it, laid out at k points per art pixel. */
-function IslandLayer({ N, size, w, objects, groundUrl, phase, editing, selectedId, onTile, onObject, actor, artW, artH, k, k1, drag, selectedOverlay, onReady }: {
+function IslandLayer({ part, grade, N, size, w, objects, groundUrl, phase, editing, selectedId, onTile, onObject, actor, artW, artH, k, k1, drag, selectedOverlay, onReady }: {
+  /** scene: the ground, objects and Playling; lights: what glows over them, and bubbles. */
+  part: 'scene' | 'lights';
+  grade: GradeAnim;
   N: number;
   size: number;
   w: { x0: number; y0: number };
@@ -351,6 +361,7 @@ function IslandLayer({ N, size, w, objects, groundUrl, phase, editing, selectedI
   onReady(): void;
 }) {
   const pxW = artW * k, pxH = artH * k;
+  const graded = canGrade && grade.active;
   const toScreen = (u: number, v: number) => { const p = isoPoint(N, u, v); return { left: p.x * k, top: p.y * k }; };
 
   const tap = (e: GestureResponderEvent) => {
@@ -402,6 +413,7 @@ function IslandLayer({ N, size, w, objects, groundUrl, phase, editing, selectedI
       {selectedOverlay}
     </View>
   ) : null;
+  let actorNode: ReactNode = null, actorDepth = Infinity;
   if (actor) {
     const { width: aw, height: ah } = actor.size(k, k1);
     const foot = toScreen(actor.x - w.x0 + MARGIN + 0.5, actor.y - w.y0 + MARGIN + 0.5);
@@ -412,44 +424,82 @@ function IslandLayer({ N, size, w, objects, groundUrl, phase, editing, selectedI
         </View>
       );
     }
-    entries.push({
-      depth: actor.x + actor.y + 1.5,
-      x: actor.x,
-      node: (
-        <View key="actor" style={{ position: 'absolute', left: foot.left - aw / 2, top: foot.top - ah + 4 * k, width: aw, height: ah }}>
-          <View style={[styles.actorShadow, { left: aw / 2 - 14 * k, top: ah - 10 * k, width: 28 * k, height: 12 * k, borderRadius: 6 * k }]} />
-          {actor.render(k, k1)}
-        </View>
-      ),
-    });
+    actorDepth = actor.x + actor.y + 1.5;
+    actorNode = (
+      <View key="actor" style={{ position: 'absolute', left: foot.left - aw / 2, top: foot.top - ah + 4 * k, width: aw, height: ah }}>
+        <View style={[styles.actorShadow, { left: aw / 2 - 14 * k, top: ah - 10 * k, width: 28 * k, height: 12 * k, borderRadius: 6 * k }]} />
+        {actor.render(k, k1)}
+      </View>
+    );
+    entries.push({ depth: actorDepth, x: actor.x, node: actorNode });
   }
   entries.sort((a, b) => a.depth - b.depth || a.x - b.x);
 
-  // Real-time lighting after sunset: every light source lights the sprites round it (./lighting).
-  const glow = lightStrength(phase);
-  const lights: Light[] = glow > 0
-    ? placed.filter((p) => p.o.kind === 'landmark' || LIGHT_ART.test(p.name)).map((p) => {
-        const cool = /crystal|obelisk|glow_mushroom/.test(p.name), big = p.o.kind === 'landmark';
-        return { x: p.x + p.w / 2, y: p.y + p.h * (big ? 0.45 : 0.3), radius: 64 * k * (big ? 2.6 : 2), strength: glow * (big ? 0.9 : 1.3), colour: cool ? [0.55, 0.8, 1] : [1, 0.72, 0.38] };
-      })
-    : [];
-  const lit: LitSprite[] = lights.length
-    ? placed.filter((p) => World.normals[p.name]).map((p) => ({ key: p.o.id, albedo: p.art.src, normal: World.normals[p.name], x: p.x, y: p.y, w: p.w, h: p.h }))
-    : [];
+  // Light (./lighting): lamps lighting the sprites round them, pools of light on the ground, and the
+  // sun or moon on every object. Positions at full strength; the grade eases how strong they are.
+  const sources = placed.filter((p) => p.o.kind === 'landmark' || LIGHT_ART.test(p.name));
+  const light = {
+    lights: sources.map((p): Light => {
+      const cool = /crystal|obelisk|glow_mushroom/.test(p.name), big = p.o.kind === 'landmark';
+      return { x: p.x + p.w / 2, y: p.y + p.h * (big ? 0.45 : 0.3), radius: 64 * k * (big ? 2 : 1.8), strength: big ? 0.45 : 0.9, colour: cool ? [0.55, 0.8, 1] : [1, 0.72, 0.38] };
+    }),
+    pools: sources.map((p): Pool => {
+      const cool = /crystal|obelisk|glow_mushroom/.test(p.name), big = p.o.kind === 'landmark', a = big ? 0.7 : 0.9;
+      const c = cool ? [0.55, 0.8, 1] : [1, 0.7, 0.38];
+      return { x: p.x + p.w / 2, y: p.y + p.h * 0.84, r: 64 * k * (big ? 1.6 : 1.1), colour: [c[0] * a, c[1] * a, c[2] * a] };
+    }),
+    key: GRADE[phase].key,
+  };
 
+  if (part === 'lights') {
+    return (
+      <View pointerEvents="box-none" style={{ width: pxW, height: pxH }}>
+        <IslandFX layer="over" {...fx} />
+        {overlay}
+        {pickedOverlay}
+      </View>
+    );
+  }
+  const ground = (
+    <>
+      <Art source={{ uri: `${API_URL}${groundUrl}` }} onLoad={onReady} onError={onReady} style={[StyleSheet.absoluteFill, { width: pxW, height: pxH, opacity: graded ? 0 : 1 }, pixelated]} />
+      <Pressable onPress={tap} disabled={!editing} style={StyleSheet.absoluteFill} />
+    </>
+  );
+  const marks = (
+    <>
+      {editing ? <Grid N={N} size={size} k={k} width={pxW} height={pxH} /> : null}
+      {selected ? <Footprint N={N} k={k} u={selected.x - w.x0 + MARGIN} v={selected.y - w.y0 + MARGIN} f={selected.footprint} width={pxW} height={pxH} /> : null}
+    </>
+  );
+  if (!graded) {
+    return (
+      <View style={{ width: pxW, height: pxH }}>
+        {ground}
+        <IslandFX layer="under" {...fx} />
+        {marks}
+        {entries.map((e) => e.node)}
+      </View>
+    );
+  }
+  // Graded (dawn, sunset, dusk, night): the plain views stay underneath for touches, and Skia draws the
+  // island over them through the time of day's colour matrix, in two parts so the Playling stands
+  // between the objects behind it and the ones in front.
+  const c = [toScreen(0, 0), toScreen(N, 0), toScreen(N, N), toScreen(0, N)];
+  const sea = `M0 0H${pxW}V${pxH}H0Z M${c.map((p) => `${p.left} ${p.top}`).join('L')}Z`;
+  const toScene = (list: typeof placed) => list.map((p) => ({ key: p.o.id, src: p.art.src, normal: World.normals[p.name], emissive: World.emissive[p.name], x: p.x, y: p.y, w: p.w, h: p.h, opacity: p.o.id === drag?.id ? 0.8 : 1 }));
+  const anim = { matrix: grade.matrix, seaTint: grade.seaTint, glow: grade.glow, keyAmt: grade.keyAmt, unit: k, width: pxW, height: pxH };
+  const depthOf = (p: (typeof placed)[number]) => p.o.x + p.o.y + 2 * p.o.footprint;
+  const back = placed.filter((p) => depthOf(p) <= actorDepth), front = placed.filter((p) => depthOf(p) > actorDepth);
   return (
     <View style={{ width: pxW, height: pxH }}>
-      <Art source={{ uri: `${API_URL}${groundUrl}` }} onLoad={onReady} onError={onReady} style={[StyleSheet.absoluteFill, { width: pxW, height: pxH }, pixelated]} />
-      <IslandFX layer="under" {...fx} />
-      <Pressable onPress={tap} disabled={!editing} style={StyleSheet.absoluteFill}>
-        {editing ? <Grid N={N} size={size} k={k} width={pxW} height={pxH} /> : null}
-      </Pressable>
-      {selected ? <Footprint N={N} k={k} u={selected.x - w.x0 + MARGIN} v={selected.y - w.y0 + MARGIN} f={selected.footprint} width={pxW} height={pxH} /> : null}
-      {entries.map((e) => e.node)}
-      <IslandFX layer="over" sun={false} {...fx} />
-      <LitObjects sprites={lit} lights={lights} width={pxW} height={pxH} />
-      {overlay}
-      {pickedOverlay}
+      {ground}
+      {entries.filter((e) => e.node !== actorNode).map((e) => e.node)}
+      <GradedScene ground={`${API_URL}${groundUrl}`} sea={sea} sprites={toScene(back)} light={light} {...anim} />
+      <IslandFX layer="under" {...fx} dim={GRADE[phase].lights > 0.5 ? 0.45 : 0.75} />
+      {marks}
+      {actorNode}
+      {front.length ? <GradedScene sprites={toScene(front)} light={{ ...light, pools: [] }} {...anim} /> : null}
     </View>
   );
 }

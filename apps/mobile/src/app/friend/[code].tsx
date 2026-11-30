@@ -17,7 +17,8 @@ const STAGE_NAME: Record<string, string> = { hatchling: 'Hatchling', juvenile: '
 const TIER_RANK: Record<string, number> = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4 };
 
 export default function FriendScreen() {
-  const { code } = useLocalSearchParams<{ code: string }>();
+  // ?time=night (or dawn, day, golden, dusk) opens the visit at that time of day, handy for testing.
+  const { code, time } = useLocalSearchParams<{ code: string; time?: string }>();
   const { call, me, token } = useSession();
   const [them, setThem] = useState<Profile | null>(null);
   const [mine, setMine] = useState<Profile | null>(null);
@@ -38,6 +39,11 @@ export default function FriendScreen() {
   const isMe = me?.creature?.code === them?.code;
   const viewport = useWindowDimensions();
   const [timeOverride, setTimeOverride] = useState<Phase | null>(null);
+  const [timeParam, setTimeParam] = useState<string | undefined>(undefined);
+  if (time !== timeParam) {
+    setTimeParam(time);
+    if (PHASES.includes(time as Phase)) setTimeOverride(time as Phase);
+  }
   const phase = usePhase(timeOverride);
   const cycleTime = () => setTimeOverride((t) => (t === null ? PHASES[0] : PHASES.indexOf(t) === PHASES.length - 1 ? null : PHASES[PHASES.indexOf(t) + 1]));
   const edge = useHudEdges();
