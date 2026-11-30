@@ -1,7 +1,8 @@
 // The player's games with their finish status: "I finished it" for Steam games, a finish toggle and hours for manual ones.
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { GENRE_MATERIAL, GENRES, LANDMARK, MATERIAL_NAMES, THEMES, type LibraryGame } from '../lib/api';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import * as World from '../../assets/sprites/world';
+import { GENRE_MATERIAL, GENRES, LANDMARK, landmarkArt, MATERIAL_NAMES, THEMES, type LibraryGame } from '../lib/api';
 import { useSession } from '../lib/session';
 import { Chip, GoldButton, Panel, PixelText, Field } from './components';
 import { Icon } from './NineSlice';
@@ -157,7 +158,7 @@ function Gives({ g }: { g: LibraryGame }) {
         </View>
       ))}
       <View style={styles.give}>
-        {landmark ? <Icon name={`theme_${g.theme.id}`} size={18} /> : <Icon name="star" size={18} />}
+        {landmark && World.art[landmarkArt(g.theme.id)] ? <Image source={World.art[landmarkArt(g.theme.id)].src} style={{ width: 24, height: 24 }} resizeMode="contain" /> : <Icon name="star" size={18} />}
         <PixelText style={styles.giveText}>{landmark ?? 'Wildcard credit'}</PixelText>
       </View>
     </View>

@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2b597329-45a5-4995-90ea-777424cd31b8",
+  "prevIds": [
+    "f4e571b9-2cae-417d-87b4-08cd2574d491"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "island_objects",
+        "x"
+      ],
+      "writes": [
+        "s|colprop|public.island_objects.x.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.island_objects",
+        "n|sch|public",
+        "n|col|public.island_objects.x"
+      ],
+      "sqlHash": "21c8c4198ecc9bd0"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "island_objects",
+        "y"
+      ],
+      "writes": [
+        "s|colprop|public.island_objects.y.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.island_objects",
+        "n|sch|public",
+        "n|col|public.island_objects.y"
+      ],
+      "sqlHash": "2ce8fb778b287cdc"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"island_objects\",\"x\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"island_objects\",\"y\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

@@ -1,9 +1,10 @@
 // Materials, explained: the popup after a Steam sync (what each game earned, then the icons fly into
 // the Decorate button) and the one-time tip the first time the Decorate tray opens.
 import { useEffect } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import * as World from '../../assets/sprites/world';
 import Animated, { Easing, FadeIn, FadeOut, ZoomIn, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
-import { GENRE_MATERIAL, GENRE_SHORT, GENRES, MATERIAL_NAMES, type SyncEarned } from '../lib/api';
+import { GENRE_MATERIAL, GENRE_SHORT, GENRES, MATERIAL_NAMES, type Island, type SyncEarned } from '../lib/api';
 import { GoldButton, PixelText } from '../ui/components';
 import { Icon, NineSlice } from '../ui/NineSlice';
 import { colors } from '../ui/theme';
@@ -99,6 +100,31 @@ function Flyer({ mat, delay, from, to }: { mat: string; delay: number; from: { x
   );
 }
 
+/** A landmark was just built: show it, then let the player choose where it goes. */
+export function LandmarkPopup({ landmark, onPlace, onLater }: { landmark: Island['landmarkTray'][number]; onPlace(): void; onLater(): void }) {
+  const { width } = useWindowDimensions();
+  const art = World.art[landmark.art];
+  return (
+    <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(140)} style={[StyleSheet.absoluteFill, styles.scrim]}>
+      <Animated.View entering={ZoomIn.duration(240)} style={{ width: Math.min(460, width - 80) }}>
+        <NineSlice name="panel_wood" contentStyle={styles.landmark}>
+          {art ? <Image source={art.src} style={{ width: 128, height: 128 }} resizeMode="contain" /> : null}
+          <View style={{ flex: 1, gap: 6 }}>
+            <View style={styles.head}>
+              <Icon name="sparkle" size={24} />
+              <PixelText bold style={styles.lmKicker}>Landmark built!</PixelText>
+            </View>
+            <PixelText bold style={styles.title}>{landmark.name}</PixelText>
+            <PixelText style={styles.lmBody}>Your {landmark.themeName} games built it. It waits in your Decorate tray until you choose a spot.</PixelText>
+            <GoldButton label="Place it" onPress={onPlace} />
+            <GoldButton kind="plain" label="Later" onPress={onLater} />
+          </View>
+        </NineSlice>
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
 /** First time in the Decorate tray: where materials come from. */
 export function MaterialsTip({ onClose }: { onClose(): void }) {
   const { width } = useWindowDimensions();
@@ -137,6 +163,9 @@ const styles = StyleSheet.create({
   amount: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   plus: { fontSize: 14, color: colors.goldLight },
   flyer: { position: 'absolute', left: 0, top: 0 },
+  landmark: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  lmKicker: { fontSize: 15, color: colors.goldLight },
+  lmBody: { fontSize: 14, color: colors.cream },
   tipTitle: { fontSize: 18, color: colors.woodDark },
   tipBody: { fontSize: 14, color: colors.woodDark },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 4 },

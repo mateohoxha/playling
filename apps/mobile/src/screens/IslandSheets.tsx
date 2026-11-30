@@ -3,11 +3,11 @@ import { useState, type ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as World from '../../assets/sprites/world';
 import { Icon, NineSlice } from '../ui/NineSlice';
-import { GENRE_SHORT, MATERIAL_GENRE, MATERIAL_NAMES, THEMES, type Island, type IslandObject, type Me } from '../lib/api';
+import { GENRE_SHORT, landmarkArt, MATERIAL_GENRE, MATERIAL_NAMES, THEMES, type Island, type IslandObject, type Me } from '../lib/api';
 import { Bar, Chip, GoldButton, Panel, PixelText, SectionTitle } from '../ui/components';
 import { colors } from '../ui/theme';
 
-export type Mode = { kind: 'view' } | { kind: 'edit' } | { kind: 'place'; ref: string } | { kind: 'move'; id: string };
+export type Mode = { kind: 'view' } | { kind: 'edit' } | { kind: 'place'; ref: string; landmark?: boolean } | { kind: 'move'; id: string };
 export const costText = (cost: Record<string, number>) => Object.entries(cost).map(([m, n]) => `${n} ${MATERIAL_NAMES[m] ?? m}`).join(' + ');
 
 /** The Stats panel: how the island grows, its landmarks and materials, and the library behind it all. */
@@ -70,25 +70,32 @@ export const TRAY_HEIGHT = 146;
  * follow as locked tiles that say which genre unlocks them. Tabs filter by material and show how much of it is free.
  * Decorations you can build now come first; the others show what they cost, with the short part in red.
  */
-export function DecorTray({ island, placing, onPick }: { island: Island; placing: string | null; onPick(ref: string): void }) {
-  const [tab, setTab] = useState<string | null>(null);
+export function DecorTray({ island, placing, onPick, startTab = null }: { island: Island; placing: string | null; onPick(ref: string, landmark?: boolean): void; startTab?: string | null }) {
+  const [tab, setTab] = useState<string | null>(startTab);
+  const landmarks = island.landmarkTray;
   const known = (m: string) => (island.materials.earned[m] ?? 0) > 0;
   const mats = Object.keys(MATERIAL_NAMES).filter(known);
   const visible = island.catalog.filter((d) => d.materials.every(known));
-  const locked = island.catalog
-    .filter((d) => !d.materials.every(known) && (!tab || d.materials.includes(tab)))
+  const active = tab === LANDMARKS ? (landmarks.length ? LANDMARKS : null) : tab && mats.includes(tab) ? tab : null;
+  const locked = (active === LANDMARKS ? [] : island.catalog)
+    .filter((d) => !d.materials.every(known) && (!active || d.materials.includes(active)))
     .sort((a, b) => a.materials.filter((m) => !known(m)).length - b.materials.filter((m) => !known(m)).length || sizeRank[a.size] - sizeRank[b.size]);
-  const shown = visible
-    .filter((d) => !tab || d.materials.includes(tab))
+  const shown = (active === LANDMARKS ? [] : visible)
+    .filter((d) => !active || d.materials.includes(active))
     .sort((a, b) => Number(b.affordable) - Number(a.affordable) || sizeRank[a.size] - sizeRank[b.size]);
-  const active = tab && mats.includes(tab) ? tab : null;
   return (
     <View style={styles.tray}>
-      {mats.length ? (
+      {mats.length || landmarks.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={styles.tabs}>
           <TrayTab label="All decorations" on={!active} onPress={() => setTab(null)}>
             <PixelText bold style={[styles.tabText, !active && styles.tabTextOn]}>All</PixelText>
           </TrayTab>
+          {landmarks.length ? (
+            <TrayTab label={`Landmarks, ${landmarks.length} to place`} on={active === LANDMARKS} onPress={() => setTab(LANDMARKS)}>
+              <Icon name="map" size={20} />
+              <PixelText bold style={[styles.tabText, active === LANDMARKS && styles.tabTextOn]}>{landmarks.length}</PixelText>
+            </TrayTab>
+          ) : null}
           {mats.map((m) => (
             <TrayTab key={m} label={`${MATERIAL_NAMES[m]}, ${island.materials.free[m] ?? 0} free`} on={active === m} onPress={() => setTab(m)}>
               <Icon name={`mat_${m}`} size={20} />
@@ -98,7 +105,10 @@ export function DecorTray({ island, placing, onPick }: { island: Island; placing
         </ScrollView>
       ) : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={styles.tiles}>
-        {!mats.length ? (
+        {(!active || active === LANDMARKS) ? landmarks.map((l) => (
+          <LandmarkTile key={l.theme} l={l} selected={placing === l.theme} onPick={() => onPick(l.theme, true)} />
+        )) : null}
+        {!mats.length && active !== LANDMARKS ? (
           <NineSlice name="panel_inset" style={styles.empty} contentStyle={styles.emptyInner}>
             <Icon name="tab_games" size={32} />
             <PixelText style={styles.emptyText}>Play a game to earn your first materials. Each genre gives its own.</PixelText>
@@ -118,6 +128,22 @@ export function DecorTray({ island, placing, onPick }: { island: Island; placing
   );
 }
 const sizeRank = { small: 0, medium: 1, large: 2 } as const;
+const LANDMARKS = 'landmarks';
+
+/** A built landmark waiting to be placed: free, always first in the tray. */
+function LandmarkTile({ l, selected, onPick }: { l: Island['landmarkTray'][number]; selected: boolean; onPick(): void }) {
+  const art = World.art[l.art];
+  return (
+    <Pressable onPress={onPick} style={{ width: 96 }} accessibilityLabel={`${l.name}, landmark, free to place`}>
+      <NineSlice name={selected ? 'slot_selected' : 'slot_gilded'} contentStyle={styles.decoInner}>
+        {art ? <Image source={art.src} style={{ width: 36, height: 36 }} resizeMode="contain" /> : null}
+        <PixelText numberOfLines={1} style={styles.decoName}>{l.name}</PixelText>
+        <PixelText bold style={[styles.costN, { color: colors.mint }]}>Free</PixelText>
+      </NineSlice>
+      <View style={styles.canBuild} pointerEvents="none"><Icon name="star" size={16} /></View>
+    </Pressable>
+  );
+}
 
 function TrayTab({ on, label, onPress, children }: { on: boolean; label: string; onPress(): void; children: ReactNode }) {
   return (
@@ -181,24 +207,22 @@ function DecoTile({ d, island, selected, onPick }: { d: Deco; island: Island; se
 
 /** Build mode: a small bubble for the object you tapped, with Remove (landmarks always stay). */
 export function RemoveBubble({ selected, busy, onRemove, onClose }: { selected: IslandObject; busy: boolean; onRemove(): void; onClose(): void }) {
-  const fixed = selected.kind === 'landmark';
+  const landmark = selected.kind === 'landmark';
   return (
     <NineSlice name="button_wood" contentStyle={styles.bubble}>
       <View style={{ maxWidth: 170 }}>
         <PixelText bold numberOfLines={1} style={{ fontSize: 14, color: colors.parchment }}>{selected.name}</PixelText>
         <PixelText numberOfLines={1} style={{ fontSize: 13, color: colors.cream }}>
-          {fixed ? 'Landmarks always stay' : selected.kind === 'prop' ? 'Free to remove' : `Refunds ${costText(selected.refund ?? {})}`}
+          {landmark ? 'Back to your tray' : selected.kind === 'prop' ? 'Free to remove' : `Refunds ${costText(selected.refund ?? {})}`}
         </PixelText>
       </View>
-      {!fixed ? (
-        <Pressable onPress={onRemove} disabled={busy} accessibilityRole="button" accessibilityLabel={`Remove ${selected.name}`} hitSlop={6}>
-          {({ pressed }) => (
-            <NineSlice name={pressed ? 'button_ember_pressed' : 'button_ember'} style={{ width: 40, height: 40 }} contentStyle={styles.iconBtn}>
-              <Icon name="trash" size={24} />
-            </NineSlice>
-          )}
-        </Pressable>
-      ) : null}
+      <Pressable onPress={onRemove} disabled={busy} accessibilityRole="button" accessibilityLabel={landmark ? `Put ${selected.name} back in the tray` : `Remove ${selected.name}`} hitSlop={6}>
+        {({ pressed }) => (
+          <NineSlice name={landmark ? (pressed ? 'button_wood_pressed' : 'button_wood') : pressed ? 'button_ember_pressed' : 'button_ember'} style={{ width: 40, height: 40 }} contentStyle={styles.iconBtn}>
+            <Icon name={landmark ? 'back' : 'trash'} size={24} />
+          </NineSlice>
+        )}
+      </Pressable>
       <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={6}>
         <Icon name="close" size={24} />
       </Pressable>
@@ -232,21 +256,23 @@ function Landmarks({ island, onWildcard }: { island: Island; onWildcard(theme: s
   const [assigning, setAssigning] = useState(false);
   const all = [...island.landmarks].sort((a, b) => b.level - a.level || Number(b.corner) - Number(a.corner) || b.credits - a.credits);
   const built = all.filter((l) => l.level > 0).length;
+  const waiting = new Set(island.landmarkTray.map((l) => l.theme));
   return (
     <Panel>
       <SectionTitle>{`Landmarks · ${built} of ${all.length} built`}</SectionTitle>
-      <PixelText style={styles.small}>Finishing a game builds its theme’s landmark: level 1 at 1 game, 2 at 3, 3 at 6.</PixelText>
+      <PixelText style={styles.small}>Finishing a game builds its theme’s landmark: level 1 at 1 game, 2 at 3, 3 at 6. New landmarks wait in the Decorate tray so you choose where they go.</PixelText>
       {all.map((l) => {
         const left = l.nextLevelAt ? l.nextLevelAt - l.credits : 0;
         const games = `${left} more ${l.name} game${left === 1 ? '' : 's'}`;
-        const status = !l.nextLevelAt ? `Level ${l.level} · fully built`
+        const where = waiting.has(l.theme) ? ' · waiting in your Decorate tray' : '';
+        const status = (!l.nextLevelAt ? `Level ${l.level} · fully built`
           : l.level ? `Level ${l.level} · finish ${games} for level ${l.level + 1}`
           : l.corner ? `Corner started · finish a ${l.name} game to build it`
-          : `Finish a ${l.name} game to build it`;
+          : `Finish a ${l.name} game to build it`) + where;
         return (
           <View key={l.theme} style={[styles.landmark, !l.corner && { opacity: 0.6 }]}>
             <View style={[styles.landmarkIcon, { borderColor: l.level ? colors.gold : colors.woodDark }]}>
-              <Icon name={`theme_${l.theme}`} size={24} />
+              {World.art[landmarkArt(l.theme, l.level)] ? <Image source={World.art[landmarkArt(l.theme, l.level)].src} style={{ width: 68, height: 68 }} resizeMode="contain" /> : null}
             </View>
             <View style={{ flex: 1, gap: 4 }}>
               <PixelText style={styles.small}>
@@ -309,6 +335,6 @@ const styles = StyleSheet.create({
   matCell: { width: '31%', backgroundColor: colors.woodDark, padding: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   landmark: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  landmarkIcon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.night, borderWidth: 2, borderRadius: 4 },
+  landmarkIcon: { width: 56, height: 56, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.night, borderWidth: 2, borderRadius: 4 },
   chip: { borderWidth: 2, borderColor: colors.woodLight, paddingVertical: 6, paddingHorizontal: 10, backgroundColor: colors.woodDark },
 });

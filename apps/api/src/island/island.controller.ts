@@ -9,7 +9,7 @@ import { GrowthModule } from '../growth/growth.controller.js';
 import { IslandService } from './island.service.js';
 
 const pos = { x: z.number().int().min(0).max(23), y: z.number().int().min(0).max(23) };
-const placeSchema = z.object({ ref: z.string().min(1).max(40), ...pos });
+const placeSchema = z.object({ kind: z.enum(['decoration', 'landmark']).default('decoration'), ref: z.string().min(1).max(40), ...pos });
 const moveSchema = z.object(pos);
 const uuid = (id: string) => {
   if (!z.uuid().safeParse(id).success) throw new NotFoundException();
@@ -34,7 +34,8 @@ export class IslandController {
   @Post('objects')
   async place(@CurrentUser() user: User, @Body({ schema: placeSchema }) body: z.infer<typeof placeSchema>) {
     await this.code(user.id);
-    await this.island.place(user.id, body.ref, body.x, body.y);
+    if (body.kind === 'landmark') await this.island.placeLandmark(user.id, body.ref, body.x, body.y);
+    else await this.island.place(user.id, body.ref, body.x, body.y);
     return this.view(user);
   }
 

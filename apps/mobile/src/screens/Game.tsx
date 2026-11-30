@@ -22,7 +22,7 @@ import { NineSlice } from '../ui/NineSlice';
 import { colors } from '../ui/theme';
 import { FriendsTab } from './FriendsTab';
 import { DecorTray, RemoveBubble, StatsSheet, TRAY_HEIGHT, type Mode } from './IslandSheets';
-import { EarnedPopup, FlyingMaterials, MaterialsTip } from './MaterialPopups';
+import { EarnedPopup, FlyingMaterials, LandmarkPopup, MaterialsTip } from './MaterialPopups';
 import { EvolutionModal, ItemsSheet, PlaylingSheet } from './PlaylingSheets';
 
 type PanelId = 'playling' | 'items' | 'games' | 'friends' | 'stats' | 'settings';
@@ -137,9 +137,33 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
 
   // The first time the tray opens: where materials come from.
   const [tip, setTip] = useState(false);
-  const startDecorating = () => {
-    setMode({ kind: 'edit' }); setSelected(null); setMsg(null); setPanel(null);
-    getFlag('materials_tip').then((seen) => { if (!seen) setTip(true); });
+  const [trayTab, setTrayTab] = useState<string | null>(null);
+  const startDecorating = (place?: string) => {
+    setMode(place ? { kind: 'place', ref: place, landmark: true } : { kind: 'edit' }); setSelected(null); setMsg(null); setPanel(null);
+    setTrayTab(place ? 'landmarks' : null);
+    if (!place) getFlag('materials_tip').then((seen) => { if (!seen) setTip(true); });
+  };
+
+  // A newly built landmark: show it once, then it waits in the tray until the player places it.
+  const [newLandmark, setNewLandmark] = useState<Island['landmarkTray'][number] | null>(null);
+  const trayKey = island?.landmarkTray.map((l) => l.theme).join(',') ?? '';
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      for (const l of island?.landmarkTray ?? []) {
+        if (!(await getFlag(`landmark_${l.theme}`))) { if (live) setNewLandmark(l); return; }
+      }
+      if (live) setNewLandmark(null);
+    })();
+    return () => { live = false; };
+    // Re-check only when the set of waiting landmarks changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trayKey]);
+  const seenLandmark = (place: boolean) => {
+    if (!newLandmark) return;
+    setFlag(`landmark_${newLandmark.theme}`);
+    setNewLandmark(null);
+    if (place) startDecorating(newLandmark.theme);
   };
   const closeTip = () => { setTip(false); setFlag('materials_tip'); };
 
@@ -162,7 +186,8 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
 
   const onTile = async (x: number, y: number) => {
     if (mode.kind === 'place') {
-      if (await run(() => call<Island>('/island/objects', { method: 'POST', body: { ref: mode.ref, x, y } }))) setMode({ kind: 'edit' });
+      const body = { kind: mode.landmark ? 'landmark' : 'decoration', ref: mode.ref, x, y };
+      if (await run(() => call<Island>('/island/objects', { method: 'POST', body }), mode.landmark ? `${island?.landmarkTray.find((l) => l.theme === mode.ref)?.name} is on your island!` : undefined)) setMode({ kind: 'edit' });
     } else {
       setSelected(null);
     }
@@ -177,7 +202,7 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
     return run(() => call<Island>(`/island/objects/${o.id}`, { method: 'PATCH', body: { x, y } }));
   };
   const hint =
-    mode.kind === 'place' ? `Tap a free spot for the ${island?.catalog.find((c) => c.id === mode.ref)?.name}.`
+    mode.kind === 'place' ? `Tap a free spot for the ${mode.landmark ? island?.landmarkTray.find((l) => l.theme === mode.ref)?.name : island?.catalog.find((c) => c.id === mode.ref)?.name}.`
     : mode.kind === 'edit' ? 'Hold and drag to move. Tap to remove.'
     : null;
 
@@ -212,7 +237,7 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
             <RemoveBubble
               selected={selected}
               busy={busy}
-              onRemove={async () => { if (await run(() => call<Island>(`/island/objects/${selected.id}`, { method: 'DELETE' }))) setSelected(null); }}
+              onRemove={async () => { if (await run(() => call<Island>(`/island/objects/${selected.id}`, { method: 'DELETE' }), selected.kind === 'landmark' ? `${selected.name} is back in your tray.` : undefined)) setSelected(null); }}
               onClose={() => setSelected(null)}
             />
           ) : null}
@@ -245,7 +270,7 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
             <HudChip icon="settings" label="Settings" onPress={() => setPanel('settings')} />
             <HudChip icon="time" text={PHASE_LABEL[timeOverride ?? 'auto']} on={!!timeOverride} label={`Time of day: ${PHASE_LABEL[timeOverride ?? 'auto']}`} onPress={cycleTime} />
             <Reanimated.View style={bumpStyle} onLayout={(e) => setDecorateBox(e.nativeEvent.layout)}>
-              <HudChip icon="build" text="Decorate" on label="Decorate the island" onPress={startDecorating} />
+              <HudChip icon="build" text="Decorate" on label="Decorate the island" onPress={() => startDecorating()} />
             </Reanimated.View>
           </View>
         </>
@@ -258,7 +283,7 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
           </View>
           {island ? (
             <View style={[styles.abs, { left: edge.left, right: edge.right, bottom: edge.bottom, height: trayH }]}>
-              <DecorTray island={island} placing={mode.kind === 'place' ? mode.ref : null} onPick={(ref) => { setSelected(null); setMode({ kind: 'place', ref }); }} />
+              <DecorTray key={trayTab ?? 'all'} island={island} startTab={trayTab} placing={mode.kind === 'place' ? mode.ref : null} onPick={(ref, landmark) => { setSelected(null); setMode({ kind: 'place', ref, landmark }); }} />
             </View>
           ) : null}
         </>
@@ -280,6 +305,7 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
         </SidePanel>
       ) : null}
 
+      {newLandmark && !earned && !flying && !editing && !evolved ? <LandmarkPopup landmark={newLandmark} onPlace={() => seenLandmark(true)} onLater={() => seenLandmark(false)} /> : null}
       {earned && !flying && !editing && !evolved ? <EarnedPopup earned={earned} onCollect={collect} /> : null}
       {flying ? (
         <FlyingMaterials

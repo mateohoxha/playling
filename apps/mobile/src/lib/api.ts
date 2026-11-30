@@ -116,6 +116,8 @@ export interface Island {
   materials: { earned: Record<string, number>; free: Record<string, number> };
   catalog: { id: string; name: string; size: 'small' | 'medium' | 'large'; materials: string[]; cost: Record<string, number>; footprint: number; affordable: boolean }[];
   landmarks: Landmark[];
+  /** Built landmarks waiting to be placed (free, from the Decorate tray). */
+  landmarkTray: { theme: string; name: string; themeName: string; level: number; art: string; footprint: number }[];
   wildcardCredits: number;
   wildcardFree: number;
   nextRingAt: number | null;
@@ -174,6 +176,8 @@ export const LANDMARK: Record<string, string> = {
   western: 'Frontier Saloon', fantasy: 'Little Castle', scifi: 'Neon Lab', military: 'Training Grounds', horror: 'Spooky Manor',
   japan: 'Hillside Shrine', cozy: 'Garden Cottage', postapoc: 'Scrap Bunker', sports: 'Mini Stadium', space: 'Launch Pad',
 };
+/** A landmark's art at a level (level 1 when not built yet). */
+export const landmarkArt = (theme: string, level = 1) => `landmark_${theme}${level > 1 ? `_${Math.min(3, level)}` : ''}`;
 export const GENRES: { id: string; name: string }[] = [
   { id: 'action', name: 'Action' }, { id: 'adventure', name: 'Adventure' }, { id: 'rpg', name: 'RPG' },
   { id: 'strategy', name: 'Strategy' }, { id: 'shooter', name: 'Shooter' }, { id: 'sports', name: 'Sports and racing' },

@@ -128,8 +128,9 @@ export const islandObjects = pgTable(
     kind: text().notNull(),
     /** Theme id for landmarks, decoration or prop id otherwise. */
     ref: text().notNull(),
-    x: integer().notNull(),
-    y: integer().notNull(),
+    /** Null for an earned landmark the player hasn't placed yet (it waits in the Decorate tray). */
+    x: integer(),
+    y: integer(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('island_objects_user').on(t.userId)],

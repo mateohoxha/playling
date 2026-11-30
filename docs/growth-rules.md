@@ -161,7 +161,7 @@ Opening the app while sleepy plays a happy wake-up emote. There is no sad, hungr
 
 **Materials** come from genres (Iron, Rope, Crystal, Stone, Brass, Rubber, Glass, Wood, Shadow ink, Petals) using the table in section 4. They're spent only on decorations: small 5, medium 15, large 40 (large ones need 2 material types). Moving and removing decorations is free with a full refund.
 
-**Landmarks** are trophies and never cost materials, so a shortage can't block one.
+**Landmarks** are trophies and never cost materials, so a shortage can't block one. The game never places one for the player: a newly built landmark is announced once, then waits in the Decorate tray until the player puts it where they like. Putting it back returns it to the tray, so it's never lost.
 
 | Level | Theme credits |
 |---|---|
@@ -169,7 +169,7 @@ Opening the app while sleepy plays a happy wake-up emote. There is no sad, hungr
 | 2 | 3 |
 | 3 | 6 |
 
-A finished game gives 1 credit to its theme. Endless games give credits at milestones (up to 3). Unthemed finishes give a wildcard credit the player assigns. Starting a game in a theme already begins that theme's corner (ground tiles and 2 props) before any landmark.
+A finished game gives 1 credit to its theme. Endless games give credits at milestones (up to 3). Unthemed finishes give a wildcard credit the player assigns. Starting a game in a theme already gives that theme's 2 props, placed near its corner, before any landmark.
 
 The 10 landmarks: Frontier Saloon (Western), Little Castle (Fantasy), Neon Lab (Sci-fi), Training Grounds (Military), Spooky Manor (Horror), Hillside Shrine (Japan), Garden Cottage (Cozy), Scrap Bunker (Post-apocalyptic), Mini Stadium (Sports), Launch Pad (Space). Level details are in [`themes.json`](../data/themes.json). All are generic to the theme, never a real game's places.
 
