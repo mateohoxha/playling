@@ -1,9 +1,10 @@
 // The player's games with their finish status: "I finished it" for Steam games, a finish toggle and hours for manual ones.
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { GENRES, THEMES, type LibraryGame } from '../lib/api';
+import { GENRE_MATERIAL, GENRES, LANDMARK, MATERIAL_NAMES, THEMES, type LibraryGame } from '../lib/api';
 import { useSession } from '../lib/session';
 import { Chip, GoldButton, Panel, PixelText, Field } from './components';
+import { Icon } from './NineSlice';
 import { colors, font } from './theme';
 
 const hours = (m: number) => `${Math.round(m / 6) / 10} h`;
@@ -70,6 +71,7 @@ export function GamesList({ onChanged, startOpen = false }: { onChanged(): void;
                 {g.genres.map((x) => x.name).join(' + ')} · {g.theme.name} · {hours(g.playtimeMinutes)}
                 {g.manual ? ' · by hand' : ''}
               </PixelText>
+              <Gives g={g} />
               {g.endless ? (
                 <PixelText style={styles.muted}>
                   Endless: {g.milestones.map((m) => `${m.reached ? '★' : '☆'}${m.hours}h`).join(' ')}
@@ -143,7 +145,29 @@ export function ManualGameForm({ onDone }: { onDone(): void }) {
   );
 }
 
+/** What playing this game builds: its genres' materials and its theme's landmark. */
+function Gives({ g }: { g: LibraryGame }) {
+  const landmark = LANDMARK[g.theme.id];
+  return (
+    <View style={styles.gives} accessibilityLabel={`Gives ${g.genres.map((x) => MATERIAL_NAMES[GENRE_MATERIAL[x.id]]).join(' and ')}${landmark ? `, builds the ${landmark}` : ', a wildcard landmark credit'}`}>
+      {g.genres.map((x) => (
+        <View key={x.id} style={styles.give}>
+          <Icon name={`mat_${GENRE_MATERIAL[x.id]}`} size={18} />
+          <PixelText style={styles.giveText}>{MATERIAL_NAMES[GENRE_MATERIAL[x.id]]}</PixelText>
+        </View>
+      ))}
+      <View style={styles.give}>
+        {landmark ? <Icon name={`theme_${g.theme.id}`} size={18} /> : <Icon name="star" size={18} />}
+        <PixelText style={styles.giveText}>{landmark ?? 'Wildcard credit'}</PixelText>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  gives: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 2 },
+  give: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  giveText: { color: colors.parchment, fontSize: 13 },
   link: { color: colors.parchment, fontSize: 15 },
   muted: { color: colors.muted, fontSize: 13 },
   small: { color: colors.parchment, fontSize: 14 },

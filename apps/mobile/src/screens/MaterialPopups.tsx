@@ -3,12 +3,11 @@
 import { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { Easing, FadeIn, FadeOut, ZoomIn, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
-import { GENRE_MATERIAL, GENRES, MATERIAL_NAMES, type SyncEarned } from '../lib/api';
+import { GENRE_MATERIAL, GENRE_SHORT, GENRES, MATERIAL_NAMES, type SyncEarned } from '../lib/api';
 import { GoldButton, PixelText } from '../ui/components';
 import { Icon, NineSlice } from '../ui/NineSlice';
 import { colors } from '../ui/theme';
 
-const SHORT_GENRE: Record<string, string> = { sports: 'Sports', simulation: 'Simulation', cozy: 'Cozy' };
 const amounts = (m: Record<string, number>) => Object.entries(m).sort((a, b) => b[1] - a[1]);
 
 function Amounts({ materials, big }: { materials: Record<string, number>; big?: boolean }) {
@@ -116,7 +115,7 @@ export function MaterialsTip({ onClose }: { onClose(): void }) {
             {GENRES.map((g) => (
               <View key={g.id} style={styles.cell}>
                 <Icon name={`mat_${GENRE_MATERIAL[g.id]}`} size={24} />
-                <PixelText numberOfLines={1} style={styles.cellText}>{SHORT_GENRE[g.id] ?? g.name}</PixelText>
+                <PixelText numberOfLines={1} style={styles.cellText}>{GENRE_SHORT[g.id]}</PixelText>
               </View>
             ))}
           </View>

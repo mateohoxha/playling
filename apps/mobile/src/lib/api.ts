@@ -162,6 +162,18 @@ export const GENRE_MATERIAL: Record<string, string> = {
   action: 'iron', adventure: 'rope', rpg: 'crystal', strategy: 'stone', shooter: 'brass',
   sports: 'rubber', puzzle: 'glass', simulation: 'wood', horror: 'shadow_ink', cozy: 'petals',
 };
+/** Genre names short enough for a tile. */
+export const GENRE_SHORT: Record<string, string> = {
+  action: 'Action', adventure: 'Adventure', rpg: 'RPG', strategy: 'Strategy', shooter: 'Shooter',
+  sports: 'Sports', puzzle: 'Puzzle', simulation: 'Simulation', horror: 'Horror', cozy: 'Cozy',
+};
+/** The genre that gives each material. */
+export const MATERIAL_GENRE: Record<string, string> = Object.fromEntries(Object.entries(GENRE_MATERIAL).map(([g, m]) => [m, g]));
+/** Each theme's landmark (data/themes.json). */
+export const LANDMARK: Record<string, string> = {
+  western: 'Frontier Saloon', fantasy: 'Little Castle', scifi: 'Neon Lab', military: 'Training Grounds', horror: 'Spooky Manor',
+  japan: 'Hillside Shrine', cozy: 'Garden Cottage', postapoc: 'Scrap Bunker', sports: 'Mini Stadium', space: 'Launch Pad',
+};
 export const GENRES: { id: string; name: string }[] = [
   { id: 'action', name: 'Action' }, { id: 'adventure', name: 'Adventure' }, { id: 'rpg', name: 'RPG' },
   { id: 'strategy', name: 'Strategy' }, { id: 'shooter', name: 'Shooter' }, { id: 'sports', name: 'Sports and racing' },

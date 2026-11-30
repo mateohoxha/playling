@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as World from '../../assets/sprites/world';
 import { Icon, NineSlice } from '../ui/NineSlice';
-import { MATERIAL_NAMES, THEMES, type Island, type IslandObject, type Me } from '../lib/api';
+import { GENRE_SHORT, MATERIAL_GENRE, MATERIAL_NAMES, THEMES, type Island, type IslandObject, type Me } from '../lib/api';
 import { Bar, Chip, GoldButton, Panel, PixelText, SectionTitle } from '../ui/components';
 import { colors } from '../ui/theme';
 
@@ -66,8 +66,8 @@ type Deco = Island['catalog'][number];
 export const TRAY_HEIGHT = 146;
 
 /**
- * Build mode's tray along the bottom. Only decorations made of materials you have earned show; the rest
- * wait behind a "more to discover" tile. Tabs filter by material and show how much of it is free.
+ * Build mode's tray along the bottom. Decorations made of materials you have earned come first; the rest
+ * follow as locked tiles that say which genre unlocks them. Tabs filter by material and show how much of it is free.
  * Decorations you can build now come first; the others show what they cost, with the short part in red.
  */
 export function DecorTray({ island, placing, onPick }: { island: Island; placing: string | null; onPick(ref: string): void }) {
@@ -75,7 +75,9 @@ export function DecorTray({ island, placing, onPick }: { island: Island; placing
   const known = (m: string) => (island.materials.earned[m] ?? 0) > 0;
   const mats = Object.keys(MATERIAL_NAMES).filter(known);
   const visible = island.catalog.filter((d) => d.materials.every(known));
-  const hidden = island.catalog.length - visible.length;
+  const locked = island.catalog
+    .filter((d) => !d.materials.every(known) && (!tab || d.materials.includes(tab)))
+    .sort((a, b) => a.materials.filter((m) => !known(m)).length - b.materials.filter((m) => !known(m)).length || sizeRank[a.size] - sizeRank[b.size]);
   const shown = visible
     .filter((d) => !tab || d.materials.includes(tab))
     .sort((a, b) => Number(b.affordable) - Number(a.affordable) || sizeRank[a.size] - sizeRank[b.size]);
@@ -103,13 +105,14 @@ export function DecorTray({ island, placing, onPick }: { island: Island; placing
           </NineSlice>
         ) : null}
         {shown.map((d) => <DecoTile key={d.id} d={d} island={island} selected={placing === d.id} onPick={onPick} />)}
-        {hidden > 0 ? (
-          <NineSlice name="panel_inset" style={styles.discover} contentStyle={styles.discoverInner} accessibilityLabel={`${hidden} more decorations to discover. Try new genres.`}>
+        {locked.length ? (
+          <NineSlice name="panel_inset" style={styles.discover} contentStyle={styles.discoverInner}>
             <Icon name="lock" size={24} />
-            <PixelText bold style={styles.discoverN}>{hidden} more to discover</PixelText>
-            <PixelText style={styles.discoverHint}>Try new genres</PixelText>
+            <PixelText bold style={styles.discoverN}>{locked.length} to discover</PixelText>
+            <PixelText style={styles.discoverHint}>Play new genres</PixelText>
           </NineSlice>
         ) : null}
+        {locked.map((d) => <LockedTile key={d.id} d={d} missing={d.materials.filter((m) => !known(m))} />)}
       </ScrollView>
     </View>
   );
@@ -121,6 +124,29 @@ function TrayTab({ on, label, onPress, children }: { on: boolean; label: string;
     <Pressable onPress={onPress} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: on }} hitSlop={{ top: 4, bottom: 4 }}>
       <NineSlice name={on ? 'chip_on' : 'chip'} contentStyle={styles.tabInner}>{children}</NineSlice>
     </Pressable>
+  );
+}
+
+/** A decoration whose material you haven't earned yet: a shadow of it, and the genres that unlock it. */
+function LockedTile({ d, missing }: { d: Deco; missing: string[] }) {
+  const art = World.art[d.id];
+  const genres = missing.map((m) => GENRE_SHORT[MATERIAL_GENRE[m]] ?? m);
+  return (
+    <View style={{ width: 96 }} accessibilityLabel={`${d.name}, locked. Play ${genres.join(' and ')} games to unlock.`}>
+      <NineSlice name="slot" contentStyle={styles.decoInner}>
+        {art ? <Image source={art.src} style={{ width: 36, height: 36, tintColor: colors.night, opacity: 0.7 }} resizeMode="contain" /> : null}
+        <PixelText numberOfLines={1} style={[styles.decoName, { color: colors.muted }]}>{d.name}</PixelText>
+        <View style={styles.cost}>
+          {missing.map((m) => (
+            <View key={m} style={styles.costPart}>
+              <Icon name={`mat_${m}`} size={16} />
+              <PixelText numberOfLines={1} style={styles.unlock}>{missing.length > 1 ? '' : GENRE_SHORT[MATERIAL_GENRE[m]]}</PixelText>
+            </View>
+          ))}
+        </View>
+      </NineSlice>
+      <View style={styles.canBuild} pointerEvents="none"><Icon name="lock" size={16} /></View>
+    </View>
   );
 }
 
@@ -201,26 +227,38 @@ function Materials({ island }: { island: Island }) {
   );
 }
 
+/** All 10 landmarks: the ones you're building first, then the rest with the kind of game that builds each. */
 function Landmarks({ island, onWildcard }: { island: Island; onWildcard(theme: string): void }) {
   const [assigning, setAssigning] = useState(false);
-  const started = island.landmarks.filter((l) => l.corner);
+  const all = [...island.landmarks].sort((a, b) => b.level - a.level || Number(b.corner) - Number(a.corner) || b.credits - a.credits);
+  const built = all.filter((l) => l.level > 0).length;
   return (
     <Panel>
-      <SectionTitle>Landmarks</SectionTitle>
+      <SectionTitle>{`Landmarks · ${built} of ${all.length} built`}</SectionTitle>
       <PixelText style={styles.small}>Finishing a game builds its theme’s landmark: level 1 at 1 game, 2 at 3, 3 at 6.</PixelText>
-      {started.length ? (
-        started.map((l) => (
-          <View key={l.theme} style={{ gap: 4 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <PixelText style={styles.small}>{l.landmark} <PixelText style={styles.tiny}>({l.name})</PixelText></PixelText>
-              <PixelText style={styles.small}>{l.level ? `Level ${l.level}` : 'Plot'}</PixelText>
+      {all.map((l) => {
+        const left = l.nextLevelAt ? l.nextLevelAt - l.credits : 0;
+        const games = `${left} more ${l.name} game${left === 1 ? '' : 's'}`;
+        const status = !l.nextLevelAt ? `Level ${l.level} · fully built`
+          : l.level ? `Level ${l.level} · finish ${games} for level ${l.level + 1}`
+          : l.corner ? `Corner started · finish a ${l.name} game to build it`
+          : `Finish a ${l.name} game to build it`;
+        return (
+          <View key={l.theme} style={[styles.landmark, !l.corner && { opacity: 0.6 }]}>
+            <View style={[styles.landmarkIcon, { borderColor: l.level ? colors.gold : colors.woodDark }]}>
+              <Icon name={`theme_${l.theme}`} size={24} />
             </View>
-            <Bar value={l.credits} max={l.nextLevelAt ?? l.credits} color={colors.mint} />
+            <View style={{ flex: 1, gap: 4 }}>
+              <PixelText style={styles.small}>
+                <PixelText bold style={{ fontSize: 14, color: l.level ? colors.goldLight : colors.parchment }}>{l.landmark}</PixelText>
+                <PixelText style={styles.tiny}>  {l.name}</PixelText>
+              </PixelText>
+              <PixelText style={styles.tiny}>{status}</PixelText>
+              {l.corner && l.nextLevelAt ? <Bar value={l.credits} max={l.nextLevelAt} color={colors.mint} /> : null}
+            </View>
           </View>
-        ))
-      ) : (
-        <PixelText style={styles.small}>Start a game and its theme gets a corner here.</PixelText>
-      )}
+        );
+      })}
       {island.wildcardFree > 0 ? (
         <View style={{ gap: 8 }}>
           <PixelText style={{ color: colors.goldLight }}>
@@ -258,7 +296,8 @@ const styles = StyleSheet.create({
   empty: { width: 260, height: 100 },
   emptyInner: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
   emptyText: { flex: 1, fontSize: 13, color: colors.parchment },
-  discover: { width: 128, height: 100 },
+  unlock: { fontSize: 13, color: colors.parchment },
+  discover: { width: 96, height: 100 },
   discoverInner: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
   discoverN: { fontSize: 13, color: colors.goldLight, textAlign: 'center' },
   discoverHint: { fontSize: 13, color: colors.muted, textAlign: 'center' },
@@ -269,5 +308,7 @@ const styles = StyleSheet.create({
   matGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   matCell: { width: '31%', backgroundColor: colors.woodDark, padding: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  landmark: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  landmarkIcon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.night, borderWidth: 2, borderRadius: 4 },
   chip: { borderWidth: 2, borderColor: colors.woodLight, paddingVertical: 6, paddingHorizontal: 10, backgroundColor: colors.woodDark },
 });
