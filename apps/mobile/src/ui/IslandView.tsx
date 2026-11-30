@@ -32,6 +32,8 @@ export interface Actor {
   render(k: number, k1: number): ReactNode;
   /** Drawn above everything at the actor's head (a speech bubble). */
   overlay?: ReactNode;
+  /** The actor draws its own ground shadow (so it can move with it). */
+  ownShadow?: boolean;
 }
 
 /** How far in fingers can zoom, from the whole island (1) to close up. */
@@ -427,7 +429,7 @@ function IslandLayer({ part, grade, N, size, w, objects, groundUrl, phase, editi
     actorDepth = actor.x + actor.y + 1.5;
     actorNode = (
       <View key="actor" style={{ position: 'absolute', left: foot.left - aw / 2, top: foot.top - ah + 4 * k, width: aw, height: ah }}>
-        <View style={[styles.actorShadow, { left: aw / 2 - 14 * k, top: ah - 10 * k, width: 28 * k, height: 12 * k, borderRadius: 6 * k }]} />
+        {actor.ownShadow ? null : <View style={[styles.actorShadow, actorShadowBox(aw, ah, k)]} />}
         {actor.render(k, k1)}
       </View>
     );
@@ -440,11 +442,11 @@ function IslandLayer({ part, grade, N, size, w, objects, groundUrl, phase, editi
   const sources = placed.filter((p) => p.o.kind === 'landmark' || LIGHT_ART.test(p.name));
   const light = {
     lights: sources.map((p): Light => {
-      const cool = /crystal|obelisk|glow_mushroom/.test(p.name), big = p.o.kind === 'landmark';
+      const cool = /crystal|obelisk|glow_mushroom|rune_stone/.test(p.name), big = p.o.kind === 'landmark';
       return { x: p.x + p.w / 2, y: p.y + p.h * (big ? 0.45 : 0.3), radius: 64 * k * (big ? 2 : 1.8), strength: big ? 0.45 : 0.9, colour: cool ? [0.55, 0.8, 1] : [1, 0.72, 0.38] };
     }),
     pools: sources.map((p): Pool => {
-      const cool = /crystal|obelisk|glow_mushroom/.test(p.name), big = p.o.kind === 'landmark', a = big ? 0.7 : 0.9;
+      const cool = /crystal|obelisk|glow_mushroom|rune_stone/.test(p.name), big = p.o.kind === 'landmark', a = big ? 0.7 : 0.9;
       const c = cool ? [0.55, 0.8, 1] : [1, 0.7, 0.38];
       return { x: p.x + p.w / 2, y: p.y + p.h * 0.84, r: 64 * k * (big ? 1.6 : 1.1), colour: [c[0] * a, c[1] * a, c[2] * a] };
     }),
@@ -522,10 +524,16 @@ function Footprint({ N, k, u, v, f, width, height }: { N: number; k: number; u: 
   );
 }
 
-/** A free cell for the Playling to stand on: the nearest one to the middle of the island. */
-export function freeSpot(size: number, w: { x0: number; y0: number }, objects: IslandObject[]) {
+/** Cells the Playling keeps off: every object's footprint and a one-cell ring round it. */
+export function takenCells(objects: IslandObject[]) {
   const taken = new Set<string>();
   for (const o of objects) for (let i = -1; i <= o.footprint; i++) for (let j = -1; j <= o.footprint; j++) taken.add(`${o.x + i},${o.y + j}`);
+  return taken;
+}
+
+/** A free cell for the Playling to stand on: the nearest one to the middle of the island. */
+export function freeSpot(size: number, w: { x0: number; y0: number }, objects: IslandObject[]) {
+  const taken = takenCells(objects);
   const c = (size - 1) / 2;
   let best: { x: number; y: number } | null = null, bestD = Infinity;
   for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
@@ -538,7 +546,11 @@ export function freeSpot(size: number, w: { x0: number; y0: number }, objects: I
   return best ?? { x: w.x0 + Math.floor(c), y: w.y0 + Math.floor(c) };
 }
 
+/** Where the soft shadow under a standing actor goes, in its own box. */
+export const actorShadowBox = (aw: number, ah: number, k: number) => ({ left: aw / 2 - 14 * k, top: ah - 10 * k, width: 28 * k, height: 12 * k, borderRadius: 6 * k });
+export const ACTOR_SHADOW = 'rgba(31,23,36,0.28)';
+
 const styles = StyleSheet.create({
   root: { backgroundColor: SEA, overflow: 'hidden' },
-  actorShadow: { position: 'absolute', backgroundColor: 'rgba(31,23,36,0.28)' },
+  actorShadow: { position: 'absolute', backgroundColor: ACTOR_SHADOW },
 });

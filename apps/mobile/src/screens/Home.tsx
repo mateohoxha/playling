@@ -1,4 +1,5 @@
 import * as Linking from 'expo-linking';
+import { feel } from '../lib/sound';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -119,10 +120,12 @@ export function Home() {
         new Promise((r) => setTimeout(r, 1800)),
       ]);
       setHatching('flash');
+      feel('hatch', 'success');
       await new Promise((r) => setTimeout(r, 450));
       setJustHatched(creature);
       await refresh();
     } catch (e) {
+      feel('nope', 'warning');
       setError((e as Error).message);
     } finally {
       setHatching(null);

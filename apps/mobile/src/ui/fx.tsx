@@ -221,7 +221,7 @@ function useBlink(period: number, delay: number, peak = 1, stepped = false) {
 
 export interface FxObject { art: string; kind: string; ref: string; x: number; y: number; footprint: number }
 
-export const LIGHT_ART = /lamp|lantern|campfire|firefly|torch|jack_o|crystal|glow_mushroom|obelisk|fountain/;
+export const LIGHT_ART = /lamp|lantern|campfire|firefly|torch|jack_o|crystal|glow_mushroom|obelisk|fountain|candelabra|string_lights|neon|lighthouse|cauldron|rune_stone/;
 const THEME_PARTICLE: Record<string, 'petal' | 'dust' | 'spark' | 'leaf' | 'ember'> = {
   japan: 'petal', cozy: 'leaf', western: 'dust', postapoc: 'dust', military: 'dust',
   fantasy: 'spark', scifi: 'spark', space: 'spark', horror: 'ember', sports: 'leaf',

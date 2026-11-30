@@ -10,6 +10,7 @@ import { z } from 'zod';
 import type { User } from '../auth/users.repository.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { present } from '../creature/creature.service.js';
+import { animPng, ANIMS } from '../creature/anim.js';
 import { spritePng, type SpriteGenes, type Stage } from '../creature/sprite.js';
 import { schema, type Database } from '../db/database.js';
 import { GrowthModule } from '../growth/growth.controller.js';
@@ -83,11 +84,14 @@ export class SocialController {
   /** The creature's idle sprite sheet with all its parts, in its palette (see src/creature/sprite.ts). */
   @Public()
   @Get('public/creatures/:code/sprite.png')
-  async sprite(@Param('code') code: string, @Query('stage') stage?: string, @Query('mood') mood?: string) {
+  async sprite(@Param('code') code: string, @Query('stage') stage?: string, @Query('mood') mood?: string, @Query('anim') anim?: string) {
     const row = await this.social.byCode(code);
     const st = (['hatchling', 'juvenile', 'adult'] as const).find((s) => s === stage) ?? (row.stage === 'egg' ? 'hatchling' : (row.stage as Stage));
     const md = (['happy', 'asleep'] as const).find((m) => m === mood) ?? 'normal';
-    return new Response(new Uint8Array(spritePng(row.genes as unknown as SpriteGenes, st, md)), {
+    // ?anim=walk|hop|sleep: an 8-frame row on a cell a quarter bigger (see src/creature/anim.ts).
+    const an = ANIMS.find((a) => a === anim);
+    const genes = row.genes as unknown as SpriteGenes;
+    return new Response(new Uint8Array(an ? animPng(genes, st, an, row.equipped ?? {}) : spritePng(genes, st, md)), {
       headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800, immutable' },
     });
   }

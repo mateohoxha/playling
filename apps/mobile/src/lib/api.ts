@@ -114,7 +114,7 @@ export interface Island {
   snapshotUrl: string;
   objects: IslandObject[];
   materials: { earned: Record<string, number>; free: Record<string, number> };
-  catalog: { id: string; name: string; size: 'small' | 'medium' | 'large'; materials: string[]; cost: Record<string, number>; footprint: number; affordable: boolean }[];
+  catalog: { id: string; name: string; size: 'small' | 'medium' | 'large'; materials: string[]; cost: Record<string, number>; footprint: number; affordable: boolean; shop?: string; shopSet?: string | null }[];
   landmarks: Landmark[];
   /** Built landmarks waiting to be placed (free, from the Decorate tray). */
   landmarkTray: { theme: string; name: string; themeName: string; level: number; art: string; footprint: number }[];

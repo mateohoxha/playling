@@ -1,5 +1,6 @@
 // Materials, explained: the popup after a Steam sync (what each game earned, then the icons fly into
 // the Decorate button) and the one-time tip the first time the Decorate tray opens.
+import { feel } from '../lib/sound';
 import { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import * as World from '../../assets/sprites/world';
@@ -53,7 +54,7 @@ export function EarnedPopup({ earned, onCollect }: { earned: SyncEarned; onColle
             <PixelText bold style={[styles.game, { color: colors.goldLight }]}>Total</PixelText>
             <Amounts materials={earned.total} big />
           </View>
-          <GoldButton label="Collect" onPress={onCollect} />
+          <GoldButton label="Collect" onPress={() => { feel('gain', 'success'); onCollect(); }} />
         </NineSlice>
       </Animated.View>
     </Animated.View>
@@ -105,6 +106,7 @@ function Flyer({ mat, delay, from, to }: { mat: string; delay: number; from: { x
 export function LandmarkPopup({ landmark, onPlace, onLater }: { landmark: Island['landmarkTray'][number]; onPlace(): void; onLater(): void }) {
   const { width } = useWindowDimensions();
   const art = World.art[landmark.art];
+  useEffect(() => feel('unlock', 'success'), []);
   return (
     <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(140)} style={[StyleSheet.absoluteFill, styles.scrim]}>
       <Animated.View entering={ZoomIn.duration(240)} style={{ width: Math.min(460, width - 80) }}>

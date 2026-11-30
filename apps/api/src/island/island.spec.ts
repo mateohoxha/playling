@@ -1,5 +1,7 @@
-import { writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import pngjs from 'pngjs';
+import { decorations } from '../rules/data.js';
 import { balance, costOf, findSpot, footprint, placementProblem, themeSpot, windowFor, type Placed } from '../rules/island.js';
 import { GROUND_SCALE, MARGIN, renderGround, TILE_PX } from './ground.js';
 
@@ -40,6 +42,18 @@ describe('island grid', () => {
     const placed: Placed[] = [{ kind: 'decoration', ref: 'bench', x: 8, y: 8 }];
     expect(balance({ wood: 30 }, placed).wood).toBe(15);
     expect(balance({ wood: 30 }, []).wood).toBe(30);
+  });
+
+  it('has about 60 decorations to build and about 30 for the shop, each with HD art', () => {
+    const built = decorations.decorations.filter((d) => !d.shop), shop = decorations.decorations.filter((d) => d.shop);
+    expect(built.length).toBeGreaterThanOrEqual(60);
+    expect(shop.length).toBeGreaterThanOrEqual(30);
+    for (const d of shop) {
+      expect(costOf(d.id)).toEqual({});
+      expect(decorations.shop_sets[d.shop!]).toBeTruthy();
+    }
+    for (const d of built) expect(d.materials.length).toBe(d.size === 'large' ? 2 : 1);
+    for (const d of decorations.decorations) expect(existsSync(join(import.meta.dirname, '../../../../art/source/objects-hd', `${d.id}.png`))).toBe(true);
   });
 });
 

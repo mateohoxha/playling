@@ -191,17 +191,19 @@ const OBJ_SCALE = 3;
 const objDir = join(root, 'art/source/objects');
 const listPng = (dir) => readdirSync(dir).filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4)).sort();
 for (const [name, dir] of [['items', join(objDir, 'items')], ['world', objDir]]) {
-  const names = listPng(dir);
+  // World objects made straight in HD (no 16-bit original) only exist in objects-hd.
+  const names = name === 'world' ? [...new Set([...listPng(dir), ...listPng(join(root, 'art/source/objects-hd'))])].sort() : listPng(dir);
   const lines = [`export const SCALE = ${OBJ_SCALE};`, 'export const art: Record<string, { src: number; w: number; h: number }> = {'];
   for (const n of names) {
-    const raw = PNG.sync.read(readFileSync(join(dir, `${n}.png`)));
+    const rawFile = join(dir, `${n}.png`);
     // Island objects: HD isometric art (art/source/objects-hd) when it exists, else the 16-bit art
     // doubled. Sizes are in HD art pixels (the island's own), so both kinds line up.
     const hdFile = join(root, 'art/source/objects-hd', `${n}.png`);
     const itemHd = join(root, 'art/source/items-hd', `${n}.png`);
     const hdArt = name === 'world' && existsSync(hdFile) ? PNG.sync.read(readFileSync(hdFile)) : null;
     // Items: HD art (art/source/items-hd) when it exists; they are drawn at a fixed size on the creature.
-    const img = name === 'world' ? withShadow(hdArt ?? raw) : existsSync(itemHd) ? PNG.sync.read(readFileSync(itemHd)) : raw;
+    const raw = () => PNG.sync.read(readFileSync(rawFile));
+    const img = name === 'world' ? withShadow(hdArt ?? raw()) : existsSync(itemHd) ? PNG.sync.read(readFileSync(itemHd)) : raw();
     const k = name === 'world' && !hdArt ? 2 : 1;
     write(join(out, name, `${n}.png`), scale(img, OBJ_SCALE * k));
     lines.push(`  ${n}: { src: require('./${n}.png'), w: ${img.width * k}, h: ${img.height * k} },`);

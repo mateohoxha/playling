@@ -1,10 +1,11 @@
 // The game HUD drawn over the full-screen island: wooden buttons, the Playling's portrait badge, and
 // side panels that slide in from the right so the island stays in view. Same UI kit as the rest
 // of the app (tools/build-ui.mjs).
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, FadeOut, SlideInRight, SlideOutRight } from 'react-native-reanimated';
 import { useScreenInsets } from '../lib/screenInsets';
+import { feel, sfx } from '../lib/sound';
 import { InSheet, PixelText } from './components';
 import { Icon, NineSlice } from './NineSlice';
 import { colors } from './theme';
@@ -20,7 +21,7 @@ export function HudButton({ icon, label, onPress, active, gold, size = 52 }: {
 }) {
   const base = gold || active ? 'button_gold' : 'button_wood';
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!active }} hitSlop={4} style={{ alignItems: 'center', width: size }}>
+    <Pressable onPress={() => { feel('tap', 'tap'); onPress(); }} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!active }} hitSlop={4} style={{ alignItems: 'center', width: size }}>
       {({ pressed }) => (
         <>
           <NineSlice name={pressed ? (`${base}_pressed` as const) : base} style={{ width: size, height: size }} contentStyle={styles.hudInner}>
@@ -37,7 +38,7 @@ export function HudButton({ icon, label, onPress, active, gold, size = 52 }: {
 export function HudChip({ icon, text, onPress, on, label }: { icon?: string; text?: string; onPress(): void; on?: boolean; label: string }) {
   const base = on ? 'button_gold' : 'button_wood';
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}>
+    <Pressable onPress={() => { feel('tap', 'tap'); onPress(); }} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}>
       {({ pressed }) => (
         <NineSlice name={pressed ? (`${base}_pressed` as const) : base} style={{ height: 44, minWidth: 44 }} contentStyle={styles.chipInner}>
           {icon ? <Icon name={icon} size={24} /> : null}
@@ -105,6 +106,11 @@ export function SidePanel({ title, icon, onClose, children, wide }: {
   const { width } = useWindowDimensions();
   const insets = useScreenInsets();
   const w = Math.min(wide ? 680 : 580, Math.max(400, width * (wide ? 0.66 : 0.58)), width - 40);
+  // A soft swish in, and out again when it closes (however it closes).
+  useEffect(() => {
+    sfx('open');
+    return () => sfx('close');
+  }, []);
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(160)} style={[StyleSheet.absoluteFill, styles.scrim]}>
