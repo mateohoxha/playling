@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import type { Creature } from '../lib/api';
 import { Panel, PixelText } from './components';
 import { colors, tierColors } from './theme';
+import { NineSlice } from './NineSlice';
 
 const GENE_LABELS: Record<string, string> = {
   body: 'Body',
@@ -22,10 +23,10 @@ export function CreatureCard({ creature }: { creature: Creature }) {
         <PixelText code style={styles.code}>{creature.code}</PixelText>
         <PixelText style={styles.number}>{creature.hatchLabel}</PixelText>
       </View>
-      <View style={[styles.badge, { borderColor: tierColors[r.tier] }]}>
+      <NineSlice name="panel_inset" contentStyle={{ gap: 2 }}>
         <PixelText bold style={{ color: tierColors[r.tier] }}>{r.tierName}</PixelText>
         <PixelText style={styles.small}>rarer than {r.rarerThanPercent}% of Playlings</PixelText>
-      </View>
+      </NineSlice>
       <PixelText style={styles.small}>
         Rarest gene: {rarest.name} {GENE_LABELS[r.rarestGene.gene].toLowerCase()}, 1 in {r.rarestGene.oneIn.toLocaleString('en-US')}
       </PixelText>

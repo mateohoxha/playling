@@ -1,5 +1,6 @@
 // The creature: mood, growth, items, evolution, and the games that feed it.
 import { GildedGlow } from '../ui/fx';
+import { NineSlice } from '../ui/NineSlice';
 import { useEffect, useState } from 'react';
 import { Animated, Image, Modal, Pressable, StyleSheet, View } from 'react-native';
 import * as ItemArt from '../../assets/sprites/items';
@@ -167,8 +168,10 @@ function ItemsPanel({ growth, onChanged, call }: { growth: Growth; onChanged(): 
             const wearing = growth.equipped[i.slot]?.replace(/_gilded$/, '') === i.id;
             const art = ItemArt.art[i.gilded ? `${i.id}_gilded` : i.id] ?? ItemArt.art[i.id];
             return (
-              <Pressable key={i.id} onPress={() => setPicked(i)} style={[styles.itemCell, i.gilded && styles.itemGilded, wearing && styles.itemWorn]} accessibilityLabel={i.gilded ? `Gilded ${i.name}` : i.name}>
-                {art ? (i.gilded ? <GildedGlow size={48}><Image source={art.src} style={{ width: 48, height: 48 }} /></GildedGlow> : <Image source={art.src} style={{ width: 48, height: 48 }} />) : null}
+              <Pressable key={i.id} onPress={() => setPicked(i)} accessibilityLabel={i.gilded ? `Gilded ${i.name}` : i.name}>
+                <NineSlice name={wearing ? 'slot_selected' : i.gilded ? 'slot_gilded' : 'slot'} contentStyle={styles.itemCell}>
+                  {art ? (i.gilded ? <GildedGlow size={44}><Image source={art.src} style={{ width: 44, height: 44 }} /></GildedGlow> : <Image source={art.src} style={{ width: 44, height: 44 }} />) : null}
+                </NineSlice>
               </Pressable>
             );
           })}
@@ -236,7 +239,7 @@ const styles = StyleSheet.create({
   small: { fontSize: 14, color: colors.parchment },
   link: { color: colors.goldLight, fontSize: 14 },
   itemGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  itemCell: { width: 58, height: 58, backgroundColor: colors.woodDark, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.woodDark },
+  itemCell: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   itemWorn: { borderColor: colors.gold },
   itemGilded: { backgroundColor: colors.goldDark },
   itemInfo: { backgroundColor: colors.woodDark, padding: 10, gap: 6 },

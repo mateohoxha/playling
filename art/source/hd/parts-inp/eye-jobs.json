@@ -1,0 +1,482 @@
+[
+ {
+  "name": "hatchling_upright_eyes_almond",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "eyes_almond",
+  "mask": "hatchling_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, narrow almond-shaped eyes with dark blue irises and white catchlights, calm look, crisp dark outline"
+ },
+ {
+  "name": "hatchling_upright_eyes_button",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "eyes_button",
+  "mask": "hatchling_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, small round shiny black button eyes with one white dot of light each, crisp dark outline"
+ },
+ {
+  "name": "hatchling_upright_eyes_cat",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "eyes_cat",
+  "mask": "hatchling_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, golden-yellow cat eyes with thin vertical black slit pupils, crisp dark outline"
+ },
+ {
+  "name": "hatchling_upright_eyes_heart",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "eyes_heart",
+  "mask": "hatchling_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big sparkly eyes with pink heart-shaped irises and white catchlights, lovestruck, crisp dark outline"
+ },
+ {
+  "name": "hatchling_upright_eyes_lashes",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "eyes_lashes",
+  "mask": "hatchling_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big dark blue eyes with long thick black eyelashes, cute, crisp dark outline"
+ },
+ {
+  "name": "hatchling_upright_eyes_sleepy",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "eyes_sleepy",
+  "mask": "hatchling_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, half-closed sleepy droopy eyes with heavy eyelids, dark blue irises, crisp dark outline"
+ },
+ {
+  "name": "hatchling_upright_eyes_sparkle",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "eyes_sparkle",
+  "mask": "hatchling_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big dark blue eyes full of white star-shaped sparkles, excited, crisp dark outline"
+ },
+ {
+  "name": "hatchling_upright_eyes_wide",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "eyes_wide",
+  "mask": "hatchling_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, very wide round surprised eyes with big white areas and small dark blue pupils, crisp dark outline"
+ },
+ {
+  "name": "hatchling_upright_eyes_happy",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "eyes_happy",
+  "mask": "hatchling_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, closed happy smiling eyes drawn as upward curved arcs (^ ^), no iris visible, crisp dark outline"
+ },
+ {
+  "name": "hatchling_upright_eyes_asleep",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "eyes_asleep",
+  "mask": "hatchling_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, peacefully closed sleeping eyes drawn as downward curved arcs, no iris visible, crisp dark outline"
+ },
+ {
+  "name": "hatchling_fourlegged_eyes_almond",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "eyes_almond",
+  "mask": "hatchling_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, narrow almond-shaped eyes with dark blue irises and white catchlights, calm look, crisp dark outline"
+ },
+ {
+  "name": "hatchling_fourlegged_eyes_button",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "eyes_button",
+  "mask": "hatchling_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, small round shiny black button eyes with one white dot of light each, crisp dark outline"
+ },
+ {
+  "name": "hatchling_fourlegged_eyes_cat",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "eyes_cat",
+  "mask": "hatchling_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, golden-yellow cat eyes with thin vertical black slit pupils, crisp dark outline"
+ },
+ {
+  "name": "hatchling_fourlegged_eyes_heart",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "eyes_heart",
+  "mask": "hatchling_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big sparkly eyes with pink heart-shaped irises and white catchlights, lovestruck, crisp dark outline"
+ },
+ {
+  "name": "hatchling_fourlegged_eyes_lashes",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "eyes_lashes",
+  "mask": "hatchling_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big dark blue eyes with long thick black eyelashes, cute, crisp dark outline"
+ },
+ {
+  "name": "hatchling_fourlegged_eyes_sleepy",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "eyes_sleepy",
+  "mask": "hatchling_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, half-closed sleepy droopy eyes with heavy eyelids, dark blue irises, crisp dark outline"
+ },
+ {
+  "name": "hatchling_fourlegged_eyes_sparkle",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "eyes_sparkle",
+  "mask": "hatchling_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big dark blue eyes full of white star-shaped sparkles, excited, crisp dark outline"
+ },
+ {
+  "name": "hatchling_fourlegged_eyes_wide",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "eyes_wide",
+  "mask": "hatchling_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, very wide round surprised eyes with big white areas and small dark blue pupils, crisp dark outline"
+ },
+ {
+  "name": "hatchling_fourlegged_eyes_happy",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "eyes_happy",
+  "mask": "hatchling_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, closed happy smiling eyes drawn as upward curved arcs (^ ^), no iris visible, crisp dark outline"
+ },
+ {
+  "name": "hatchling_fourlegged_eyes_asleep",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "eyes_asleep",
+  "mask": "hatchling_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, peacefully closed sleeping eyes drawn as downward curved arcs, no iris visible, crisp dark outline"
+ },
+ {
+  "name": "juvenile_upright_eyes_almond",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "eyes_almond",
+  "mask": "juvenile_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, narrow almond-shaped eyes with dark blue irises and white catchlights, calm look, crisp dark outline"
+ },
+ {
+  "name": "juvenile_upright_eyes_button",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "eyes_button",
+  "mask": "juvenile_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, small round shiny black button eyes with one white dot of light each, crisp dark outline"
+ },
+ {
+  "name": "juvenile_upright_eyes_cat",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "eyes_cat",
+  "mask": "juvenile_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, golden-yellow cat eyes with thin vertical black slit pupils, crisp dark outline"
+ },
+ {
+  "name": "juvenile_upright_eyes_heart",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "eyes_heart",
+  "mask": "juvenile_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big sparkly eyes with pink heart-shaped irises and white catchlights, lovestruck, crisp dark outline"
+ },
+ {
+  "name": "juvenile_upright_eyes_lashes",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "eyes_lashes",
+  "mask": "juvenile_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big dark blue eyes with long thick black eyelashes, cute, crisp dark outline"
+ },
+ {
+  "name": "juvenile_upright_eyes_sleepy",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "eyes_sleepy",
+  "mask": "juvenile_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, half-closed sleepy droopy eyes with heavy eyelids, dark blue irises, crisp dark outline"
+ },
+ {
+  "name": "juvenile_upright_eyes_sparkle",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "eyes_sparkle",
+  "mask": "juvenile_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big dark blue eyes full of white star-shaped sparkles, excited, crisp dark outline"
+ },
+ {
+  "name": "juvenile_upright_eyes_wide",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "eyes_wide",
+  "mask": "juvenile_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, very wide round surprised eyes with big white areas and small dark blue pupils, crisp dark outline"
+ },
+ {
+  "name": "juvenile_upright_eyes_happy",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "eyes_happy",
+  "mask": "juvenile_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, closed happy smiling eyes drawn as upward curved arcs (^ ^), no iris visible, crisp dark outline"
+ },
+ {
+  "name": "juvenile_upright_eyes_asleep",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "eyes_asleep",
+  "mask": "juvenile_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, peacefully closed sleeping eyes drawn as downward curved arcs, no iris visible, crisp dark outline"
+ },
+ {
+  "name": "juvenile_fourlegged_eyes_almond",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "eyes_almond",
+  "mask": "juvenile_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, narrow almond-shaped eyes with dark blue irises and white catchlights, calm look, crisp dark outline"
+ },
+ {
+  "name": "juvenile_fourlegged_eyes_button",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "eyes_button",
+  "mask": "juvenile_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, small round shiny black button eyes with one white dot of light each, crisp dark outline"
+ },
+ {
+  "name": "juvenile_fourlegged_eyes_cat",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "eyes_cat",
+  "mask": "juvenile_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, golden-yellow cat eyes with thin vertical black slit pupils, crisp dark outline"
+ },
+ {
+  "name": "juvenile_fourlegged_eyes_heart",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "eyes_heart",
+  "mask": "juvenile_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big sparkly eyes with pink heart-shaped irises and white catchlights, lovestruck, crisp dark outline"
+ },
+ {
+  "name": "juvenile_fourlegged_eyes_lashes",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "eyes_lashes",
+  "mask": "juvenile_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big dark blue eyes with long thick black eyelashes, cute, crisp dark outline"
+ },
+ {
+  "name": "juvenile_fourlegged_eyes_sleepy",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "eyes_sleepy",
+  "mask": "juvenile_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, half-closed sleepy droopy eyes with heavy eyelids, dark blue irises, crisp dark outline"
+ },
+ {
+  "name": "juvenile_fourlegged_eyes_sparkle",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "eyes_sparkle",
+  "mask": "juvenile_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big dark blue eyes full of white star-shaped sparkles, excited, crisp dark outline"
+ },
+ {
+  "name": "juvenile_fourlegged_eyes_wide",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "eyes_wide",
+  "mask": "juvenile_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, very wide round surprised eyes with big white areas and small dark blue pupils, crisp dark outline"
+ },
+ {
+  "name": "juvenile_fourlegged_eyes_happy",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "eyes_happy",
+  "mask": "juvenile_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, closed happy smiling eyes drawn as upward curved arcs (^ ^), no iris visible, crisp dark outline"
+ },
+ {
+  "name": "juvenile_fourlegged_eyes_asleep",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "eyes_asleep",
+  "mask": "juvenile_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, peacefully closed sleeping eyes drawn as downward curved arcs, no iris visible, crisp dark outline"
+ },
+ {
+  "name": "adult_upright_eyes_almond",
+  "stage": "adult",
+  "body": "upright",
+  "part": "eyes_almond",
+  "mask": "adult_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, narrow almond-shaped eyes with dark blue irises and white catchlights, calm look, crisp dark outline"
+ },
+ {
+  "name": "adult_upright_eyes_button",
+  "stage": "adult",
+  "body": "upright",
+  "part": "eyes_button",
+  "mask": "adult_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, small round shiny black button eyes with one white dot of light each, crisp dark outline"
+ },
+ {
+  "name": "adult_upright_eyes_cat",
+  "stage": "adult",
+  "body": "upright",
+  "part": "eyes_cat",
+  "mask": "adult_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, golden-yellow cat eyes with thin vertical black slit pupils, crisp dark outline"
+ },
+ {
+  "name": "adult_upright_eyes_heart",
+  "stage": "adult",
+  "body": "upright",
+  "part": "eyes_heart",
+  "mask": "adult_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big sparkly eyes with pink heart-shaped irises and white catchlights, lovestruck, crisp dark outline"
+ },
+ {
+  "name": "adult_upright_eyes_lashes",
+  "stage": "adult",
+  "body": "upright",
+  "part": "eyes_lashes",
+  "mask": "adult_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big dark blue eyes with long thick black eyelashes, cute, crisp dark outline"
+ },
+ {
+  "name": "adult_upright_eyes_sleepy",
+  "stage": "adult",
+  "body": "upright",
+  "part": "eyes_sleepy",
+  "mask": "adult_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, half-closed sleepy droopy eyes with heavy eyelids, dark blue irises, crisp dark outline"
+ },
+ {
+  "name": "adult_upright_eyes_sparkle",
+  "stage": "adult",
+  "body": "upright",
+  "part": "eyes_sparkle",
+  "mask": "adult_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big dark blue eyes full of white star-shaped sparkles, excited, crisp dark outline"
+ },
+ {
+  "name": "adult_upright_eyes_wide",
+  "stage": "adult",
+  "body": "upright",
+  "part": "eyes_wide",
+  "mask": "adult_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, very wide round surprised eyes with big white areas and small dark blue pupils, crisp dark outline"
+ },
+ {
+  "name": "adult_upright_eyes_happy",
+  "stage": "adult",
+  "body": "upright",
+  "part": "eyes_happy",
+  "mask": "adult_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, closed happy smiling eyes drawn as upward curved arcs (^ ^), no iris visible, crisp dark outline"
+ },
+ {
+  "name": "adult_upright_eyes_asleep",
+  "stage": "adult",
+  "body": "upright",
+  "part": "eyes_asleep",
+  "mask": "adult_upright_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, peacefully closed sleeping eyes drawn as downward curved arcs, no iris visible, crisp dark outline"
+ },
+ {
+  "name": "adult_fourlegged_eyes_almond",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "eyes_almond",
+  "mask": "adult_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, narrow almond-shaped eyes with dark blue irises and white catchlights, calm look, crisp dark outline"
+ },
+ {
+  "name": "adult_fourlegged_eyes_button",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "eyes_button",
+  "mask": "adult_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, small round shiny black button eyes with one white dot of light each, crisp dark outline"
+ },
+ {
+  "name": "adult_fourlegged_eyes_cat",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "eyes_cat",
+  "mask": "adult_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, golden-yellow cat eyes with thin vertical black slit pupils, crisp dark outline"
+ },
+ {
+  "name": "adult_fourlegged_eyes_heart",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "eyes_heart",
+  "mask": "adult_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big sparkly eyes with pink heart-shaped irises and white catchlights, lovestruck, crisp dark outline"
+ },
+ {
+  "name": "adult_fourlegged_eyes_lashes",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "eyes_lashes",
+  "mask": "adult_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big dark blue eyes with long thick black eyelashes, cute, crisp dark outline"
+ },
+ {
+  "name": "adult_fourlegged_eyes_sleepy",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "eyes_sleepy",
+  "mask": "adult_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, half-closed sleepy droopy eyes with heavy eyelids, dark blue irises, crisp dark outline"
+ },
+ {
+  "name": "adult_fourlegged_eyes_sparkle",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "eyes_sparkle",
+  "mask": "adult_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, big dark blue eyes full of white star-shaped sparkles, excited, crisp dark outline"
+ },
+ {
+  "name": "adult_fourlegged_eyes_wide",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "eyes_wide",
+  "mask": "adult_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, very wide round surprised eyes with big white areas and small dark blue pupils, crisp dark outline"
+ },
+ {
+  "name": "adult_fourlegged_eyes_happy",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "eyes_happy",
+  "mask": "adult_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, closed happy smiling eyes drawn as upward curved arcs (^ ^), no iris visible, crisp dark outline"
+ },
+ {
+  "name": "adult_fourlegged_eyes_asleep",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "eyes_asleep",
+  "mask": "adult_fourlegged_eyesmask.png",
+  "description": "cute mint-green creature face, HD pixel art, peacefully closed sleeping eyes drawn as downward curved arcs, no iris visible, crisp dark outline"
+ }
+]

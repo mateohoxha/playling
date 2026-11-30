@@ -2,10 +2,10 @@ import * as Linking from 'expo-linking';
 import { Redirect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { API_URL, request } from '../lib/api';
 import { useSession } from '../lib/session';
-import { GoldButton, Panel, PixelText } from '../ui/components';
+import { GoldButton, Panel, PixelText, Field } from '../ui/components';
 import { Egg } from '../ui/Egg';
 import { colors, font } from '../ui/theme';
 
@@ -73,7 +73,7 @@ export default function SignIn() {
             </>
           ) : null}
           <PixelText bold style={styles.title}>{mode === 'register' ? 'Create your account' : 'Welcome back'}</PixelText>
-          <TextInput
+          <Field light
             style={styles.input}
             placeholder="Email"
             placeholderTextColor={colors.muted}
@@ -83,7 +83,7 @@ export default function SignIn() {
             value={email}
             onChangeText={setEmail}
           />
-          <TextInput
+          <Field light
             style={styles.input}
             placeholder={mode === 'register' ? 'Password (8+ characters)' : 'Password'}
             placeholderTextColor={colors.muted}
@@ -105,7 +105,7 @@ export default function SignIn() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.night, justifyContent: 'center' },
+  page: { flex: 1, justifyContent: 'center' },
   inner: { padding: 20, gap: 12, maxWidth: 520, width: '100%', alignSelf: 'center' },
   logo: { fontSize: 40, color: colors.gold, textAlign: 'center' },
   tagline: { textAlign: 'center', color: colors.parchment },

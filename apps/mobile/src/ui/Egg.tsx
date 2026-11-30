@@ -3,7 +3,7 @@ import { Animated, Easing, Image, Platform } from 'react-native';
 
 const egg = require('../../assets/sprites/egg.png');
 const cracked = require('../../assets/sprites/egg_cracked.png');
-const W = 32 * 5, H = 32 * 5; // PixelLab art on a 32 x 32 canvas, scaled by 5 in tools/build-sprites.mjs
+const W = 80 * 2, H = 80 * 2; // HD PixelLab egg on an 80 x 80 canvas, scaled by 2 in tools/build-sprites.mjs
 
 /** The egg. `shaking` makes it wobble harder and crack, as it does just before hatching. */
 export function Egg({ shaking = false }: { shaking?: boolean }) {

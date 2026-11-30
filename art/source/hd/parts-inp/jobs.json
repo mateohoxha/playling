@@ -1,0 +1,722 @@
+[
+ {
+  "name": "hatchling_upright_ears_antennae",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "ears_antennae",
+  "body_file": "hatchling_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two thin antennae with little round bobbles, on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_upright_ears_antlers",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "ears_antlers",
+  "body_file": "hatchling_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two small cream deer antlers on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_upright_ears_curl",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "ears_curl",
+  "body_file": "hatchling_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two cream curled ram horns on the sides of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_upright_ears_fin",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "ears_fin",
+  "body_file": "hatchling_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two fish-fin ears on the sides of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_upright_ears_floppy",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "ears_floppy",
+  "body_file": "hatchling_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two long soft floppy ears hanging down the sides of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_upright_ears_leaf",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "ears_leaf",
+  "body_file": "hatchling_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two small green leaf sprouts on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_upright_ears_nub",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "ears_nub",
+  "body_file": "hatchling_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two tiny round horn nubs on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_upright_ears_pointy",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "ears_pointy",
+  "body_file": "hatchling_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two pointy cat ears on top of the head, mint skin with pink inside, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_upright_ears_round",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "ears_round",
+  "body_file": "hatchling_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two round bear ears on top of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_upright_tail_curly",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "tail_curly",
+  "body_file": "hatchling_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a thin tail curling into a spiral, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_upright_tail_flame",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "tail_flame",
+  "body_file": "hatchling_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a tail with a small bright orange flame at the tip, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_upright_tail_fluffy",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "tail_fluffy",
+  "body_file": "hatchling_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a big fluffy fox tail, mint with a pale tip, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_upright_tail_leaf",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "tail_leaf",
+  "body_file": "hatchling_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a tail ending in a green leaf, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_upright_tail_puff",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "tail_puff",
+  "body_file": "hatchling_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a round fluffy pom-pom tail, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_upright_tail_spade",
+  "stage": "hatchling",
+  "body": "upright",
+  "part": "tail_spade",
+  "body_file": "hatchling_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a thin tail with a spade-shaped tip, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_fourlegged_ears_antennae",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "ears_antennae",
+  "body_file": "hatchling_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two thin antennae with little round bobbles, on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_fourlegged_ears_antlers",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "ears_antlers",
+  "body_file": "hatchling_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two small cream deer antlers on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_fourlegged_ears_curl",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "ears_curl",
+  "body_file": "hatchling_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two cream curled ram horns on the sides of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_fourlegged_ears_fin",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "ears_fin",
+  "body_file": "hatchling_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two fish-fin ears on the sides of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_fourlegged_ears_floppy",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "ears_floppy",
+  "body_file": "hatchling_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two long soft floppy ears hanging down the sides of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_fourlegged_ears_leaf",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "ears_leaf",
+  "body_file": "hatchling_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two small green leaf sprouts on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_fourlegged_ears_nub",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "ears_nub",
+  "body_file": "hatchling_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two tiny round horn nubs on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_fourlegged_ears_pointy",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "ears_pointy",
+  "body_file": "hatchling_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two pointy cat ears on top of the head, mint skin with pink inside, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_fourlegged_ears_round",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "ears_round",
+  "body_file": "hatchling_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two round bear ears on top of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_fourlegged_tail_curly",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "tail_curly",
+  "body_file": "hatchling_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a thin tail curling into a spiral, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_fourlegged_tail_flame",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "tail_flame",
+  "body_file": "hatchling_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a tail with a small bright orange flame at the tip, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_fourlegged_tail_fluffy",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "tail_fluffy",
+  "body_file": "hatchling_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a big fluffy fox tail, mint with a pale tip, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_fourlegged_tail_leaf",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "tail_leaf",
+  "body_file": "hatchling_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a tail ending in a green leaf, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_fourlegged_tail_puff",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "tail_puff",
+  "body_file": "hatchling_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a round fluffy pom-pom tail, crisp dark outline, soft shading"
+ },
+ {
+  "name": "hatchling_fourlegged_tail_spade",
+  "stage": "hatchling",
+  "body": "fourlegged",
+  "part": "tail_spade",
+  "body_file": "hatchling_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a thin tail with a spade-shaped tip, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_upright_ears_antennae",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "ears_antennae",
+  "body_file": "juvenile_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two thin antennae with little round bobbles, on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_upright_ears_antlers",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "ears_antlers",
+  "body_file": "juvenile_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two small cream deer antlers on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_upright_ears_curl",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "ears_curl",
+  "body_file": "juvenile_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two cream curled ram horns on the sides of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_upright_ears_fin",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "ears_fin",
+  "body_file": "juvenile_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two fish-fin ears on the sides of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_upright_ears_floppy",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "ears_floppy",
+  "body_file": "juvenile_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two long soft floppy ears hanging down the sides of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_upright_ears_leaf",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "ears_leaf",
+  "body_file": "juvenile_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two small green leaf sprouts on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_upright_ears_nub",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "ears_nub",
+  "body_file": "juvenile_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two tiny round horn nubs on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_upright_ears_pointy",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "ears_pointy",
+  "body_file": "juvenile_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two pointy cat ears on top of the head, mint skin with pink inside, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_upright_ears_round",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "ears_round",
+  "body_file": "juvenile_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two round bear ears on top of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_upright_tail_curly",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "tail_curly",
+  "body_file": "juvenile_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a thin tail curling into a spiral, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_upright_tail_flame",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "tail_flame",
+  "body_file": "juvenile_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a tail with a small bright orange flame at the tip, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_upright_tail_fluffy",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "tail_fluffy",
+  "body_file": "juvenile_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a big fluffy fox tail, mint with a pale tip, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_upright_tail_leaf",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "tail_leaf",
+  "body_file": "juvenile_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a tail ending in a green leaf, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_upright_tail_puff",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "tail_puff",
+  "body_file": "juvenile_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a round fluffy pom-pom tail, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_upright_tail_spade",
+  "stage": "juvenile",
+  "body": "upright",
+  "part": "tail_spade",
+  "body_file": "juvenile_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a thin tail with a spade-shaped tip, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_fourlegged_ears_antennae",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "ears_antennae",
+  "body_file": "juvenile_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two thin antennae with little round bobbles, on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_fourlegged_ears_antlers",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "ears_antlers",
+  "body_file": "juvenile_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two small cream deer antlers on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_fourlegged_ears_curl",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "ears_curl",
+  "body_file": "juvenile_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two cream curled ram horns on the sides of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_fourlegged_ears_fin",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "ears_fin",
+  "body_file": "juvenile_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two fish-fin ears on the sides of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_fourlegged_ears_floppy",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "ears_floppy",
+  "body_file": "juvenile_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two long soft floppy ears hanging down the sides of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_fourlegged_ears_leaf",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "ears_leaf",
+  "body_file": "juvenile_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two small green leaf sprouts on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_fourlegged_ears_nub",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "ears_nub",
+  "body_file": "juvenile_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two tiny round horn nubs on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_fourlegged_ears_pointy",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "ears_pointy",
+  "body_file": "juvenile_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two pointy cat ears on top of the head, mint skin with pink inside, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_fourlegged_ears_round",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "ears_round",
+  "body_file": "juvenile_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two round bear ears on top of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_fourlegged_tail_curly",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "tail_curly",
+  "body_file": "juvenile_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a thin tail curling into a spiral, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_fourlegged_tail_flame",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "tail_flame",
+  "body_file": "juvenile_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a tail with a small bright orange flame at the tip, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_fourlegged_tail_fluffy",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "tail_fluffy",
+  "body_file": "juvenile_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a big fluffy fox tail, mint with a pale tip, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_fourlegged_tail_leaf",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "tail_leaf",
+  "body_file": "juvenile_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a tail ending in a green leaf, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_fourlegged_tail_puff",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "tail_puff",
+  "body_file": "juvenile_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a round fluffy pom-pom tail, crisp dark outline, soft shading"
+ },
+ {
+  "name": "juvenile_fourlegged_tail_spade",
+  "stage": "juvenile",
+  "body": "fourlegged",
+  "part": "tail_spade",
+  "body_file": "juvenile_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a thin tail with a spade-shaped tip, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_upright_ears_antennae",
+  "stage": "adult",
+  "body": "upright",
+  "part": "ears_antennae",
+  "body_file": "adult_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two thin antennae with little round bobbles, on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_upright_ears_antlers",
+  "stage": "adult",
+  "body": "upright",
+  "part": "ears_antlers",
+  "body_file": "adult_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two small cream deer antlers on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_upright_ears_curl",
+  "stage": "adult",
+  "body": "upright",
+  "part": "ears_curl",
+  "body_file": "adult_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two cream curled ram horns on the sides of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_upright_ears_fin",
+  "stage": "adult",
+  "body": "upright",
+  "part": "ears_fin",
+  "body_file": "adult_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two fish-fin ears on the sides of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_upright_ears_floppy",
+  "stage": "adult",
+  "body": "upright",
+  "part": "ears_floppy",
+  "body_file": "adult_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two long soft floppy ears hanging down the sides of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_upright_ears_leaf",
+  "stage": "adult",
+  "body": "upright",
+  "part": "ears_leaf",
+  "body_file": "adult_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two small green leaf sprouts on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_upright_ears_nub",
+  "stage": "adult",
+  "body": "upright",
+  "part": "ears_nub",
+  "body_file": "adult_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two tiny round horn nubs on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_upright_ears_pointy",
+  "stage": "adult",
+  "body": "upright",
+  "part": "ears_pointy",
+  "body_file": "adult_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two pointy cat ears on top of the head, mint skin with pink inside, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_upright_ears_round",
+  "stage": "adult",
+  "body": "upright",
+  "part": "ears_round",
+  "body_file": "adult_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add two round bear ears on top of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_upright_tail_curly",
+  "stage": "adult",
+  "body": "upright",
+  "part": "tail_curly",
+  "body_file": "adult_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a thin tail curling into a spiral, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_upright_tail_flame",
+  "stage": "adult",
+  "body": "upright",
+  "part": "tail_flame",
+  "body_file": "adult_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a tail with a small bright orange flame at the tip, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_upright_tail_fluffy",
+  "stage": "adult",
+  "body": "upright",
+  "part": "tail_fluffy",
+  "body_file": "adult_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a big fluffy fox tail, mint with a pale tip, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_upright_tail_leaf",
+  "stage": "adult",
+  "body": "upright",
+  "part": "tail_leaf",
+  "body_file": "adult_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a tail ending in a green leaf, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_upright_tail_puff",
+  "stage": "adult",
+  "body": "upright",
+  "part": "tail_puff",
+  "body_file": "adult_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a round fluffy pom-pom tail, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_upright_tail_spade",
+  "stage": "adult",
+  "body": "upright",
+  "part": "tail_spade",
+  "body_file": "adult_upright.png",
+  "description": "cute mint-green creature, HD pixel art, add a thin tail with a spade-shaped tip, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_fourlegged_ears_antennae",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "ears_antennae",
+  "body_file": "adult_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two thin antennae with little round bobbles, on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_fourlegged_ears_antlers",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "ears_antlers",
+  "body_file": "adult_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two small cream deer antlers on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_fourlegged_ears_curl",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "ears_curl",
+  "body_file": "adult_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two cream curled ram horns on the sides of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_fourlegged_ears_fin",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "ears_fin",
+  "body_file": "adult_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two fish-fin ears on the sides of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_fourlegged_ears_floppy",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "ears_floppy",
+  "body_file": "adult_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two long soft floppy ears hanging down the sides of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_fourlegged_ears_leaf",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "ears_leaf",
+  "body_file": "adult_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two small green leaf sprouts on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_fourlegged_ears_nub",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "ears_nub",
+  "body_file": "adult_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two tiny round horn nubs on top of the head, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_fourlegged_ears_pointy",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "ears_pointy",
+  "body_file": "adult_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two pointy cat ears on top of the head, mint skin with pink inside, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_fourlegged_ears_round",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "ears_round",
+  "body_file": "adult_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add two round bear ears on top of the head, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_fourlegged_tail_curly",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "tail_curly",
+  "body_file": "adult_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a thin tail curling into a spiral, same mint skin colour, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_fourlegged_tail_flame",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "tail_flame",
+  "body_file": "adult_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a tail with a small bright orange flame at the tip, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_fourlegged_tail_fluffy",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "tail_fluffy",
+  "body_file": "adult_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a big fluffy fox tail, mint with a pale tip, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_fourlegged_tail_leaf",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "tail_leaf",
+  "body_file": "adult_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a tail ending in a green leaf, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_fourlegged_tail_puff",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "tail_puff",
+  "body_file": "adult_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a round fluffy pom-pom tail, crisp dark outline, soft shading"
+ },
+ {
+  "name": "adult_fourlegged_tail_spade",
+  "stage": "adult",
+  "body": "fourlegged",
+  "part": "tail_spade",
+  "body_file": "adult_fourlegged.png",
+  "description": "cute mint-green creature, HD pixel art, add a thin tail with a spade-shaped tip, crisp dark outline, soft shading"
+ }
+]

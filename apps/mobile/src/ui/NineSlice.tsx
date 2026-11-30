@@ -22,7 +22,9 @@ export function NineSlice({ name, style, contentStyle, children, ...rest }: View
   );
   return (
     <View style={style} {...rest}>
-      <View style={[StyleSheet.absoluteFill, { left: l, right: r, top: t, bottom: b, backgroundColor: s.fill }]} />
+      <View style={[StyleSheet.absoluteFill, { left: l, right: r, top: t, bottom: b, backgroundColor: s.fill, overflow: 'hidden' }]}>
+        {s.tile ? <Image source={s.tile} resizeMode="repeat" style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }, pixelated]} /> : null}
+      </View>
       {img(p.tl, { left: 0, top: 0, width: l, height: t })}
       {img(p.t, { left: l, right: r, top: 0, height: t })}
       {img(p.tr, { right: 0, top: 0, width: r, height: t })}
@@ -36,8 +38,8 @@ export function NineSlice({ name, style, contentStyle, children, ...rest }: View
   );
 }
 
-/** A 16 x 16 kit icon (PixelLab), shown at 3 dp per pixel by default. */
-export function Icon({ name, size = 16 * UI_SCALE, style }: { name: string; size?: number; style?: StyleProp<ViewStyle> }) {
+/** A 24 x 24 HD kit icon (PixelLab), shown at 2 dp per pixel by default. */
+export function Icon({ name, size = 48, style }: { name: string; size?: number; style?: StyleProp<ViewStyle> }) {
   const src = icons[name];
   if (!src) return null;
   return <Image source={src} accessibilityIgnoresInvertColors style={[{ width: size, height: size }, style as object, pixelated]} />;

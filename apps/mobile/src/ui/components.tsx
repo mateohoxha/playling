@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type TextProps, type ViewProps } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, type TextInputProps, type TextProps, type ViewProps } from 'react-native';
 import { NineSlice } from './NineSlice';
 import { colors, DISPLAY_SIZE, font, MIN_BODY_SIZE } from './theme';
 
@@ -36,7 +36,7 @@ export function GoldButton({ label, onPress, disabled, busy, kind = 'gold' }: {
   const off = disabled || busy;
   const text = kind === 'gold' ? colors.woodDark : colors.cream;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={off} onPress={onPress}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={off} onPress={onPress} style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.97 : 1 }] })}>
       {({ pressed }) => (
         <NineSlice
           name={off ? 'button_disabled' : pressed ? (`${base}_pressed` as const) : base}
@@ -64,12 +64,12 @@ const styles = StyleSheet.create({
 /** A thin pixel progress bar. */
 export function Bar({ value, max, color = colors.gold }: { value: number; max: number; color?: string }) {
   const pct = Math.max(0, Math.min(1, max ? value / max : 0));
-  // UI kit bar: Ink outline, dark track, a flat fill with a 1 px light line on top (3 dp per art pixel).
-  const [face, light] = color === colors.mint ? ['#83D8B7', '#B5E6B8'] : color === colors.danger ? ['#C8504A', '#EC8460'] : ['#F0C64A', '#FBE48A'];
+  // HD kit bar: a rounded dark track with a shaded fill (tools/build-ui.mjs).
+  const fill = color === colors.mint ? 'bar_mint' : color === colors.danger ? 'bar_ember' : 'bar_gold';
   return (
-    <View style={{ height: 18, borderWidth: 3, borderColor: colors.night, backgroundColor: colors.nightSoft }}>
-      {pct > 0 ? <View style={{ width: `${pct * 100}%`, height: '100%', backgroundColor: face, borderTopWidth: 3, borderTopColor: light }} /> : null}
-    </View>
+    <NineSlice name="bar_track" style={{ height: 22 }} contentStyle={{ flex: 1, padding: 0 }}>
+      {pct > 0 ? <NineSlice name={fill} style={{ width: `${pct * 100}%`, height: '100%', minWidth: 8 }} /> : null}
+    </NineSlice>
   );
 }
 
@@ -86,4 +86,18 @@ export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPr
 
 export function SectionTitle({ children }: { children: string }) {
   return <PixelText bold style={{ fontSize: 18, color: colors.parchment }}>{children}</PixelText>;
+}
+
+/** A text field in a kit frame: dark inset by default, parchment (light) on the sign-in card. */
+export function Field({ style, light, ...props }: TextInputProps & { light?: boolean }) {
+  const flat = StyleSheet.flatten(style) ?? {};
+  return (
+    <NineSlice name={light ? 'tab_on' : 'panel_inset'} style={{ flex: flat.flex }} contentStyle={{ padding: 0 }}>
+      <TextInput
+        placeholderTextColor={light ? colors.wood : colors.muted}
+        {...props}
+        style={[{ fontFamily: font.regular, fontSize: 16, paddingHorizontal: 6, paddingVertical: 6, color: light ? colors.woodDark : colors.cream }, { ...flat, flex: undefined, borderWidth: 0, backgroundColor: 'transparent' }]}
+      />
+    </NineSlice>
+  );
 }

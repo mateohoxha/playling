@@ -107,7 +107,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const n = IDLE_FRAMES[body], dys = n === 4 ? [0, 0, 1, 1] : [0, 0, 0, 1, 1, 1, 1, 0];
     writeFileSync(join(HD, `${stage}_${body}_idle.png`), PNG.sync.write(row(dys.map((dy) => breathe(m, dy)))));
     if (stage === 'adult') {
-      const happy = closeEyes(m, eyes, 'happy'), asleep = closeEyes(m, eyes, 'asleep');
+      // Closed eyes: the HD eye layers (tools/hd-parts-inpaint.mjs) when present, else drawn in code.
+      const withLayer = (kind) => {
+        const f = join(root, 'art/parts', stage, body, `eyes_${kind}.png`);
+        if (!existsSync(f)) return closeEyes(m, eyes, kind);
+        const l = PNG.sync.read(readFileSync(f)), out = new PNG({ width: m.width, height: m.height });
+        m.data.copy(out.data);
+        for (let i = 0; i < l.data.length; i += 4) if (l.data[i + 3]) l.data.copy(out.data, i, i, i + 4);
+        return out;
+      };
+      const happy = withLayer('happy'), asleep = withLayer('asleep');
       const hop = [0, -3, -6, -8, -6, -3, 0, 1, 0], snooze = [0, 0, 1, 1, 2, 2, 1, 1, 0];
       emoteRows.push(row(hop.map((dy) => place(dy > 0 ? breathe(happy, dy) : happy, 160, 16, 32 + Math.min(0, dy)))));
       emoteRows.push(row(snooze.map((dy) => place(breathe(asleep, dy), 160, 16, 32))));
