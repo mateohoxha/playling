@@ -32,8 +32,11 @@ const PANELS: { id: Exclude<PanelId, 'settings'>; label: string; title: string; 
 const STAGE_NAME: Record<string, string> = { hatchling: 'Hatchling', juvenile: 'Juvenile', adult: 'Adult' };
 /** Each stage's canvas in art pixels: on the island the Playling is drawn at the island's own scale. */
 const CANVAS: Record<string, number> = { hatchling: 64, juvenile: 80, adult: 128 };
-/** On the island the Playling is drawn at the island's scale, but never smaller than 56 dp, so it stays the star. */
-export const actorPx = (stage: string, k: number) => Math.max(CANVAS[stage] * k, 56);
+/**
+ * On the island the Playling is drawn at the island's scale, boosted so it is at least 56 dp with the
+ * whole island in view (k1 is the scale at zoom 1). It grows with the zoom like everything else.
+ */
+export const actorPx = (stage: string, k: number, k1: number) => CANVAS[stage] * k * Math.max(1, 56 / (CANVAS[stage] * k1));
 /** HUD column width: 52 dp buttons with a label under each. */
 const BUTTON = 52;
 
@@ -119,11 +122,11 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
   const spot = island ? freeSpot(island.size, island.window, island.objects) : null;
   const actor: Actor | null = spot && !editing ? {
     ...spot,
-    size: (k) => ({ width: actorPx(creature.stage, k), height: actorPx(creature.stage, k) }),
-    render: (k) => (
+    size: (k, k1) => ({ width: actorPx(creature.stage, k, k1), height: actorPx(creature.stage, k, k1) }),
+    render: (k, k1) => (
       <Pressable onPress={pet} accessibilityRole="button" accessibilityLabel={mood === 'sleepy' ? 'Wake your Playling' : 'Pet your Playling'} hitSlop={12}>
         <Animated.View style={hopStyle}>
-          <Creature look={creature} mood={mood} happy={happy} zoom={actorPx(creature.stage, k) / creatureBox(creature.stage)} />
+          <Creature look={creature} mood={mood} happy={happy} zoom={actorPx(creature.stage, k, k1) / creatureBox(creature.stage)} />
         </Animated.View>
       </Pressable>
     ),

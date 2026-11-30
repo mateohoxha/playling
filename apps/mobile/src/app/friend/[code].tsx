@@ -55,8 +55,8 @@ export default function FriendScreen() {
   const spot = freeSpot(them.island.size, them.island.window, them.island.objects);
   const actor: Actor = {
     ...spot,
-    size: (k) => ({ width: actorPx(them.stage, k), height: actorPx(them.stage, k) }),
-    render: (k) => <Creature look={them} mood={them.mood.id} zoom={actorPx(them.stage, k) / creatureBox(them.stage)} />,
+    size: (k, k1) => ({ width: actorPx(them.stage, k, k1), height: actorPx(them.stage, k, k1) }),
+    render: (k, k1) => <Creature look={them} mood={them.mood.id} zoom={actorPx(them.stage, k, k1) / creatureBox(them.stage)} />,
   };
   return (
     <View style={{ flex: 1 }}>

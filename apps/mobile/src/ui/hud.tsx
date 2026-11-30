@@ -54,6 +54,9 @@ export function HudChip({ icon, text, onPress, on, label }: { icon?: string; tex
  * sides, but only one side has the camera cut-out; the other only has a rounded corner. Things in the
  * middle of the edges can sit close to that side.
  */
+/** Gap between the right-hand button column and a plain screen edge. */
+const MIDDLE = 22;
+
 export function useHudEdges() {
   const insets = useSafeAreaInsets();
   const [notch, setNotch] = useState<'left' | 'right' | null>(null);
@@ -73,8 +76,8 @@ export function useHudEdges() {
     // Corners stay inside the safe area; the middle of the plain side can come in close.
     left: Math.max(insets.left, near),
     right: Math.max(insets.right, near),
-    middleLeft: notch === 'left' ? Math.max(insets.left, near) : near,
-    middleRight: notch === 'right' ? Math.max(insets.right, near) : near,
+    middleLeft: notch === 'left' ? Math.max(insets.left, near) : MIDDLE,
+    middleRight: notch === 'right' ? Math.max(insets.right, near) : MIDDLE,
   };
 }
 

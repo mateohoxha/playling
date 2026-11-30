@@ -2,10 +2,10 @@
 // plus every placed object, floating in an endless sea. Pinch to zoom and drag to pan, like a map.
 // Geometry lives in ./iso (mirrors apps/api/src/island/ground.ts).
 //
-// The camera: while fingers move, the world is only transformed (cheap, on the UI thread). When the
-// gesture ends the new zoom is committed and the world is laid out again at its real size, so the
-// pixel art is redrawn crisp instead of staying a scaled-up bitmap.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+// The camera runs on the UI thread and follows the fingers exactly; the island is only scaled while
+// they move. When they lift, a second copy is laid out at the new zoom (so the pixel art is crisp
+// again) and swapped in once drawn, so nothing jumps.
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Image, Platform, Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -13,7 +13,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Polygon } from 'react-native-svg';
 import * as World from '../../assets/sprites/world';
 import { API_URL, type IslandObject } from '../lib/api';
-import { IslandFX, LIGHT_ART, lightStrength, type Phase } from './fx';
+import { IslandFX, LIGHT_ART, lightStrength, ScreenGrade, type Phase } from './fx';
 import { LitObjects, type Light, type LitSprite } from './lighting';
 import { isoArtSize, isoCell, isoDiamond, isoPoint, MARGIN } from './iso';
 import { colors } from './theme';
@@ -26,16 +26,34 @@ export const SEA = '#0DAFED';
 export interface Actor {
   x: number;
   y: number;
-  /** Its size in points for an island scale k (points per art pixel). */
-  size(k: number): { width: number; height: number };
-  render(k: number): ReactNode;
+  /** Its size in points for an island scale k (points per art pixel); k1 is the scale at zoom 1. */
+  size(k: number, k1: number): { width: number; height: number };
+  render(k: number, k1: number): ReactNode;
   /** Drawn above everything at the actor's head (a speech bubble). */
   overlay?: ReactNode;
 }
 
 /** How far in fingers can zoom, from the whole island (1) to close up. */
 const MAX_ZOOM = 4;
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** Screen geometry the camera needs on the UI thread. */
+type Geo = { vw: number; vh: number; l: number; r: number; t: number; b: number; W1: number; H1: number };
+
+/**
+ * Where the island picture's top-left corner may sit at zoom z. While the island is smaller than the
+ * HUD-free area it stays centred there; bigger, it can pan until an edge reaches that area's edge,
+ * so you can never zoom or drag out past the island.
+ */
+function clampCam(z: number, x: number, y: number, g: Geo) {
+  'worklet';
+  const W = g.W1 * z, H = g.H1 * z, aw = g.vw - g.l - g.r, ah = g.vh - g.t - g.b;
+  return {
+    x: W <= aw ? g.l + (aw - W) / 2 : Math.min(g.l, Math.max(g.vw - g.r - W, x)),
+    y: H <= ah ? g.t + (ah - H) / 2 : Math.min(g.t, Math.max(g.vh - g.b - H, y)),
+  };
+}
+
+type Buf = 'a' | 'b';
 
 export function IslandView({ size, window: w, objects, groundUrl, viewport, phase, editing = false, selectedId, onTile, onObject, actor, inset }: {
   size: number;
@@ -50,7 +68,7 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
   onTile?(x: number, y: number): void;
   onObject?(o: IslandObject): void;
   actor?: Actor | null;
-  /** Space kept clear round the island at 1x for the HUD, in points. */
+  /** Space kept clear round the island for the HUD, in points. */
   inset?: { top: number; bottom: number; left: number; right: number };
 }) {
   const { N, width: artW, height: artH } = isoArtSize(size);
@@ -58,123 +76,193 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
   const vw = viewport.width, vh = viewport.height;
   // At zoom 1 the whole island fits between the HUD edges.
   const fit = Math.min((vw - pad.left - pad.right) / artW, (vh - pad.top - pad.bottom) / artH);
+  const geoNow: Geo = { vw, vh, l: pad.left, r: pad.right, t: pad.top, b: pad.bottom, W1: artW * fit, H1: artH * fit };
 
-  // The world is at least the viewport, with the island centred in the HUD-free area. Effects and
-  // objects are laid out in world coordinates, so the light and colour grade cover the open sea too.
-  const layout = (z: number) => {
-    const k = fit * z, pxW = artW * k, pxH = artH * k;
-    const worldW = Math.max(pxW + pad.left + pad.right, vw), worldH = Math.max(pxH + pad.top + pad.bottom, vh);
-    return {
-      k, pxW, pxH, worldW, worldH,
-      offX: Math.round(pad.left + (worldW - pad.left - pad.right - pxW) / 2),
-      offY: Math.round(pad.top + (worldH - pad.top - pad.bottom - pxH) / 2),
-    };
-  };
-  const clampCam = (x: number, y: number, L: ReturnType<typeof layout>) => ({ x: clamp(x, vw - L.worldW, 0), y: clamp(y, vh - L.worldH, 0) });
+  // The camera lives on the UI thread: absolute zoom and where the picture's top-left corner is.
+  const geo = useSharedValue(geoNow);
+  const zoom = useSharedValue(1);
+  const start0 = clampCam(1, 0, 0, geoNow);
+  const camX = useSharedValue(start0.x), camY = useSharedValue(start0.y);
 
-  // Committed camera: zoom and where the world's top-left corner sits on screen.
-  const [cam, setCam] = useState(() => { const L = layout(1); return { zoom: 1, x: (vw - L.worldW) / 2, y: (vh - L.worldH) / 2 }; });
-  const L = layout(cam.zoom);
-  const { k, pxW, pxH, worldW, worldH, offX, offY } = L;
-  const toScreen = (u: number, v: number) => { const p = isoPoint(N, u, v); return { left: offX + p.x * k, top: offY + p.y * k }; };
+  // Two copies of the island, each laid out (crisp) at its own zoom and scaled by the camera to the
+  // live zoom. Only the front one shows. After a pinch the back copy is laid out at the new zoom and
+  // swapped in once it has drawn, so the picture never jumps or flashes.
+  const [bufs, setBufs] = useState<Record<Buf, number | null>>({ a: 1, b: null });
+  const [front, setFront] = useState<Buf>('a');
+  const frontB = useSharedValue(0); // 0: a shows, 1: b shows
+  const zA = useSharedValue(1), zB = useSharedValue(1);
+  const swap = useSharedValue(0); // 0: idle, 1: laying out a, 2: laying out b
 
-  // A new HUD inset or screen size re-centres the island at the current zoom.
+  // A new HUD inset or screen size starts again from the whole island.
   const frameKey = `${vw}x${vh}:${pad.top},${pad.bottom},${pad.left},${pad.right}:${size}`;
   const lastFrame = useRef(frameKey);
   useEffect(() => {
+    geo.set(geoNow);
     if (lastFrame.current === frameKey) return;
     lastFrame.current = frameKey;
-    setCam((c) => { const n = layout(c.zoom); return { zoom: c.zoom, x: (vw - n.worldW) / 2, y: (vh - n.worldH) / 2 }; });
+    const c = clampCam(1, 0, 0, geoNow);
+    zoom.set(1);
+    camX.set(c.x);
+    camY.set(c.y);
+    zA.set(1);
+    frontB.set(0);
+    swap.set(0);
+    setBufs({ a: 1, b: null });
+    setFront('a');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [frameKey]);
+  }, [frameKey, vw, vh, fit]);
 
-  // Live gesture state (UI thread): the world's screen position and a scale on top of the committed zoom.
-  const tx = useSharedValue(cam.x), ty = useSharedValue(cam.y), sc = useSharedValue(1);
-  const start = useSharedValue({ x: 0, y: 0, s: 1, fx: 0, fy: 0 });
-  // Once React has laid the world out at the committed zoom, drop the live transform.
-  useLayoutEffect(() => {
-    tx.set(cam.x);
-    ty.set(cam.y);
-    sc.set(1);
-  }, [cam, tx, ty, sc]);
-
-  /**
-   * Commits the camera. `s`, `x`, `y`: how the world is shown right now (live scale and position;
-   * leave x/y out when nothing is live). `factor`: the zoom change (the live scale after a pinch).
-   * The island point under (fx, fy) stays put.
-   */
-  const commit = (s: number, x?: number, y?: number, factor = s, fx = vw / 2, fy = vh / 2) => {
-    setCam((c) => {
-      const old = layout(c.zoom);
-      const cx = x ?? c.x, cy = y ?? c.y;
-      const zoom = clamp(c.zoom * factor, 1, MAX_ZOOM);
-      const n = layout(zoom);
-      // Art pixel under the focal point, before and after.
-      const ax = ((fx - cx) / s - old.offX) / old.k, ay = ((fy - cy) / s - old.offY) / old.k;
-      return { zoom, ...clampCam(fx - n.offX - ax * n.k, fy - n.offY - ay * n.k, n) };
+  /** After a gesture: if the zoom changed, lay the back copy out at the new zoom. */
+  const settle = useCallback(() => {
+    if (swap.get() !== 0) return;
+    const fb = frontB.get(), current = fb === 0 ? zA.get() : zB.get(), z = zoom.get();
+    if (Math.abs(z - current) < 0.005) return;
+    const back: Buf = fb === 0 ? 'b' : 'a';
+    (back === 'a' ? zA : zB).set(z);
+    swap.set(back === 'a' ? 1 : 2);
+    setBufs((bs) => ({ ...bs, [back]: z }));
+  }, [swap, frontB, zA, zB, zoom]);
+  /** The back copy has drawn: show it, then let the old one go. */
+  const onReady = useCallback((buf: Buf, z: number) => {
+    if (swap.get() !== (buf === 'a' ? 1 : 2) || (buf === 'a' ? zA : zB).get() !== z) return;
+    requestAnimationFrame(() => {
+      frontB.set(buf === 'b' ? 1 : 0);
+      requestAnimationFrame(() => {
+        setFront(buf);
+        swap.set(0);
+        setBufs((bs) => ({ ...bs, [buf === 'a' ? 'b' : 'a']: null }));
+        settle(); // the fingers may have moved on meanwhile
+      });
     });
-  };
-  const minS = 1 / cam.zoom, maxS = MAX_ZOOM / cam.zoom;
-  const bounds = { vw, vh, worldW, worldH };
+  }, [swap, frontB, zA, zB, settle]);
+
+  // Gesture bookkeeping on the UI thread (objects captured by worklets are frozen, so these are shared values).
+  const active = useSharedValue(0);
+  const pinchStart = useSharedValue({ z: 1, x: 0, y: 0, fx: 0, fy: 0 });
+  const panStart = useSharedValue({ x: 0, y: 0 });
   const gesture = useMemo(() => {
     const pinch = Gesture.Pinch()
       .onStart((e) => {
         'worklet';
-        start.set({ x: tx.get(), y: ty.get(), s: sc.get(), fx: e.focalX, fy: e.focalY });
+        active.set(active.get() + 1);
+        pinchStart.set({ z: zoom.get(), x: camX.get(), y: camY.get(), fx: e.focalX, fy: e.focalY });
       })
       .onUpdate((e) => {
         'worklet';
-        const st = start.get();
-        const s = Math.min(maxS, Math.max(minS, st.s * e.scale));
-        // Keep the world point that was under the fingers under them (moving fingers also pan).
-        tx.set(e.focalX - (s * (st.fx - st.x)) / st.s);
-        ty.set(e.focalY - (s * (st.fy - st.y)) / st.s);
-        sc.set(s);
+        const st = pinchStart.get();
+        const z = Math.min(MAX_ZOOM, Math.max(1, st.z * e.scale)), r = z / st.z;
+        // The island point that was under the fingers stays under them (moving fingers also pan).
+        const c = clampCam(z, e.focalX - r * (st.fx - st.x), e.focalY - r * (st.fy - st.y), geo.get());
+        zoom.set(z);
+        camX.set(c.x);
+        camY.set(c.y);
       })
       .onEnd(() => {
         'worklet';
-        scheduleOnRN(commit, sc.get(), tx.get(), ty.get());
+        const n = Math.max(0, active.get() - 1);
+        active.set(n);
+        if (n === 0) scheduleOnRN(settle);
       });
     const pan = Gesture.Pan()
       .minDistance(8)
       .maxPointers(1)
       .onStart(() => {
         'worklet';
-        start.set({ x: tx.get(), y: ty.get(), s: sc.get(), fx: 0, fy: 0 });
+        active.set(active.get() + 1);
+        panStart.set({ x: camX.get(), y: camY.get() });
       })
       .onUpdate((e) => {
         'worklet';
-        const st = start.get(), s = sc.get();
-        tx.set(Math.min(0, Math.max(bounds.vw - bounds.worldW * s, st.x + e.translationX)));
-        ty.set(Math.min(0, Math.max(bounds.vh - bounds.worldH * s, st.y + e.translationY)));
+        const st = panStart.get();
+        const c = clampCam(zoom.get(), st.x + e.translationX, st.y + e.translationY, geo.get());
+        camX.set(c.x);
+        camY.set(c.y);
       })
       .onEnd(() => {
         'worklet';
-        scheduleOnRN(commit, sc.get(), tx.get(), ty.get());
+        const n = Math.max(0, active.get() - 1);
+        active.set(n);
+        if (n === 0) scheduleOnRN(settle);
       });
     return Gesture.Simultaneous(pinch, pan);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [minS, maxS, bounds.vw, bounds.vh, bounds.worldW, bounds.worldH, cam]);
-  const worldStyle = useAnimatedStyle(() => ({ transform: [{ translateX: tx.get() }, { translateY: ty.get() }, { scale: sc.get() }] }));
+  }, [zoom, camX, camY, geo, settle, active, pinchStart, panStart]);
 
   // Web: the mouse wheel zooms round the pointer (handy on a computer, where there's no pinch).
   const root = useRef<ComponentRef<typeof View>>(null);
-  const commitRef = useRef(commit);
-  useLayoutEffect(() => {
-    commitRef.current = commit;
-  });
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const node = root.current as unknown as HTMLElement | null;
     if (!node?.addEventListener) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      const r = node.getBoundingClientRect();
-      commitRef.current(1, undefined, undefined, Math.exp(-e.deltaY * 0.002), e.clientX - r.left, e.clientY - r.top);
+      const rect = node.getBoundingClientRect(), fx = e.clientX - rect.left, fy = e.clientY - rect.top;
+      const z0 = zoom.get(), z = Math.min(MAX_ZOOM, Math.max(1, z0 * Math.exp(-e.deltaY * 0.002))), r = z / z0;
+      const c = clampCam(z, fx - r * (fx - camX.get()), fy - r * (fy - camY.get()), geo.get());
+      zoom.set(z);
+      camX.set(c.x);
+      camY.set(c.y);
+      clearTimeout(timer);
+      timer = setTimeout(settle, 150);
     };
     node.addEventListener('wheel', onWheel, { passive: false });
-    return () => node.removeEventListener('wheel', onWheel);
-  }, [tx, ty]);
+    return () => { node.removeEventListener('wheel', onWheel); clearTimeout(timer); };
+  }, [zoom, camX, camY, geo, settle]);
+
+  const styleA = useAnimatedStyle(() => ({
+    opacity: frontB.get() === 0 ? 1 : 0,
+    transform: [{ translateX: camX.get() }, { translateY: camY.get() }, { scale: zoom.get() / zA.get() }],
+  }));
+  const styleB = useAnimatedStyle(() => ({
+    opacity: frontB.get() === 1 ? 1 : 0,
+    transform: [{ translateX: camX.get() }, { translateY: camY.get() }, { scale: zoom.get() / zB.get() }],
+  }));
+
+  const layerProps = { N, size, w, objects, groundUrl, phase, editing, selectedId, onTile, onObject, actor, artW, artH, k1: fit };
+  return (
+    <GestureDetector gesture={gesture}>
+      <View ref={root} style={[StyleSheet.absoluteFill, styles.root]}>
+        <ScreenGrade layer="under" phase={phase} width={vw} height={vh} />
+        {(['a', 'b'] as const).map((buf) => {
+          const z = bufs[buf];
+          if (z === null) return null;
+          return (
+            <Animated.View
+              key={buf}
+              pointerEvents={buf === front ? 'box-none' : 'none'}
+              style={[{ position: 'absolute', left: 0, top: 0, transformOrigin: 'left top' }, buf === 'a' ? styleA : styleB]}
+            >
+              <IslandLayer key={z} {...layerProps} k={fit * z} onReady={() => onReady(buf, z)} />
+            </Animated.View>
+          );
+        })}
+        <ScreenGrade layer="over" phase={phase} width={vw} height={vh} />
+      </View>
+    </GestureDetector>
+  );
+}
+
+/** One copy of the island picture with everything on it, laid out at k points per art pixel. */
+function IslandLayer({ N, size, w, objects, groundUrl, phase, editing, selectedId, onTile, onObject, actor, artW, artH, k, k1, onReady }: {
+  N: number;
+  size: number;
+  w: { x0: number; y0: number };
+  objects: IslandObject[];
+  groundUrl: string;
+  phase: Phase;
+  editing: boolean;
+  selectedId?: string | null;
+  onTile?(x: number, y: number): void;
+  onObject?(o: IslandObject): void;
+  actor?: Actor | null;
+  artW: number;
+  artH: number;
+  k: number;
+  k1: number;
+  onReady(): void;
+}) {
+  const pxW = artW * k, pxH = artH * k;
+  const toScreen = (u: number, v: number) => { const p = isoPoint(N, u, v); return { left: p.x * k, top: p.y * k }; };
 
   const tap = (e: GestureResponderEvent) => {
     if (!onTile) return;
@@ -187,8 +275,7 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
   };
 
   const selected = objects.find((o) => o.id === selectedId);
-  const fx = { N, size, k, objects, origin: w, phase, toScreen, width: worldW, height: worldH, seed: 7 };
-
+  const fx = { N, size, k, objects, origin: w, phase, toScreen, width: pxW, height: pxH, seed: 7 };
   // Back to front: things nearer the bottom corner cover the ones behind. The actor joins the sort.
   type Entry = { depth: number; x: number; node: ReactNode };
   const entries: Entry[] = [];
@@ -219,7 +306,7 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
   }
   let overlay: ReactNode = null;
   if (actor) {
-    const { width: aw, height: ah } = actor.size(k);
+    const { width: aw, height: ah } = actor.size(k, k1);
     const foot = toScreen(actor.x - w.x0 + MARGIN + 0.5, actor.y - w.y0 + MARGIN + 0.5);
     if (actor.overlay) {
       overlay = (
@@ -234,7 +321,7 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
       node: (
         <View key="actor" style={{ position: 'absolute', left: foot.left - aw / 2, top: foot.top - ah + 4 * k, width: aw, height: ah }}>
           <View style={[styles.actorShadow, { left: aw / 2 - 14 * k, top: ah - 10 * k, width: 28 * k, height: 12 * k, borderRadius: 6 * k }]} />
-          {actor.render(k)}
+          {actor.render(k, k1)}
         </View>
       ),
     });
@@ -254,24 +341,18 @@ export function IslandView({ size, window: w, objects, groundUrl, viewport, phas
     : [];
 
   return (
-    <GestureDetector gesture={gesture}>
-      <View ref={root} style={[StyleSheet.absoluteFill, styles.root]}>
-        <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: worldW, height: worldH, transformOrigin: 'left top' }, worldStyle]}>
-          <Image source={{ uri: `${API_URL}${groundUrl}` }} style={[{ position: 'absolute', left: offX, top: offY, width: pxW, height: pxH }, pixelated]} />
-          <IslandFX layer="under" {...fx} />
-          <View style={{ position: 'absolute', left: offX, top: offY, width: pxW, height: pxH }}>
-            <Pressable onPress={tap} disabled={!editing} style={StyleSheet.absoluteFill}>
-              {editing ? <Grid N={N} size={size} k={k} width={pxW} height={pxH} /> : null}
-            </Pressable>
-            {selected ? <Footprint N={N} k={k} u={selected.x - w.x0 + MARGIN} v={selected.y - w.y0 + MARGIN} f={selected.footprint} width={pxW} height={pxH} /> : null}
-          </View>
-          {entries.map((e) => e.node)}
-          <IslandFX layer="over" {...fx} />
-          <LitObjects sprites={lit} lights={lights} width={worldW} height={worldH} />
-          {overlay}
-        </Animated.View>
-      </View>
-    </GestureDetector>
+    <View style={{ width: pxW, height: pxH }}>
+      <Image source={{ uri: `${API_URL}${groundUrl}` }} onLoad={onReady} onError={onReady} style={[StyleSheet.absoluteFill, { width: pxW, height: pxH }, pixelated]} />
+      <IslandFX layer="under" {...fx} />
+      <Pressable onPress={tap} disabled={!editing} style={StyleSheet.absoluteFill}>
+        {editing ? <Grid N={N} size={size} k={k} width={pxW} height={pxH} /> : null}
+      </Pressable>
+      {selected ? <Footprint N={N} k={k} u={selected.x - w.x0 + MARGIN} v={selected.y - w.y0 + MARGIN} f={selected.footprint} width={pxW} height={pxH} /> : null}
+      {entries.map((e) => e.node)}
+      <IslandFX layer="over" sun={false} {...fx} />
+      <LitObjects sprites={lit} lights={lights} width={pxW} height={pxH} />
+      {overlay}
+    </View>
   );
 }
 
