@@ -11,6 +11,8 @@ import {
   fold,
   landmarks,
   laterStage,
+  materialsEarned,
+  mergeEvents,
   MILESTONE_HOURS,
   mood,
   MOOD_LINES,
@@ -108,7 +110,7 @@ export class GrowthService {
     // Before hatching, and the first time we build the log, everything found is history.
     const history = !creature || backfill;
     const now = new Date();
-    const { games } = await this.inputs(userId);
+    const { games, names } = await this.inputs(userId);
     const byId = new Map(games.map((g) => [g.appid, g]));
 
     const playtime: GrowthEvent[] = [];
@@ -146,7 +148,7 @@ export class GrowthService {
         });
     }
 
-    const state = fold([...existing.values(), ...events]);
+    const state = fold(mergeEvents(existing.values(), fresh));
     if (creature) {
       const equipped = withGilding(creature.equipped, state.items);
       if (JSON.stringify(equipped) !== JSON.stringify(creature.equipped)) {
@@ -162,7 +164,10 @@ export class GrowthService {
       }
     }
     if (fresh.length) this.log.log(`Recorded ${fresh.length} growth events for ${userId}${history ? ' (history)' : ''}`);
-    return state;
+    // What this run added, for the app's "materials earned" popup. Not shown for history (before hatching, or the first read).
+    const gain = history ? { total: {}, games: [] } : materialsEarned(existingRows, fresh);
+    const earned = { total: gain.total, games: gain.games.map((g) => ({ ...g, name: names.get(g.appid) ?? 'A game' })) };
+    return { state, earned };
   }
 
   /** Everything the creature screen shows. */

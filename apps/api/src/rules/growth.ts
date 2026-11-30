@@ -332,6 +332,34 @@ export function fold(events: GrowthEvent[]): GrowthState {
 }
 
 /** Juvenile: 3 finishes and 4 genres. Adult: 10 finishes, 7 genres, 3 finishes after hatch. */
+/** Stored events plus new ones: a new playtime row on a day already stored adds its minutes, as the database does. */
+export function mergeEvents(existing: Iterable<GrowthEvent>, fresh: GrowthEvent[]): GrowthEvent[] {
+  const all = new Map([...existing].map((e) => [e.key, e]));
+  for (const e of fresh) {
+    const cur = all.get(e.key);
+    if (!cur) all.set(e.key, e);
+    else if (e.kind === 'playtime') all.set(e.key, { ...cur, data: { ...cur.data, minutes: (cur.data.minutes ?? 0) + (e.data.minutes ?? 0) } });
+  }
+  return [...all.values()];
+}
+
+const gained = (before: Record<string, number>, after: Record<string, number>) =>
+  Object.fromEntries(Object.entries(after).map(([m, n]) => [m, n - (before[m] ?? 0)]).filter(([, n]) => (n as number) > 0)) as Record<string, number>;
+
+/**
+ * Materials that new events add, in total and per game (for the "materials earned" popup after a sync).
+ * Each game's share is what its events alone would add, so rounding can make the shares differ from the total by a point.
+ */
+export function materialsEarned(existing: GrowthEvent[], fresh: GrowthEvent[]) {
+  const before = fold(existing).materials;
+  const total = gained(before, fold(mergeEvents(existing, fresh)).materials);
+  const byApp = new Map<string, GrowthEvent[]>();
+  for (const e of fresh) if (e.appid) byApp.set(e.appid, [...(byApp.get(e.appid) ?? []), e]);
+  const games = [...byApp].map(([appid, evs]) => ({ appid, materials: gained(before, fold(mergeEvents(existing, evs)).materials) }))
+    .filter((g) => Object.keys(g.materials).length > 0);
+  return { total, games };
+}
+
 export function stageFor(finishes: number, genresPlayed: number, finishesAfterHatch: number): Exclude<StageId, 'egg'> {
   const [, , juv, adult] = R.evolution.stages as Array<{ requires: any }>;
   if (finishes >= adult.requires.finishes && genresPlayed >= adult.requires.genres_played && finishesAfterHatch >= adult.requires.finishes_after_hatch) return 'adult';

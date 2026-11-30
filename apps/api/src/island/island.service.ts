@@ -12,7 +12,9 @@ import { objectArtName, renderGround, renderIsland } from './ground.js';
 const ART_VERSION = 4;
 
 type ObjectRow = typeof schema.islandObjects.$inferSelect;
-const asPlaced = (r: ObjectRow): Placed & { id: string } => ({ id: r.id, kind: r.kind as Placed['kind'], ref: r.ref, x: r.x, y: r.y });
+const asPlaced = (r: ObjectRow): Placed & { id: string } => ({ id: r.id, kind: r.kind as Placed['kind'], ref: r.ref, x: r.x!, y: r.y! });
+/** Rows on the island. Landmark rows without a spot are earned but still in the tray. */
+const onIsland = (rows: ObjectRow[]) => rows.filter((r) => r.x !== null && r.y !== null).map(asPlaced);
 
 const propName = (id: string) => Object.values(decorations.theme_props).flat().find((p) => p.id === id)?.name ?? id;
 const PROBLEMS = { outside: "That spot isn't on your island yet.", occupied: 'Something is already there.' };
@@ -37,32 +39,44 @@ export class IslandService {
   constructor(@InjectDrizzle() private readonly db: Database, private readonly growth: GrowthService) {}
 
   private async objects(userId: string) {
-    return (await this.db.select().from(schema.islandObjects).where(eq(schema.islandObjects.userId, userId))).map(asPlaced);
+    return onIsland(await this.db.select().from(schema.islandObjects).where(eq(schema.islandObjects.userId, userId)));
   }
 
   /**
-   * Gives every theme with a started game its corner: the landmark spot (shown as a plot until level 1)
-   * and two free props next to it. Runs once per theme; after that the player can move things freely.
+   * Gives every theme with a started game its corner: two free props near its spot, and a landmark row
+   * with no spot yet. The landmark is never placed for the player: once it reaches level 1 it waits in
+   * the Decorate tray until they put it where they like. Runs once per theme.
    */
-  private async ensureCorners(userId: string, size: number, cornerThemes: string[]) {
+  private async ensureCorners(userId: string, size: number, cornerThemes: string[], built: Set<string>) {
     // One player at a time, so two requests can't both place the same corner.
     return this.db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'island:' + userId}))`);
-      const placed = (await tx.select().from(schema.islandObjects).where(eq(schema.islandObjects.userId, userId))).map(asPlaced);
-      const have = new Set(placed.filter((o) => o.kind === 'landmark').map((o) => o.ref));
+      const rows = await tx.select().from(schema.islandObjects).where(eq(schema.islandObjects.userId, userId));
+      // Islands from before landmarks waited in the tray had a plot for each unbuilt one: those go back to waiting.
+      for (const r of rows) {
+        if (r.kind !== 'landmark' || r.x === null || built.has(r.ref)) continue;
+        await tx.update(schema.islandObjects).set({ x: null, y: null }).where(eq(schema.islandObjects.id, r.id));
+        r.x = null;
+        r.y = null;
+      }
+      const placed = onIsland(rows);
+      const have = new Set(rows.filter((o) => o.kind === 'landmark').map((o) => o.ref));
       for (const theme of cornerThemes) {
         if (have.has(theme)) continue;
-        const spot = findSpot({ kind: 'landmark', ref: theme }, placed, size, themeSpot(theme));
-        if (!spot) continue; // island full: the landmark waits for the next ring
-        const rows: Placed[] = [{ kind: 'landmark', ref: theme, ...spot }];
+        const spot = themeSpot(theme);
+        const props: Placed[] = [];
         for (const [i, prop] of (decorations.theme_props[theme] ?? []).entries()) {
-          const p = findSpot({ kind: 'prop', ref: prop.id }, [...placed, ...rows], size, { x: spot.x + 2, y: spot.y + i });
-          if (p) rows.push({ kind: 'prop', ref: prop.id, ...p });
+          const p = findSpot({ kind: 'prop', ref: prop.id }, [...placed, ...props], size, { x: spot.x + 2, y: spot.y + i });
+          if (p) props.push({ kind: 'prop', ref: prop.id, ...p });
         }
-        const saved = await tx.insert(schema.islandObjects).values(rows.map((r) => ({ ...r, userId }))).returning();
-        placed.push(...saved.map(asPlaced));
+        const saved = await tx
+          .insert(schema.islandObjects)
+          .values([{ kind: 'landmark', ref: theme, x: null, y: null, userId }, ...props.map((r) => ({ ...r, userId }))])
+          .returning();
+        rows.push(...saved);
+        placed.push(...onIsland(saved));
       }
-      return placed;
+      return rows;
     });
   }
 
@@ -70,9 +84,17 @@ export class IslandService {
   async view(userId: string, code: string) {
     const g = await this.growth.view(userId);
     const corners = g.landmarks.filter((l) => l.corner).map((l) => l.theme);
-    const objects = await this.ensureCorners(userId, g.islandSize, corners);
+    const rows = await this.ensureCorners(userId, g.islandSize, corners, new Set(g.landmarks.filter((l) => l.level > 0).map((l) => l.theme)));
+    const objects = onIsland(rows);
     const free = balance(g.materials, objects);
     const level = new Map(g.landmarks.map((l) => [l.theme, l]));
+    // Built landmarks the player hasn't placed yet: free to place from the Decorate tray.
+    const landmarkTray = rows
+      .filter((r) => r.kind === 'landmark' && r.x === null && (level.get(r.ref)?.level ?? 0) > 0)
+      .map((r) => {
+        const l = level.get(r.ref)!;
+        return { theme: r.ref, name: l.landmark, themeName: l.name, level: l.level, art: objectArtName({ kind: 'landmark', ref: r.ref, level: l.level }), footprint: 2 };
+      });
     const w = windowFor(g.islandSize);
     const groundKey = this.groundKey(g.islandSize, objects);
     return {
@@ -88,6 +110,7 @@ export class IslandService {
         return { ...d, cost, footprint: footprint({ kind: 'decoration', ref: d.id }), affordable: Object.entries(cost).every(([m, n]) => (free[m] ?? 0) >= n) };
       }),
       landmarks: g.landmarks,
+      landmarkTray,
       wildcardCredits: g.wildcardCredits,
       wildcardFree: g.wildcardCredits - g.wildcardAssigned,
       nextRingAt: g.islandSize >= 24 ? null : (g.rings + 1) * 2,
@@ -122,13 +145,30 @@ export class IslandService {
     return createHash('sha1').update(`${ART_VERSION}|${size}|${all}`).digest('hex').slice(0, 12);
   }
 
+  /** Puts a built landmark from the tray on the island. Landmarks are free. */
+  async placeLandmark(userId: string, theme: string, x: number, y: number) {
+    return this.db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'island:' + userId}))`);
+      const g = await this.growth.view(userId);
+      if ((g.landmarks.find((l) => l.theme === theme)?.level ?? 0) < 1) throw new ConflictException({ message: 'Finish a game in that theme to build it first.', reason: 'not_built' });
+      const rows = await tx.select().from(schema.islandObjects).where(eq(schema.islandObjects.userId, userId));
+      const row = rows.find((r) => r.kind === 'landmark' && r.ref === theme);
+      if (row && row.x !== null) throw new ConflictException({ message: "It's already on your island. Hold and drag to move it.", reason: 'placed' });
+      const o: Placed = { kind: 'landmark', ref: theme, x, y };
+      const problem = placementProblem(o, onIsland(rows), g.islandSize);
+      if (problem) throw new ConflictException({ message: PROBLEMS[problem], reason: problem });
+      if (row) await tx.update(schema.islandObjects).set({ x, y }).where(eq(schema.islandObjects.id, row.id));
+      else await tx.insert(schema.islandObjects).values({ ...o, userId });
+    });
+  }
+
   async place(userId: string, ref: string, x: number, y: number) {
     const d = decoration(ref);
     if (!d) throw new BadRequestException('Unknown decoration');
     return this.db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'island:' + userId}))`);
       const g = await this.growth.view(userId);
-      const placed = (await tx.select().from(schema.islandObjects).where(eq(schema.islandObjects.userId, userId))).map(asPlaced);
+      const placed = onIsland(await tx.select().from(schema.islandObjects).where(eq(schema.islandObjects.userId, userId)));
       const o: Placed = { kind: 'decoration', ref, x, y };
       const problem = placementProblem(o, placed, g.islandSize);
       if (problem) throw new ConflictException({ message: PROBLEMS[problem], reason: problem });
@@ -145,7 +185,7 @@ export class IslandService {
     return this.db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'island:' + userId}))`);
       const g = await this.growth.view(userId);
-      const placed = (await tx.select().from(schema.islandObjects).where(eq(schema.islandObjects.userId, userId))).map(asPlaced);
+      const placed = onIsland(await tx.select().from(schema.islandObjects).where(eq(schema.islandObjects.userId, userId)));
       const me = placed.find((o) => o.id === id);
       if (!me) throw new NotFoundException();
       const problem = placementProblem({ ...me, x, y }, placed.filter((o) => o.id !== id), g.islandSize);
@@ -155,14 +195,17 @@ export class IslandService {
     });
   }
 
-  /** Removing refunds a decoration in full. Landmarks are trophies and stay. */
+  /** Removing refunds a decoration in full. A landmark goes back to the tray: it's a trophy and is never lost. */
   async remove(userId: string, id: string) {
     const [row] = await this.db
       .select()
       .from(schema.islandObjects)
       .where(and(eq(schema.islandObjects.id, id), eq(schema.islandObjects.userId, userId)));
     if (!row) throw new NotFoundException();
-    if (row.kind === 'landmark') throw new BadRequestException('Landmarks are trophies and stay on your island. You can move them.');
+    if (row.kind === 'landmark') {
+      await this.db.update(schema.islandObjects).set({ x: null, y: null }).where(eq(schema.islandObjects.id, id));
+      return { removed: id, refund: {} };
+    }
     await this.db.delete(schema.islandObjects).where(eq(schema.islandObjects.id, id));
     return { removed: id, refund: row.kind === 'decoration' ? costOf(row.ref) : {} };
   }

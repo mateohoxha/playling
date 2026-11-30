@@ -37,13 +37,13 @@ export class GrowthController {
     private readonly library: LibraryService,
   ) {}
 
-  /** Reads the Steam library, then records what the player earned. */
+  /** Reads the Steam library, then records what the player earned. `earned`: the materials this sync added, per game. */
   @Post('steam/sync')
   @HttpCode(200)
   async sync(@CurrentUser() user: User) {
     const result = await this.steam.sync(user.id);
-    await this.growth.recompute(user.id, result);
-    return this.library.summary(user.id);
+    const { earned } = await this.growth.recompute(user.id, result);
+    return { ...(await this.library.summary(user.id)), earned };
   }
 
   @Get('games')

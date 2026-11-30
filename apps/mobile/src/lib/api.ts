@@ -116,11 +116,19 @@ export interface Island {
   materials: { earned: Record<string, number>; free: Record<string, number> };
   catalog: { id: string; name: string; size: 'small' | 'medium' | 'large'; materials: string[]; cost: Record<string, number>; footprint: number; affordable: boolean }[];
   landmarks: Landmark[];
+  /** Built landmarks waiting to be placed (free, from the Decorate tray). */
+  landmarkTray: { theme: string; name: string; themeName: string; level: number; art: string; footprint: number }[];
   wildcardCredits: number;
   wildcardFree: number;
   nextRingAt: number | null;
   finishes: number;
 }
+/** What a Steam sync added: materials in total and per game (empty before hatching and on the first read). */
+export interface SyncEarned {
+  total: Record<string, number>;
+  games: { appid: string; name: string; materials: Record<string, number> }[];
+}
+export interface SyncResponse { gamesPlayed: number; gamesStarted: number; genresPlayed: number; earned?: SyncEarned }
 export interface Profile {
   code: string;
   hatchLabel: string;
@@ -151,6 +159,25 @@ export const MATERIAL_NAMES: Record<string, string> = {
   iron: 'Iron', rope: 'Rope', crystal: 'Crystal', stone: 'Stone', brass: 'Brass',
   rubber: 'Rubber', glass: 'Glass', wood: 'Wood', shadow_ink: 'Shadow ink', petals: 'Petals',
 };
+/** Which material each genre gives (data/genres.json). */
+export const GENRE_MATERIAL: Record<string, string> = {
+  action: 'iron', adventure: 'rope', rpg: 'crystal', strategy: 'stone', shooter: 'brass',
+  sports: 'rubber', puzzle: 'glass', simulation: 'wood', horror: 'shadow_ink', cozy: 'petals',
+};
+/** Genre names short enough for a tile. */
+export const GENRE_SHORT: Record<string, string> = {
+  action: 'Action', adventure: 'Adventure', rpg: 'RPG', strategy: 'Strategy', shooter: 'Shooter',
+  sports: 'Sports', puzzle: 'Puzzle', simulation: 'Simulation', horror: 'Horror', cozy: 'Cozy',
+};
+/** The genre that gives each material. */
+export const MATERIAL_GENRE: Record<string, string> = Object.fromEntries(Object.entries(GENRE_MATERIAL).map(([g, m]) => [m, g]));
+/** Each theme's landmark (data/themes.json). */
+export const LANDMARK: Record<string, string> = {
+  western: 'Frontier Saloon', fantasy: 'Little Castle', scifi: 'Neon Lab', military: 'Training Grounds', horror: 'Spooky Manor',
+  japan: 'Hillside Shrine', cozy: 'Garden Cottage', postapoc: 'Scrap Bunker', sports: 'Mini Stadium', space: 'Launch Pad',
+};
+/** A landmark's art at a level (level 1 when not built yet). */
+export const landmarkArt = (theme: string, level = 1) => `landmark_${theme}${level > 1 ? `_${Math.min(3, level)}` : ''}`;
 export const GENRES: { id: string; name: string }[] = [
   { id: 'action', name: 'Action' }, { id: 'adventure', name: 'Adventure' }, { id: 'rpg', name: 'RPG' },
   { id: 'strategy', name: 'Strategy' }, { id: 'shooter', name: 'Shooter' }, { id: 'sports', name: 'Sports and racing' },
