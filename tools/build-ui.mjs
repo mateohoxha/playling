@@ -202,6 +202,15 @@ for (const n of icons) { write(`icons/${n}.png`, scale(PNG.sync.read(readFileSyn
 lines.push('};');
 writeFileSync(join(OUT, 'index.ts'), lines.join('\n') + '\n');
 
+// Whole kit boxes for the web share page (apps/api serves them inline as CSS border-images).
+{
+  const WEB = join(root, 'art/source/ui-web');
+  mkdirSync(WEB, { recursive: true });
+  for (const name of ['panel_wood', 'panel_parchment', 'button_gold', 'slot']) writeFileSync(join(WEB, `${name}.png`), PNG.sync.write(scale(KIT[name].canvas.img, K)));
+  writeFileSync(join(WEB, 'wood_tile.png'), PNG.sync.write(scale(KIT.panel_wood.tile.img, K)));
+  writeFileSync(join(WEB, 'caps.json'), JSON.stringify(Object.fromEntries(['panel_wood', 'panel_parchment', 'button_gold', 'slot'].map((n) => [n, KIT[n].cap.map((v) => v * K)]))));
+}
+
 // Preview: every slice drawn at a few sizes, toggles and icons, at 3x.
 {
   const blocks = Object.entries(KIT).map(([name, { canvas }]) => canvas.img);

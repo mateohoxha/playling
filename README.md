@@ -1,6 +1,6 @@
 # Playling
 
-A cozy mobile game powered by your real gaming: a pixel-art creature and island that grow from the games you play on Steam (and games you add by hand).
+A cozy mobile game powered by your real gaming: a pixel-art creature and island that grow from the games you play on Steam (and games you add by hand). Art style: HD ("hi-bit") pixel art on an isometric island with modern lighting; see [docs/art-style.md](docs/art-style.md).
 
 ## What's here
 
@@ -13,7 +13,7 @@ A cozy mobile game powered by your real gaming: a pixel-art creature and island 
 | [`scripts/refresh-credits.mjs`](scripts/refresh-credits.mjs) | Re-reads curated credits achievements from Steam (names, unlock percentages) |
 | [`apps/api`](apps/api) | NestJS API: accounts, Steam linking and library sync, hatching, the growth event log, island and sharing (PostgreSQL via Drizzle, Redis) |
 | [`apps/mobile`](apps/mobile) | Expo / React Native app |
-| [`art/`](art) | PixelLab sprite export (`playling-sprites-v1.json`), source sheets and previews |
+| [`art/`](art) | HD art masters (`source/hd`, `objects-hd`, `items-hd`, `icons-hd`, `tiles/iso`), part layers, previews; 16-bit originals kept alongside |
 | [`tools/`](tools) | `npm run sprites`: palette-swapped, pre-scaled creature sprites, items and island objects for the app |
 
 ## Run it locally
@@ -40,7 +40,7 @@ npm install && npx expo start --web     # http://localhost:8081
 - **Event log.** `growth_events` holds every reward with its source and weight; `src/rules/growth.ts` folds it into traits, materials, items, stage, landmarks and island size. Events are never deleted.
 - **History.** Everything found before the creature hatches (or the first time the log is built for an older account) counts as onboarding history: 50% points capped at tier 3, a welcome bundle of materials, at most 2 island rings.
 - **Finishes.** Steam: the achievement threshold (50% of achievements and 60% of the genre reference time), or "I finished it" with plausible playtime, which waits instead of failing. Endless games use 5, 10, 30 and 100 hour milestones. Manual games: half points, 3 finishes a week.
-- **Island.** 12 x 12 growing a ring every 2 finishes to 24 x 24, coordinates in a fixed 24 x 24 space. The API draws the ground from the PixelLab Wang tilesets (`art/source/tiles`) and a full snapshot for shared links.
+- **Island.** 12 x 12 growing a ring every 2 finishes to 24 x 24, coordinates in a fixed 24 x 24 space. The API draws the isometric ground from PixelLab iso tiles (`art/source/tiles/iso`) and a full snapshot for shared links.
 - **Sharing.** `GET /public/creatures/:code` and `/c/:code` (a web card) show only the creature and island, never email, Steam id or game names.
 - **Credits and gilded items.** 39 top games have a curated credits achievement ([`data/credits.json`](data/credits.json)); having it is a verified finish at full weight. A rare one (under 10% of Steam players) gilds an item.
 - **Not yet:** the idle-playtime guard.

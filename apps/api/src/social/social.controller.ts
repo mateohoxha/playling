@@ -1,5 +1,7 @@
 // Sharing: public creature cards, view-only island visits, saved friends and the shared-link web page.
 // Public views never include email, Steam id or game names: only the creature and its island.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { BadRequestException, Body, ConflictException, Controller, Delete, Get, Inject, Injectable, Module, NotFoundException, Param, Post, Query } from '@nestjs/common';
 import { CurrentUser, Public } from '@nestjs/authentication';
 import { InjectDrizzle } from '@nestjs/drizzle';
@@ -123,10 +125,11 @@ export class SocialController {
       `${p.code} on Playling`,
       `<div class="card">
         <div class="row"><h1>${esc(p.code)}</h1><span>${esc(p.hatchLabel)}</span></div>
+        <div class="hero"><div class="sprite" style="background-image:url('/public/creatures/${encodeURIComponent(p.code)}/sprite.png?stage=${p.stage}&mood=normal&v=7');--frames:${p.genes.body.id === 'fourlegged' ? 8 : 4}"></div></div>
         <p class="tier">${esc(p.rarity.tierName)} · rarer than ${p.rarity.rarerThanPercent}% of Playlings</p>
         <p>${stage} · ${esc(p.genes.palette.name)} ${esc(p.genes.body.name.toLowerCase())} · ${p.finishes} games finished</p>
         <img class="isle" src="${p.island.snapshotUrl}" alt="${esc(p.code)}'s island">
-        <div class="cols"><div><h3>Top traits</h3><ul>${traits || '<li>Still growing</li>'}</ul></div><div><h3>Landmarks</h3><ul>${lms}</ul></div></div>
+        <div class="cols"><div class="slot"><h3>Top traits</h3><ul>${traits || '<li>Still growing</li>'}</ul></div><div class="slot"><h3>Landmarks</h3><ul>${lms}</ul></div></div>
         <a class="btn" href="${esc(appUrl)}">Open in Playling</a>
         <p class="muted">Compare creatures or visit this island in the app. Code: ${esc(p.code)}</p>
       </div>`,
@@ -167,18 +170,44 @@ export class SocialController {
 const png = (buf: Buffer) =>
   new Response(new Uint8Array(buf), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400, immutable' } });
 
+// The HD UI kit (tools/build-ui.mjs writes art/source/ui-web), inlined so the page needs no static server.
+const uiDir = join(import.meta.dirname, '../../../../art/source/ui-web');
+const ui = (() => {
+  try {
+    const uri = (n: string) => `data:image/png;base64,${readFileSync(join(uiDir, `${n}.png`)).toString('base64')}`;
+    const caps = JSON.parse(readFileSync(join(uiDir, 'caps.json'), 'utf8')) as Record<string, [number, number, number, number]>;
+    // border-image wants top right bottom left; caps are [left, right, bottom, top].
+    const border = (n: string) => { const [l, r, b, t] = caps[n]; return `border-style:solid;border-width:${t}px ${r}px ${b}px ${l}px;border-image:url(${uri(n)}) ${t} ${r} ${b} ${l} fill stretch;image-rendering:pixelated`; };
+    return { panel: border('panel_wood'), slot: border('slot'), button: border('button_gold'), wood: uri('wood_tile') };
+  } catch {
+    return null;
+  }
+})();
+
 const html = (title: string, body: string, status = 200) =>
   new Response(
     `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta property="og:title" content="${esc(title)}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-body{font-family:ui-rounded,system-ui;background:#1F1724;color:#F4FCFC;margin:0;padding:24px;display:flex;justify-content:center}
-.card{max-width:440px;width:100%;background:#8A5634;border:5px solid #4E2D1D;outline:2px solid #B07A4E;outline-offset:-9px;padding:20px}
-h1{margin:0;color:#F1D6A3;letter-spacing:1px}.row{display:flex;justify-content:space-between;align-items:baseline}
-.tier{color:#F6D67A}.isle{width:100%;image-rendering:pixelated;border:3px solid #4E2D1D;margin:8px 0}
-.cols{display:flex;gap:16px}.cols>div{flex:1}h3{margin:8px 0 4px;color:#F1D6A3}ul{margin:0;padding-left:18px}
-.btn{display:block;text-align:center;background:#E8B04A;color:#4E2D1D;font-weight:700;padding:14px;border:3px solid #9C6A1E;border-bottom-width:6px;text-decoration:none;margin-top:16px}
-.muted{color:#F1D6A3;opacity:.8;font-size:13px}
+body{font-family:Nunito,ui-rounded,system-ui;font-weight:600;color:#F4FCFC;margin:0;padding:24px;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;box-sizing:border-box;
+  background:radial-gradient(ellipse at 50% 0%,rgba(122,95,160,.45),transparent 60%),linear-gradient(#2B2140,#1F1724 55%,#16202E)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.7;background-image:
+  radial-gradient(2px 2px at 12% 18%,#BFAEB3 50%,transparent 51%),radial-gradient(2px 2px at 72% 9%,#BFAEB3 50%,transparent 51%),
+  radial-gradient(3px 3px at 88% 30%,#F6D67A 50%,transparent 51%),radial-gradient(2px 2px at 30% 40%,#BFAEB3 50%,transparent 51%),
+  radial-gradient(2px 2px at 55% 22%,#BFAEB3 50%,transparent 51%),radial-gradient(3px 3px at 8% 55%,#F6D67A 50%,transparent 51%)}
+.card{max-width:440px;width:100%;box-sizing:border-box;position:relative;${ui ? ui.panel : 'background:#8A5634;border:5px solid #4E2D1D;padding:20px'}}
+${ui ? `.card{background:url(${ui.wood}) repeat;background-size:96px 48px;background-clip:padding-box;image-rendering:pixelated}` : ''}
+h3,.btn{font-family:'Pixelify Sans',system-ui;font-weight:700}
+h1{margin:0;color:#F1D6A3;letter-spacing:1px;font-weight:800;font-size:26px}.row{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline}.card *{min-width:0}
+.hero{display:flex;justify-content:center;margin:6px 0}
+.sprite{width:192px;height:192px;background-repeat:no-repeat;background-size:calc(var(--frames) * 192px) 192px;image-rendering:pixelated;animation:idle 1s steps(var(--frames)) infinite}
+@keyframes idle{to{background-position:calc(var(--frames) * -192px) 0}}
+.tier{color:#F6D67A;font-weight:800}.isle{width:100%;image-rendering:pixelated;border:3px solid #4E2D1D;margin:8px 0}
+.cols{display:flex;gap:10px}.cols>div{flex:1}${ui ? `.slot{${ui.slot};color:#F1D6A3}` : ''}h3{margin:0 0 4px;color:#F1D6A3}ul{margin:0;padding-left:18px}
+.btn{display:block;text-align:center;color:#4E2D1D;font-size:20px;text-decoration:none;margin-top:16px;${ui ? ui.button : 'background:#E8B04A;padding:14px;border:3px solid #9C6A1E'}}
+.btn:active{transform:translateY(2px)}
+.muted{color:#F1D6A3;opacity:.85;font-size:13px}
 </style></head><body>${body}</body></html>`,
     { status, headers: { 'content-type': 'text/html; charset=utf-8' } },
   );
