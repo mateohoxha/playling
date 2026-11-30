@@ -54,7 +54,8 @@ export function emissiveMap(img, name = '') {
     cand[y * W + x] = 1;
   }
   // Windows and lamp glass are small bright patches; a big lit patch is sunlit sand or a painted wall.
-  const seen = new Uint8Array(W * H), limit = WHOLE.test(name) ? Infinity : 24;
+  // 24 pixels on a 128 px sprite, scaled up with the area for bigger art (the 192 px landmarks).
+  const seen = new Uint8Array(W * H), limit = WHOLE.test(name) ? Infinity : 24 * Math.max(1, (W * H) / (128 * 128));
   for (let s = 0; s < W * H; s++) {
     if (!cand[s] || seen[s]) continue;
     const comp = [s], stack = [s];

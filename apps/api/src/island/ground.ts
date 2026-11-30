@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pngjs from 'pngjs';
 import { decorations } from '../rules/data.js';
-import { windowFor, type Placed } from '../rules/island.js';
+import { footprint, windowFor, type Placed } from '../rules/island.js';
 
 const { PNG } = pngjs;
 type Png = InstanceType<typeof PNG>;
@@ -93,10 +93,10 @@ export function groundMap(size: number, landmarks: Placed[]): Ground[][] {
   // Theme ground under and round each landmark, with a wandering edge.
   for (const l of landmarks) {
     const kind: Ground = (decorations.theme_ground[l.ref] ?? decorations.theme_ground.default) === 'desert' ? 'desert' : 'dirt';
-    const lx = l.x - w.x0 + MARGIN, ly = l.y - w.y0 + MARGIN;
-    for (let j = ly - 1; j <= ly + 2; j++) for (let i = lx - 1; i <= lx + 2; i++) {
+    const lx = l.x - w.x0 + MARGIN, ly = l.y - w.y0 + MARGIN, f = footprint(l);
+    for (let j = ly - 1; j <= ly + f; j++) for (let i = lx - 1; i <= lx + f; i++) {
       if (i < MARGIN || j < MARGIN || i >= N - MARGIN || j >= N - MARGIN) continue;
-      const ring = i === lx - 1 || i === lx + 2 || j === ly - 1 || j === ly + 2;
+      const ring = i === lx - 1 || i === lx + f || j === ly - 1 || j === ly + f;
       if (ring && smooth(ax(i), ay(j), 11) < 0.35) continue;
       map[j][i] = kind;
     }
@@ -193,7 +193,8 @@ function shadow(dst: Png, cx: number, cy: number, rx: number, ry: number) {
   }
 }
 
-const footprintOf = (o: Placed) => (o.kind === 'landmark' || (objectImage(objectArtName(o))?.width ?? 0) > 96 ? 2 : 1);
+/** Props have no rule of their own: a big picture means a 2 x 2 one. */
+const footprintOf = (o: Placed) => (o.kind === 'prop' ? ((objectImage(objectArtName(o))?.width ?? 0) > 96 ? 2 : 1) : footprint(o));
 
 export function renderIsland(size: number, objects: Placed[]): Buffer {
   const out = drawGround(size, objects.filter((o) => o.kind === 'landmark'));

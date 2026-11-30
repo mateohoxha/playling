@@ -28,7 +28,8 @@ layered on top in the app.
 | Worn items | 64 x 64 | drawn at 30 / 33 / 48 HD px per stage |
 | Island tile (iso diamond) | 64 x 32 top, 64 x 64 canvas | fitted |
 | Small island object | 64 x 64 (1 cell) | island scale |
-| Landmark, large decoration | 128 x 128 (2 x 2 cells) | island scale |
+| Landmark | 192 x 192 (3 x 3 cells) | island scale |
+| Large decoration | 128 x 128 (2 x 2 cells) | island scale |
 | Icons | 24 x 24 | x2 (48) |
 | UI kit | drawn on a 2 dp grid | x2 |
 | Egg | 80 x 80 | x2 (160) |

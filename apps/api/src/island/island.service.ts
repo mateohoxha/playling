@@ -9,9 +9,10 @@ import { GrowthService } from '../growth/growth.service.js';
 import { objectArtName, renderGround, renderIsland } from './ground.js';
 
 /** Bump when ground or object art changes: images are cached as immutable under these keys. */
-const ART_VERSION = 4;
+const ART_VERSION = 5;
 
 type ObjectRow = typeof schema.islandObjects.$inferSelect;
+type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
 const asPlaced = (r: ObjectRow): Placed & { id: string } => ({ id: r.id, kind: r.kind as Placed['kind'], ref: r.ref, x: r.x!, y: r.y! });
 /** Rows on the island. Landmark rows without a spot are earned but still in the tray. */
 const onIsland = (rows: ObjectRow[]) => rows.filter((r) => r.x !== null && r.y !== null).map(asPlaced);
@@ -59,6 +60,7 @@ export class IslandService {
         r.x = null;
         r.y = null;
       }
+      await this.fitLandmarks(tx, rows, size);
       const placed = onIsland(rows);
       const have = new Set(rows.filter((o) => o.kind === 'landmark').map((o) => o.ref));
       for (const theme of cornerThemes) {
@@ -80,6 +82,32 @@ export class IslandService {
     });
   }
 
+  /**
+   * Landmarks grew from 2 x 2 to 3 x 3 cells. A landmark stays where the player put it and small
+   * things now under it step aside to the nearest free cell; a landmark past the island's edge or on
+   * another landmark moves to the nearest spot that fits (or back to the tray if there is none).
+   */
+  private async fitLandmarks(tx: Tx, rows: ObjectRow[], size: number) {
+    const move = async (r: ObjectRow, spot: { x: number; y: number } | null) => {
+      await tx.update(schema.islandObjects).set({ x: spot?.x ?? null, y: spot?.y ?? null }).where(eq(schema.islandObjects.id, r.id));
+      r.x = spot?.x ?? null;
+      r.y = spot?.y ?? null;
+    };
+    const marks = rows.filter((r) => r.kind === 'landmark' && r.x !== null);
+    for (const r of marks) {
+      if (r.x === null) continue;
+      const me = asPlaced(r), others = onIsland(rows.filter((o) => o.id !== r.id && o.kind === 'landmark'));
+      if (placementProblem(me, others, size)) await move(r, findSpot({ kind: 'landmark', ref: r.ref }, others, size, { x: r.x, y: r.y! }));
+    }
+    for (const r of rows) {
+      if (r.kind === 'landmark' || r.x === null) continue;
+      const me = asPlaced(r), others = onIsland(rows.filter((o) => o.id !== r.id));
+      if (placementProblem(me, others, size) !== 'occupied') continue;
+      const spot = findSpot({ kind: me.kind, ref: me.ref }, others, size, { x: r.x, y: r.y! });
+      if (spot) await move(r, spot);
+    }
+  }
+
   /** The island as its owner sees it, with what can be built. */
   async view(userId: string, code: string) {
     const g = await this.growth.view(userId);
@@ -93,7 +121,7 @@ export class IslandService {
       .filter((r) => r.kind === 'landmark' && r.x === null && (level.get(r.ref)?.level ?? 0) > 0)
       .map((r) => {
         const l = level.get(r.ref)!;
-        return { theme: r.ref, name: l.landmark, themeName: l.name, level: l.level, art: objectArtName({ kind: 'landmark', ref: r.ref, level: l.level }), footprint: 2 };
+        return { theme: r.ref, name: l.landmark, themeName: l.name, level: l.level, art: objectArtName({ kind: 'landmark', ref: r.ref, level: l.level }), footprint: footprint({ kind: 'landmark', ref: r.ref }) };
       });
     const w = windowFor(g.islandSize);
     const groundKey = this.groundKey(g.islandSize, objects);
@@ -225,7 +253,13 @@ export class IslandService {
   /** Public, read-only: by creature, for visits. */
   async publicView(userId: string) {
     const g = await this.growth.view(userId);
-    const objects = await this.objects(userId);
+    // Islands not opened since landmarks grew get the same fix as their owner would see.
+    const objects = onIsland(await this.db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'island:' + userId}))`);
+      const rows = await tx.select().from(schema.islandObjects).where(eq(schema.islandObjects.userId, userId));
+      await this.fitLandmarks(tx, rows, g.islandSize);
+      return rows;
+    }));
     const level = new Map(g.landmarks.map((l) => [l.theme, l]));
     return { size: g.islandSize, window: windowFor(g.islandSize), objects: objects.map((o) => this.present(o, level)), landmarks: g.landmarks.filter((l) => l.level > 0), groundKey: this.groundKey(g.islandSize, objects), snapshotKey: this.snapshotKey(g.islandSize, this.drawn(objects, new Map(g.landmarks.filter((l) => l.level > 0).map((l) => [l.theme, l.level] as const)))) };
   }

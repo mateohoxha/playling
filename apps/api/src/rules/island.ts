@@ -23,9 +23,10 @@ export const windowFor = (size: number) => {
 export const decoration = (id: string) => decorations.decorations.find((d) => d.id === id);
 export const isProp = (id: string) => Object.values(decorations.theme_props).some((ps) => ps.some((p) => p.id === id));
 
-/** Landmarks and large decorations take 2 x 2, everything else 1 tile. */
+/** Landmarks take 3 x 3, large decorations 2 x 2, everything else 1 tile. */
+export const LANDMARK_FOOTPRINT = 3;
 export function footprint(o: Pick<Placed, 'kind' | 'ref'>): number {
-  if (o.kind === 'landmark') return 2;
+  if (o.kind === 'landmark') return LANDMARK_FOOTPRINT;
   if (o.kind === 'decoration') return decoration(o.ref)?.size === 'large' ? 2 : 1;
   return 1;
 }
