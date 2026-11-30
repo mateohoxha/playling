@@ -3,14 +3,14 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router } from 'expo-router';
 import { useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useScreenInsets } from '../lib/screenInsets';
 import { findCode } from '../lib/api';
 import { GoldButton, PixelText } from '../ui/components';
 import { colors } from '../ui/theme';
 
 export default function Scan() {
   const [permission, request] = useCameraPermissions();
-  const insets = useSafeAreaInsets();
+  const insets = useScreenInsets();
   const done = useRef(false);
 
   return (
