@@ -156,7 +156,7 @@ export function Creature({ look, mood = 'content', zoom = 1, onPress, happy = fa
   // While an animated row plays, the server has drawn the worn items into it.
   const content = (
     <View style={{ width: box, height: box }}>
-      <View style={{ width: box, height: box, transform: flip ? [{ scaleX: -1 }] : undefined }}>
+      <View style={{ width: box, height: box, transform: [{ scaleX: flip ? -1 : 1 }] }}>
         {animShown ? null : item('back')}
         <View style={{ opacity: animShown ? 0 : 1 }}>
           {sprite}

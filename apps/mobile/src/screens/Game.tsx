@@ -231,7 +231,9 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
     size: (k, k1) => ({ width: actorPx(creature.stage, k, k1), height: actorPx(creature.stage, k, k1) }),
     render: (k, k1) => {
       const sx = walk ? ((walk.du - walk.dv) * ISO_W) / 2 * k : 0, sy = walk ? ((walk.du + walk.dv) * ISO_H) / 2 * k : 0;
-      const move = walk ? { transform: [{ translateX: Animated.multiply(stroll, sx) }, { translateY: Animated.multiply(stroll, sy) }] } : null;
+      // Always pass the same transform shape: dropping a native-driven transform (style null when the
+      // walk ends) makes Animated reset it to null on native, which crashes in _validateTransforms.
+      const move = { transform: [{ translateX: Animated.multiply(stroll, sx) }, { translateY: Animated.multiply(stroll, sy) }] };
       const a = actorPx(creature.stage, k, k1);
       return (
         <Animated.View style={move}>
@@ -275,9 +277,12 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
 
   const edge = useHudEdges();
   const trayH = TRAY_HEIGHT;
+  // Build mode keeps the island view's scale (fitInset) and only moves the edges it pans within, so
+  // the island stays as close as it was and can be dragged out from under the hint and the tray.
+  const viewInset = { top: 6, bottom: 6, left: edge.left + 8, right: edge.right + BUTTON + 8 };
   const inset = editing
     ? { top: 56, bottom: trayH + edge.bottom + 6, left: edge.left, right: edge.right }
-    : { top: 6, bottom: 6, left: edge.left + 8, right: edge.right + BUTTON + 8 };
+    : viewInset;
   const current = PANELS.find((p) => p.id === panel);
 
   return (
@@ -305,6 +310,7 @@ export function Game({ me, celebrate, error, syncBusy, onSync, onSignOut, onChan
           ) : null}
           actor={actor}
           inset={inset}
+          fitInset={viewInset}
         />
       ) : (
         <View style={styles.loading}><PixelText style={{ color: colors.parchment }}>Rowing out to your island…</PixelText></View>
